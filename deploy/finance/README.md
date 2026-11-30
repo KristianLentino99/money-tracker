@@ -29,8 +29,8 @@ FINANCE_ALLOW_REMOTE_DIRTY=1 ./scripts/deploy.sh
 Do not use that override for unknown server-side edits: the normal command
 intentionally refuses to overwrite them.
 
-The frontend build receives `--max-old-space-size=3072` automatically. If the
-local Docker VM is deliberately capped below 3 GB, raise its memory allocation
+The frontend build receives `--max-old-space-size=4096` automatically. If the
+local Docker VM is deliberately capped below 4 GB, raise its memory allocation
 instead of reducing the heap; Vite's typecheck/build needs that headroom.
 
 No additional secret needs to be added to the repository. The machine running

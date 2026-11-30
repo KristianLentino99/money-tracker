@@ -23,7 +23,7 @@ readonly SYNC_GOOGLE_OAUTH="${FINANCE_SYNC_GOOGLE_OAUTH:-1}"
 # only for the local, disposable image build; the runtime containers keep
 # Node's normal memory settings. Override only if the build machine has a
 # deliberately smaller Docker memory limit.
-readonly FRONTEND_BUILD_NODE_OPTIONS="${FINANCE_FRONTEND_BUILD_NODE_OPTIONS:---max-old-space-size=3072}"
+readonly FRONTEND_BUILD_NODE_OPTIONS="${FINANCE_FRONTEND_BUILD_NODE_OPTIONS:---max-old-space-size=4096}"
 
 require_command() {
   command -v "$1" >/dev/null 2>&1 || {
