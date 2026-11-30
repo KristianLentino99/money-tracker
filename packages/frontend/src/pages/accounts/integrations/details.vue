@@ -215,9 +215,21 @@
           </UiButton>
         </div>
 
-        <!-- Enable Banking is excluded: OAuth credentials can't be re-supplied inline. -->
         <div
-          v-if="needsReconnect && connectionDetails.providerType !== BANK_PROVIDER_TYPE.ENABLE_BANKING"
+          v-if="isPlaidConnection && (needsReconnect || isConnectionNeedingReauth(connectionId))"
+          class="border-warning/25 bg-warning/10 text-warning-text mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2.5 text-sm"
+        >
+          <TriangleAlertIcon class="size-4 shrink-0" aria-hidden="true" />
+          <p class="min-w-40 flex-1">
+            {{ $t('pages.integrations.plaid.restoredDescription') }}
+          </p>
+        </div>
+
+        <!-- Enable Banking and Plaid are excluded: their credentials can't be re-supplied inline. -->
+        <div
+          v-if="
+            needsReconnect && !isPlaidConnection && connectionDetails.providerType !== BANK_PROVIDER_TYPE.ENABLE_BANKING
+          "
           class="border-destructive/25 bg-destructive/5 text-destructive-text mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2.5 text-sm"
         >
           <CircleAlertIcon class="size-4 shrink-0" />
@@ -386,6 +398,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { StatusBadge } from '@/components/lib/ui/status-badge';
 import { DesktopOnlyTooltip } from '@/components/lib/ui/tooltip';
 import { useNotificationCenter } from '@/components/notification-center';
+import { useUserSettings } from '@/composable/data-queries/user-settings';
 import { useBankConnectionDetails } from '@/composable/data-queries/bank-providers/bank-connection-details';
 import { useFormatCurrency } from '@/composable/formatters';
 import { useBaseBalanceTotals } from '@/composable/use-base-balance-totals';
@@ -395,9 +408,10 @@ import { ApiErrorResponseError, isNotFoundError } from '@/js/errors';
 import { cn } from '@/lib/utils';
 import { ROUTES_NAMES } from '@/routes';
 import { useAccountsStore } from '@/stores';
-import { BANK_PROVIDER_TYPE, DEACTIVATION_REASON } from '@bt/shared/types';
+import { BANK_PROVIDER_TYPE, DEACTIVATION_REASON, DEFAULT_BANK_SYNC_HOURS_UTC } from '@bt/shared/types';
 import { API_ERROR_CODES } from '@bt/shared/types/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import { parseISO } from 'date-fns';
 import {
   ArrowLeftIcon,
   CircleAlertIcon,
@@ -448,6 +462,18 @@ const {
   error,
 } = useBankConnectionDetails({ connectionId: connectionId, queryOptions: { retry: false } });
 
+watch(
+  [() => route.query.connect, () => connectionDetails.value?.id],
+  ([intent, id]) => {
+    if (intent !== 'accounts' || !id) return;
+    isFetchAccountsDialogOpen.value = true;
+    const query = { ...route.query };
+    delete query.connect;
+    void router.replace({ query });
+  },
+  { immediate: true },
+);
+
 const isConnectionNotFound = computed(() => isNotFoundError(error.value));
 
 const providerDisplayName = computed(() => {
@@ -455,19 +481,20 @@ const providerDisplayName = computed(() => {
   return meta ? t(meta.nameKey) : (connectionDetails.value?.provider.name ?? '');
 });
 
-const MS_PER_HOUR = 60 * 60 * 1000;
+const { data: userSettings } = useUserSettings();
 
-const autoSyncIntervalHours = computed(() => {
-  const features = connectionDetails.value?.provider.features;
-  if (!features?.supportsAutoSync || !features.defaultSyncInterval) return null;
-  return Math.round(features.defaultSyncInterval / MS_PER_HOUR);
+// Scheduled syncs run at the user's "Bank sync schedule" hours (UTC), shown in local time.
+const autoSyncStatLabel = computed(() => {
+  if (!connectionDetails.value?.provider.features.supportsAutoSync) {
+    return t('pages.integrations.details.summary.autoSyncOff');
+  }
+  if (!userSettings.value) return '—';
+  const today = formatDateLocale(new Date(), 'yyyy-MM-dd');
+  return [...new Set(userSettings.value.bankSyncHoursUtc ?? DEFAULT_BANK_SYNC_HOURS_UTC)]
+    .map((hour) => formatDateLocale(parseISO(`${today}T${String(hour).padStart(2, '0')}:00:00Z`), 'HH:mm'))
+    .sort()
+    .join(' · ');
 });
-
-const autoSyncStatLabel = computed(() =>
-  autoSyncIntervalHours.value === null
-    ? t('pages.integrations.details.summary.autoSyncOff')
-    : t('pages.integrations.details.summary.every', { hours: autoSyncIntervalHours.value }),
-);
 
 const lastSyncLabel = computed(() => {
   const lastSyncAt = connectionDetails.value?.lastSyncAt;
@@ -612,7 +639,9 @@ const accountsStatValue = computed(() => {
   });
 });
 
-const { accountStatuses, syncStuck, watchSync, fetchStatus } = useSyncStatus();
+const { accountStatuses, syncStuck, watchSync, fetchStatus, isConnectionNeedingReauth } = useSyncStatus();
+
+const isPlaidConnection = computed(() => connectionDetails.value?.providerType === BANK_PROVIDER_TYPE.PLAID);
 
 const connectionAccountIds = computed(() => new Set((connectionDetails.value?.accounts ?? []).map((a) => a.id)));
 
@@ -796,7 +825,7 @@ const handleSaveConnectionName = ({
 };
 
 const handleSyncSelectedAccounts = (payload: { externalIds: string[]; currencyOverrides: Record<string, string> }) => {
-  if (payload.externalIds.length === 0) return;
+  if (payload.externalIds.length === 0 || isSyncingAccounts.value) return;
   syncAccountsMutation(payload);
 };
 

@@ -57,6 +57,10 @@
       "hideZeroBalances": {
         "label": "Hide zero balances",
         "description": "Hide accounts and groups with a zero balance"
+      },
+      "includeSharedInTotal": {
+        "label": "Include shared accounts in total",
+        "description": "Count accounts shared with you in the Bank accounts total"
       }
     },
     "accountsView": {
@@ -195,7 +199,7 @@
         "description": "Track cash, savings, or any account manually"
       },
       "connectBank": {
-        "title": "Connect Your Bank",
+        "title": "Connect your bank",
         "description": "Automatically sync transactions from your bank"
       },
       "divider": "or import existing data",
@@ -302,7 +306,7 @@
           },
           "share-account": {
             "title": "Share an account",
-            "description": "Open any account and use the Share action to grant a single user read or write access."
+            "description": "Open any account and use the Share action to grant a single user view or edit access."
           },
           "create-budget": {
             "title": "Set up a tracker",

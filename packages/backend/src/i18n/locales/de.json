@@ -12,7 +12,7 @@
     "accountNoExternalIdEnableBanking": "Konto hat keine externe ID von Enable Banking aktivieren",
     "accountNotFoundForTransaction": "Konto für diese Transaktion nicht gefunden",
     "deleteBlockedByLoanPayments": "Dieses Konto hat Kreditrückzahlungen. Löschen oder neu zuweisen, bevor das Konto gelöscht wird.",
-    "deleteBlockedByTrashedLoanPayments": "This account has loan payments in Trash. Delete them permanently from Trash before deleting the account.",
+    "deleteBlockedByTrashedLoanPayments": "Dieses Konto enthält Kreditrückzahlungen im Papierkorb. Lösche diese unwiderruflich aus dem Papierkorb, bevor du das Konto löschst.",
     "loanBalanceUseUpdateLoan": "Passe den Restbetrag des Kredits direkt auf dessen Detailseite an, nicht in den Kontoeinstellungen.",
     "loanCategoryImmutable": "Die Kategorie eines Kreditkontos kann nicht geändert werden.",
     "dedicatedFlowCategoryNotAllowed": "Kredit- und Fahrzeugkonten müssen über ihre eigenen Endpunkte erstellt werden und nicht über den Endpunkt der allgemeinen Konten.",
@@ -289,13 +289,36 @@
     },
     "unrealizedLossAlert": {
       "title_one": "{{count}} Position hat deinen Verlust-Warnschwellenwert überschritten",
-      "title_other": "{{count}} Positionen haben deinen Verlust-Warnschwellenwert überschritten"
+      "title_other": "{{count}} Positionen haben deinen Verlust-Warnschwellenwert überschritten",
+      "emailCta": "Open investments",
+      "emailFooter": "You get this email because you turned on email for unrealized loss alerts in Settings."
     },
     "contributionPurchaseRequired": "At least one investment purchase is required.",
     "contributionSecurityRequired": "Each investment purchase must include a security.",
     "contributionExceedsCash": "Investment purchases exceed available {{currencyCode}} portfolio cash.",
     "contributionSourceMustBeExpense": "Only expense transactions can be recorded as investment contributions.",
-    "contributionDeletePurchasesConfirmationRequired": "Deleting this contribution requires explicit confirmation to delete its linked investment purchases."
+    "contributionDeletePurchasesConfirmationRequired": "Deleting this contribution requires explicit confirmation to delete its linked investment purchases.",
+    "watchlist": {
+      "itemNotFound": "Watchlist item not found",
+      "sectionNotFound": "Watchlist section not found",
+      "alertNotFound": "Watchlist alert not found",
+      "securityAlreadyWatched": "This security is already on the watchlist",
+      "layoutInvalid": "The layout must list every section once and each item at most once",
+      "alertThresholdInvalid": "A price alert needs a price and a daily move alert needs a percentage",
+      "alertChannelRequired": "Choose at least one way to be notified",
+      "tooManyItems": "A watchlist can hold at most {{max}} securities",
+      "tooManySections": "A watchlist can have at most {{max}} sections",
+      "tooManyAlerts": "A watchlist security can have at most {{max}} alerts"
+    },
+    "watchlistAlert": {
+      "closeAbove": "{{symbol}} closed above {{price}} {{currency}}",
+      "closeBelow": "{{symbol}} closed below {{price}} {{currency}}",
+      "dailyMove": "{{symbol}} moved {{change}}% in a day",
+      "message": "Close on {{date}}: {{close}} {{currency}}",
+      "emailCta": "Open watchlist",
+      "emailFooter": "You get this email because you turned on email for these watchlist alerts.",
+      "digestSubject": "{{count}} watchlist alerts fired"
+    }
   },
   "landingFaq": {
     "unavailable": "Der Assistent ist derzeit nicht verfügbar. Bitte versuche es später erneut oder schreibe eine E-Mail an support@moneymatter.app."
@@ -364,7 +387,7 @@
     "apiError": "{{provider}} API-Fehler: {{message}}",
     "simplefinUnreachable": "SimpleFIN ist vorübergehend nicht erreichbar. Bitte versuche es später erneut.",
     "currencySelectionRequired": "Für Konto \"{{account}}\" wurde von der Bank keine Währung übermittelt – wähle eine Währung aus, bevor du es verbindest.",
-    "providerNotAvailable": "This bank provider is not available for new connections.",
+    "providerNotAvailable": "Dieser Bankanbieter ist für neue Verbindungen nicht verfügbar.",
     "monobank": {
       "invalidCredentialsFormat": "Ungültiges Format der Zugangsdaten für Monobank",
       "invalidApiToken": "Ungültiger Monobank API-Schlüssel",
@@ -951,5 +974,13 @@
   },
   "backgroundJobs": {
     "notFound": "Diese Aufgabe läuft nicht mehr – der Server wurde möglicherweise neu gestartet. Bitte versuche es erneut."
+  },
+  "gifts": {
+    "invalidCode": "This gift code isn't valid. Check it for typos.",
+    "alreadyRedeemed": "This gift code has already been redeemed.",
+    "expired": "This gift code has expired.",
+    "coveredByLifetime": "Your lifetime plan already includes everything in this gift. You can pass the code on to someone else.",
+    "cancelAppStoreFirst": "Your subscription renews through the App Store. Turn off auto-renewal in your Apple ID settings, then redeem the gift. It will start when your paid period ends.",
+    "checkoutBlocked": "You have a gift subscription until {{date}}. You can subscribe once it ends."
   }
 }

@@ -11,6 +11,7 @@ import type {
   SavedPivotView,
   SavedTransactionView,
   CurrencyDisplayPreference,
+  NotificationPreferences,
   UnrealizedLossAlertsSettings,
 } from '@bt/shared/types';
 
@@ -130,6 +131,7 @@ export interface UserSettingsSchema {
   /** Day of month (1-28) a pay period starts on. Calendar month when unset. */
   payday?: number;
   unrealizedLossAlerts?: UnrealizedLossAlertsSettings;
+  notifications?: NotificationPreferences;
   ui?: UiSettings;
   savedPivotViews?: SavedPivotView[];
   savedTransactionViews?: SavedTransactionView[];
@@ -140,6 +142,8 @@ export interface UserSettingsSchema {
    * Accounts panel. Defaults to visible/off when unset.
    */
   hideZeroBalances?: boolean;
+  /** The sidebar Bank Accounts total counts accounts shared with the user. On when unset. */
+  includeSharedAccountsInSidebarTotal?: boolean;
   /** Hides the "turn on smart tracking" tip on every tracker. */
   hideSmartTrackingTip?: boolean;
   accounts?: {

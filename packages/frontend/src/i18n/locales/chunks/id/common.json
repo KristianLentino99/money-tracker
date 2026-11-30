@@ -172,7 +172,7 @@
         "unselectableReasons": {
           "sharedAccount": "Tidak dapat dipilih: transaksi ini berada di akun yang dibagikan dengan Anda, dan hanya pemiliknya yang dapat mengeditnya."
         },
-        "addedByTooltip": "This transaction was attached to the budget by {handle}",
+        "addedByTooltip": "Transaksi ini dilampirkan ke anggaran oleh {handle}",
         "matchedByAi": "Matched by AI",
         "addedByRule": "Added by the tracker's rules",
         "payment": {
@@ -551,6 +551,12 @@
       "readOnly": "Your trial has ended. You can view and export your data; subscribe to keep editing. {link}",
       "subscriptionEnded": "Your subscription has ended. {link} to keep editing your data.",
       "pastDue": "Your last payment failed. {link} to keep your plan."
+    },
+    "featureTrialGate": {
+      "title": "Try it free for {days} days",
+      "startTrial": "Start {days}-day free trial",
+      "trialEnded": "Your free trial has ended. Upgrade to Plus to keep using it.",
+      "daysLeft": "Your free trial ends in {n} day | Your free trial ends in {n} days"
     }
   },
   "aiUsage": {

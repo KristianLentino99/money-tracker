@@ -12,7 +12,7 @@
     "accountNoExternalIdEnableBanking": "La cuenta no tiene ID externo de Enable Banking",
     "accountNotFoundForTransaction": "Cuenta no encontrada para esta transacción",
     "deleteBlockedByLoanPayments": "Esta cuenta tiene pagos de préstamos. Elimínelos o reasígnalos antes de eliminar la cuenta.",
-    "deleteBlockedByTrashedLoanPayments": "This account has loan payments in Trash. Delete them permanently from Trash before deleting the account.",
+    "deleteBlockedByTrashedLoanPayments": "Esta cuenta tiene pagos de préstamos. Elimínelos o reasígnalos antes de eliminar la cuenta.",
     "loanBalanceUseUpdateLoan": "Cambie el saldo pendiente de un préstamo desde su página de préstamo, no desde la configuración de la cuenta.",
     "loanCategoryImmutable": "La categoría de una cuenta de préstamo no se puede cambiar.",
     "dedicatedFlowCategoryNotAllowed": "Las cuentas de préstamos y vehículos deben crearse a través de sus puntos finales dedicados, no a través del punto final genérico de cuentas.",
@@ -111,14 +111,14 @@
     "paymentLinkedAmountFixed": "La cantidad de una transacción vinculada no se puede cambiar.",
     "paymentLinkedTypeMismatch": "Las transacciones vinculadas deben tener el mismo tipo que el pago. Desvincularlas primero.",
     "refunds": {
-      "wholeLinkWithPartials": "A whole-refund link cannot be combined with partial links",
-      "externalLinkWithOthers": "A refund for a purchase outside the app cannot be combined with other refund links",
-      "externalLinkWithAmount": "A refund of a transaction outside the app cannot have a partial amount; it always covers the whole refund.",
-      "totalExceedsRefund": "Total refund link amounts cannot be greater than the refund transaction amount",
-      "totalExceedsSplit": "Total refund amount cannot be greater than the split amount",
-      "totalExceedsOriginal": "Total refund amount cannot be greater than the original transaction amount",
-      "refundOfRefund": "Cannot refund a \"refund\" transaction",
-      "duplicateLink": "This refund is already linked to that transaction"
+      "wholeLinkWithPartials": "Un enlace de reembolso total no puede combinarse con enlaces parciales",
+      "externalLinkWithOthers": "Un reembolso de una compra fuera de la aplicación no se puede combinar con otros enlaces de reembolso",
+      "externalLinkWithAmount": "Un reembolso de una transacción fuera de la aplicación no puede tener una cantidad parcial; siempre cubre todo el reembolso.",
+      "totalExceedsRefund": "El importe total del reembolso no puede ser mayor que el importe de la transacción original",
+      "totalExceedsSplit": "El importe total del reembolso no puede ser mayor que el importe de la transacción original",
+      "totalExceedsOriginal": "El importe total del reembolso no puede ser mayor que el importe de la transacción original",
+      "refundOfRefund": "No se puede reembolsar una transacción de \"reembolso\"",
+      "duplicateLink": "Este reembolso ya está vinculado a esa transacción"
     },
     "splits": {
       "splitsOnTransfer": "No se pueden agregar divisiones a transacciones de transferencia",
@@ -209,7 +209,7 @@
     "openEndedGoalCannotSnooze": "Un objetivo abierto no puede ser pospuesto.",
     "zeroSumNeedsPool": "Mantener el valor de «Listo para asignar» en 0 requiere un plan financiado a partir de un fondo común.",
     "suggestedGroups": {
-      "bills": "Bills",
+      "bills": "Facturas",
       "everyday": "Todos los días",
       "life": "Vida"
     }
@@ -277,7 +277,7 @@
     "cannotDeleteHoldingWithActivePosition": "No se puede eliminar una posición activa. Por favor, venda o transfiera todas las participaciones primero.",
     "transactionAlreadyTransfer": "La transacción ya está marcada como transferencia y no puede vincularse a un portafolio.",
     "transactionAlreadyLinkedToPortfolio": "La transacción ya está vinculada a una transferencia de portafolio.",
-    "linkedTransactionMustBelongToDestinationAccount": "The linked transaction must belong to the destination account.",
+    "linkedTransactionMustBelongToDestinationAccount": "La transacción vinculada debe pertenecer a la cuenta de destino.",
     "transactionAlreadyLinkedToVenture": "La transacción ya está vinculada a un acuerdo de inversión",
     "portfolioTransferNotFound": "Transferencia de portafolio no encontrada",
     "exchangeCurrenciesMustDiffer": "Las monedas de cambio deben ser diferentes",
@@ -289,13 +289,36 @@
     },
     "unrealizedLossAlert": {
       "title_one": "La retención {{count}} cruzó tu alerta de pérdida",
-      "title_other": "Las existencias de {{count}} cruzaron tu alerta de pérdida"
+      "title_other": "Las existencias de {{count}} cruzaron tu alerta de pérdida",
+      "emailCta": "Open investments",
+      "emailFooter": "You get this email because you turned on email for unrealized loss alerts in Settings."
     },
     "contributionPurchaseRequired": "Se requiere al menos una compra de inversión.",
     "contributionSecurityRequired": "Cada compra de inversión debe incluir un valor.",
     "contributionExceedsCash": "Las compras de inversión superan el efectivo disponible de la cartera en {{currencyCode}}.",
     "contributionSourceMustBeExpense": "Solo las transacciones de gasto pueden registrarse como aportaciones de inversión.",
-    "contributionDeletePurchasesConfirmationRequired": "Eliminar esta aportación requiere confirmación explícita para eliminar sus compras de inversión vinculadas."
+    "contributionDeletePurchasesConfirmationRequired": "Eliminar esta aportación requiere confirmación explícita para eliminar sus compras de inversión vinculadas.",
+    "watchlist": {
+      "itemNotFound": "Watchlist item not found",
+      "sectionNotFound": "Watchlist section not found",
+      "alertNotFound": "Watchlist alert not found",
+      "securityAlreadyWatched": "This security is already on the watchlist",
+      "layoutInvalid": "The layout must list every section once and each item at most once",
+      "alertThresholdInvalid": "A price alert needs a price and a daily move alert needs a percentage",
+      "alertChannelRequired": "Choose at least one way to be notified",
+      "tooManyItems": "A watchlist can hold at most {{max}} securities",
+      "tooManySections": "A watchlist can have at most {{max}} sections",
+      "tooManyAlerts": "A watchlist security can have at most {{max}} alerts"
+    },
+    "watchlistAlert": {
+      "closeAbove": "{{symbol}} closed above {{price}} {{currency}}",
+      "closeBelow": "{{symbol}} closed below {{price}} {{currency}}",
+      "dailyMove": "{{symbol}} moved {{change}}% in a day",
+      "message": "Close on {{date}}: {{close}} {{currency}}",
+      "emailCta": "Open watchlist",
+      "emailFooter": "You get this email because you turned on email for these watchlist alerts.",
+      "digestSubject": "{{count}} watchlist alerts fired"
+    }
   },
   "landingFaq": {
     "unavailable": "El asistente no está disponible en este momento. Por favor, inténtalo de nuevo más tarde o envía un correo electrónico a support@moneymatter.app."
@@ -952,5 +975,13 @@
   },
   "backgroundJobs": {
     "notFound": "Esta tarea ya no se está ejecutando. El servidor puede haber reiniciado. Por favor, inténtelo de nuevo."
+  },
+  "gifts": {
+    "invalidCode": "This gift code isn't valid. Check it for typos.",
+    "alreadyRedeemed": "This gift code has already been redeemed.",
+    "expired": "This gift code has expired.",
+    "coveredByLifetime": "Your lifetime plan already includes everything in this gift. You can pass the code on to someone else.",
+    "cancelAppStoreFirst": "Your subscription renews through the App Store. Turn off auto-renewal in your Apple ID settings, then redeem the gift. It will start when your paid period ends.",
+    "checkoutBlocked": "You have a gift subscription until {{date}}. You can subscribe once it ends."
   }
 }
