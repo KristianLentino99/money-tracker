@@ -25,7 +25,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { invalidateDistanceUnitQueries } from '../distance-unit-queries';
-import SettingRow from './setting-row.vue';
+import SettingRow from '@/pages/settings/components/setting-row.vue';
 
 const { t } = useI18n();
 const queryClient = useQueryClient();
