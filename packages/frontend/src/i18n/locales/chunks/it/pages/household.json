@@ -2,7 +2,7 @@
   "pages": {
     "household": {
       "title": "Famiglia",
-      "description": "Condividere l'accesso a tutti i conti posseduti con persone di fiducia. I membri vedono i conti e, con accesso in scrittura, possono registrarvi transazioni.",
+      "description": "Invitare persone di fiducia a condividere l'accesso a tutti i conti posseduti. I membri vedono i conti e, se possono modificare, possono registrarvi transazioni.",
       "myHousehold": {
         "title": "Il mio Nucleo Familiare",
         "description": "Le persone qui elencate hanno accesso a tutti i conti posseduti. Le condivisioni dei singoli conti hanno sempre la priorità sull'accesso del nucleo familiare."
@@ -11,9 +11,9 @@
       "noMembers": "Nessuno fa ancora parte del nucleo familiare.",
       "loadMembersError": "Impossibile caricare i membri della famiglia. Prova ad aggiornare.",
       "permissions": {
-        "read": "Lettura",
-        "write": "Scrittura",
-        "manage": "Gestione"
+        "read": "Solo visualizzazione",
+        "write": "Può modificare",
+        "manage": "Può gestire"
       },
       "writeScope": {
         "all": "Può modificare qualsiasi transazione",
@@ -38,7 +38,7 @@
         "error": "Impossibile rimuovere questo membro."
       },
       "permissionChange": {
-        "setRead": "Imposta sola lettura",
+        "setRead": "Imposta solo visualizzazione",
         "setWrite": "Consenti la scrittura",
         "success": "Permesso aggiornato.",
         "error": "Impossibile aggiornare il permesso."

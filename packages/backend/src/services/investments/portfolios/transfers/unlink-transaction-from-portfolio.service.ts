@@ -6,6 +6,7 @@ import InvestmentTransaction from '@models/investments/investment-transaction.mo
 import PortfolioTransfers from '@models/investments/portfolio-transfers.model';
 import Portfolios from '@models/investments/portfolios.model';
 import * as Transactions from '@models/transactions.model';
+import { restoredAssetLink } from '@services/accounts/assert-own-asset-or-vehicle';
 import { withTransaction } from '@services/common/with-transaction';
 
 import { reverseTransferBalanceChanges } from './transfer-validations';
@@ -44,6 +45,7 @@ const unlinkTransactionFromPortfolioImpl = async ({ userId, transactionId }: Unl
     id: transactionId,
     userId,
     transferNature: originalState?.transferNature ?? TRANSACTION_TRANSFER_NATURE.not_transfer,
+    ...(await restoredAssetLink({ userId, snapshot: originalState })),
   });
 
   await transfer.destroy();

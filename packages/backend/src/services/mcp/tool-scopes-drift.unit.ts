@@ -21,7 +21,7 @@ const CONDITIONAL_DELETE_TOOLS = [
   'ignore_payee_name',
   'manage_manual_portfolio_transaction',
   'manage_manual_portfolio_valuation',
-  'revert_subscription_period',
+  'revert_recurring_payment_period',
 ];
 
 // Budget plan writes sit behind `requireFeature(FEATURES.budget_plan)` in REST. The one exception:

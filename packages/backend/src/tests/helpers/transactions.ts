@@ -125,6 +125,7 @@ interface UpdateTransactionBasePayload {
   id: RecordId;
   payload?: Omit<
     Partial<ReturnType<typeof buildTransactionPayload>>,
+    | 'refundsTargets'
     | 'splits'
     | 'originalAmount'
     | 'originalCurrencyCode'
@@ -132,6 +133,7 @@ interface UpdateTransactionBasePayload {
     | 'externalReference'
     | 'location'
     | 'paymentLegs'
+    | 'linkedAssetId'
   > & {
     externalUrl?: string | null;
     externalReference?: string | null;
@@ -147,6 +149,8 @@ interface UpdateTransactionBasePayload {
     originalAmount?: number | null;
     originalCurrencyCode?: string | null;
     paymentLegs?: PaymentLegInput[] | null;
+    linkedAssetId?: string | null;
+    excludeFromAssetTotals?: boolean;
   };
 }
 

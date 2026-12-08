@@ -140,7 +140,8 @@
         "balanceAnchor": "Saldo vom",
         "balanceAnchorTooltip": "Der offene Saldo ist zu diesem Datum festgelegt. Frühere Zahlungen werden im Verlauf aufbewahrt, ändern aber nicht den Fortschritt.",
         "actualDuration": "Tatsächliche Dauer",
-        "endDate": "End date"
+        "endDate": "End date",
+        "securedBy": "Besichert durch"
       },
       "paidOff": {
         "bannerTitle": "{name} – vollständig abbezahlt",

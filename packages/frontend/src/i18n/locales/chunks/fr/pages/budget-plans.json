@@ -14,6 +14,9 @@
       "accountsLabel": "Comptes inclus dans le budget",
       "accountsPlaceholder": "Sélectionner des comptes",
       "accountsRequired": "Conservez au moins un compte",
+      "ignoredCategoriesLabel": "Ignored categories",
+      "ignoredCategoriesPlaceholder": "Select categories",
+      "ignoredCategoriesHint": "Left out of the spending outside your lines list. With the pool on, their spending still lowers ready to assign.",
       "autoAttachLabel": "Ajouter automatiquement les nouveaux comptes",
       "rolloverLabel": "Report par défaut",
       "rolloverNote": "Chaque ligne peut remplacer ce paramètre.",
@@ -246,6 +249,8 @@
       "activity": "Activité",
       "available": "Disponible",
       "overrideBadge": "ajusté",
+      "autoCoverBadge": "auto-cover",
+      "autoCoverAmountBadge": "+{amount} auto",
       "carryBadge": {
         "floor": "carries surplus",
         "signed": "carries surplus & deficit",
@@ -321,6 +326,9 @@
       "rolloverLabel": "Report",
       "rolloverPlaceholder": "Sélectionner une règle de report",
       "rolloverHint": "S'applique à partir de cette période",
+      "autoCoverLabel": "Cover overspending automatically",
+      "autoCoverHint": "When this line goes over, the missing amount is assigned to it from Ready to assign. Applies from this period on.",
+      "autoCoverPastHint": "Can't be changed in a past period.",
       "enterHint": "Entrée pour enregistrer",
       "useBaseline": "Utiliser la référence",
       "saved": "Attribution enregistrée",
@@ -343,7 +351,9 @@
       "toast": "Moved {amount} from {from} to {to}"
     },
     "unbudgeted": {
-      "summary": "Dépenses hors lignes : {amount} dans {count} catégorie | Dépenses hors lignes : {amount} dans {count} catégories"
+      "summary": "Dépenses hors lignes : {amount} dans {count} catégorie | Dépenses hors lignes : {amount} dans {count} catégories",
+      "ignore": "Ignore",
+      "ignored": "Category ignored. Manage ignored categories in budget settings."
     },
     "pool": {
       "readyToAssign": "Prêt à être attribué",
@@ -465,6 +475,7 @@
       "collapse": "Réduire le volet latéral",
       "breakdown": "Répartition",
       "carriedOver": "Reporté",
+      "autoCovered": "Auto-covered",
       "pace": "Rythme des dépenses",
       "spent": "Dépensé",
       "elapsed": "Temps écoulé",
@@ -493,8 +504,8 @@
       "lineTransactions": {
         "title": "Transactions",
         "empty": "No transactions in this period",
-        "more": "{count} more",
-        "seeAll": "See all in Transactions"
+        "viewAll": "See all",
+        "openTransactions": "Go to Transactions to filter"
       },
       "averages": {
         "title": "Averages",

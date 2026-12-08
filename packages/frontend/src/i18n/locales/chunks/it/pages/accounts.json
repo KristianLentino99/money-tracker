@@ -2,14 +2,13 @@
   "accounts": {
     "title": "Conti",
     "createAccount": "Crea un conto",
-    "createVehicle": "Aggiungi veicolo",
-    "actionsMenu": "Azioni del conto",
     "sections": {
       "archived": "Archiviati",
       "manual": "Conti manuali",
       "sharedWithMe": "Condiviso con me",
       "vehicles": "Veicoli",
-      "bankConnections": "Connessioni bancarie"
+      "bankConnections": "Connessioni bancarie",
+      "assets": "Asset"
     },
     "empty": {
       "title": "Nessun conto",
@@ -22,7 +21,8 @@
       "assets": "Asset",
       "liabilities": "Passività",
       "vehicles": "Veicoli",
-      "projected": "Previsti {amount} · {count} elemento pianificato fino al {date} | Previsti {amount} · {count} elementi pianificati fino al {date}"
+      "projected": "Previsti {amount} · {count} elemento pianificato fino al {date} | Previsti {amount} · {count} elementi pianificati fino al {date}",
+      "realAssets": "Asset reali"
     },
     "sharedBy": "Condiviso da {handle}",
     "viaHousehold": "Condiviso tramite il nucleo familiare di {handle}",
@@ -49,6 +49,7 @@
     },
     "connect": "Connetti",
     "connectBank": "Collega banca",
-    "noBanksConnected": "Nessuna banca collegata: collegarne una per sincronizzare automaticamente i saldi."
+    "noBanksConnected": "Nessuna banca collegata: collegarne una per sincronizzare automaticamente i saldi.",
+    "addAsset": "Aggiungi asset"
   }
 }

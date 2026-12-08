@@ -46,6 +46,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { withTransaction } from '../common/with-transaction';
 import { createSingleRefund } from '../tx-refunds/create-single-refund.service';
+import { assertLinkedAssetAllowed } from './assert-linked-asset-allowed';
 import { syncPaymentLegs } from './payment-legs';
 import { tryMergeIntoPlanned } from './planned-matching';
 import { assertPlannedCreateAllowed } from './planned-matching/assert-planned-invariants';
@@ -381,9 +382,7 @@ export const createTransaction = withTransaction(
     accountId,
     transferNature,
     destinationTransactionId,
-    refundsTxId,
-    refundsSplitId,
-    refundsAmount,
+    refundsTargets,
     splits,
     tagIds,
     rawMerchantName,
@@ -432,7 +431,8 @@ export const createTransaction = withTransaction(
         amount = amount.abs();
       }
 
-      if (refundsTxId && transferNature !== TRANSACTION_TRANSFER_NATURE.not_transfer) {
+      const hasRefundLink = Boolean(refundsTargets?.length);
+      if (hasRefundLink && transferNature !== TRANSACTION_TRANSFER_NATURE.not_transfer) {
         throw new ValidationError({
           message: t({ key: 'transactions.refundAndTransferNotAllowed' }),
         });
@@ -449,7 +449,13 @@ export const createTransaction = withTransaction(
       assertSharedWritePhase1Guards({
         isOwner,
         involvesTransfer: isTwoLegTransfer(transferNature),
-        involvesRefund: refundsTxId !== undefined && refundsTxId !== null,
+        involvesRefund: hasRefundLink,
+      });
+      await assertLinkedAssetAllowed({
+        userId,
+        isAccountOwner: isOwner,
+        linkedAssetId: payload.linkedAssetId,
+        transferNature,
       });
 
       if (payload.isForecastOnly) {
@@ -458,8 +464,7 @@ export const createTransaction = withTransaction(
           accountId,
           amount: requestedAmount,
           transferNature,
-          refundsTxId,
-          refundsSplitId,
+          hasRefundLink,
           originalId: payload.originalId,
           destinationAccountId: payload.destinationAccountId,
           destinationAmount: payload.destinationAmount,
@@ -641,14 +646,17 @@ export const createTransaction = withTransaction(
 
       let transactions: CreateTxResult = [baseTransaction!];
 
-      if (refundsTxId && !isTwoLegTransfer(transferNature)) {
-        await createSingleRefund({
-          userId,
-          originalTxId: refundsTxId,
-          refundTxId: baseTransaction!.id,
-          splitId: refundsSplitId,
-          amount: refundsAmount,
-        });
+      if (refundsTargets?.length) {
+        // Sequential: each link's share check must see the ones created before it.
+        for (const target of refundsTargets) {
+          await createSingleRefund({
+            userId,
+            originalTxId: target.txId,
+            refundTxId: baseTransaction!.id,
+            splitId: target.splitId,
+            amount: target.amount,
+          });
+        }
       } else if (isTwoLegTransfer(transferNature)) {
         logger.info('Transfer transaction creation');
         /**

@@ -12,6 +12,9 @@
     "accountNoExternalIdEnableBanking": "Dit account heeft geen extern ID van Enable Banking",
     "accountNotFoundForTransaction": "Dit account is niet gevonden voor deze transactie",
     "deleteBlockedByLoanPayments": "This account has loan payments. Delete or reassign them before deleting the account.",
+    "valueTrackedUseSetValue": "This account's value changes only through Set value.",
+    "purchaseFieldsAssetOnly": "Purchase details can only be set on asset accounts.",
+    "assetCategoryImmutable": "An account can't be changed to or from an asset.",
     "deleteBlockedByTrashedLoanPayments": "This account has loan payments in Trash. Delete them permanently from Trash before deleting the account.",
     "loanBalanceUseUpdateLoan": "Change a loan's outstanding balance from its loan page, not from account settings.",
     "loanCategoryImmutable": "A loan account's category can't be changed.",
@@ -19,6 +22,10 @@
     "initialBalanceOnlySystem": "Initial balance can only be changed for manual accounts",
     "initialAndCurrentBalanceTogether": "Initial balance and current balance can't be changed in the same request",
     "onlySystemAccountsCanBeLinked": "Only manually created accounts can be linked to a bank connection.",
+    "valueTrackedBankLinkNotAllowed": "Asset accounts can't be connected to a bank.",
+    "valuationDateTooEarly": "A value can't be set for a date before 2000-01-01.",
+    "valuationDateInFuture": "A value can't be set for a future date.",
+    "valueTrackedNegativeValue": "An asset's value can't be negative.",
     "bankLinkImportStillRunning": "An import is still running. Wait for it to finish before linking, unlinking, archiving or disconnecting a bank account. If the import stopped, this block clears on its own 3 hours after the import started."
   },
   "balanceAdjustment": {
@@ -34,7 +41,8 @@
     "parentGroupCycle": "Een groep kan niet binnen zichzelf of een van zijn eigen subgroepen geplaatst worden.",
     "parentGroupDoesNotExist": "De bovenliggende groep bestaat niet.",
     "accountNotFound": "Er is geen account met dit ID gevonden.",
-    "accountGroupNotFound": "Er is geen account groep met dit ID gevonden"
+    "accountGroupNotFound": "Er is geen account groep met dit ID gevonden",
+    "valueTrackedAccountNotAllowed": "Asset accounts can't be added to account groups."
   },
   "categories": {
     "notFound": "De categorie met het opgegeven ID bestaat niet.",
@@ -81,10 +89,16 @@
     "linkCannotFind": "Cannot find base or opposite transactions",
     "linkPlannedNotAllowed": "A planned transaction can't be linked as a transfer.",
     "linkSplitTransactionNotAllowed": "A transaction with splits can't be linked as a transfer.",
+    "linkValuationNotAllowed": "A valuation can't be linked as a transfer.",
+    "valuationReadonlyFields": "A valuation's amount, type, account, date and planned state can't be changed. Set the value again for its date instead.",
     "invalidTagIds": "One or more tag IDs are invalid or do not belong to this user",
     "cannotEditPortfolioLinkedTransaction": "Cannot edit a transaction linked to a portfolio. Unlink it first.",
     "refFieldsRequiredForTransferToPortfolio": "Reference currency and reference amount must be set for portfolio-transfer transactions.",
     "vehicleAccountReadonly": "This account tracks a vehicle. Its value can only be changed from the vehicle page.",
+    "assetAccountReadonly": "An asset accepts no income, expenses or transfers. Its value changes only through Set value.",
+    "linkedAssetInvalid": "A transaction can only be linked to one of your own asset or vehicle accounts.",
+    "assetTotalsFlagNeedsLink": "Only a transaction linked to an asset can be left out of the asset's money in and out.",
+    "linkedAssetTransferNotAllowed": "Only an income or expense can be linked to an asset or vehicle.",
     "transferNatureChangeNotAllowed": "Cannot change the transfer kind of an existing transfer. Unlink the transfer first, then mark the transaction again.",
     "transferToLoanRequiresLoanDestination": "A loan payment requires the destination to be a loan account.",
     "transferToLoanRelinkRequired": "This transfer's destination is a loan account. Unlink the transfer first, then mark the expense as a loan payment.",
@@ -146,6 +160,8 @@
       "budgetConflict": "The selected transactions belong to different trackers. Align their trackers before merging.",
       "groupConflict": "The selected transactions belong to different transaction groups. Align their groups before merging.",
       "subscriptionConflict": "The selected transactions are linked to different subscriptions. Align their subscriptions before merging.",
+      "assetConflict": "The selected transactions are linked to different assets or vehicles. Align their links before merging.",
+      "assetSurvivorNotAllowed": "The transaction you keep is an out-of-wallet transfer or part of a multi-account payment, so it can't be linked to an asset or vehicle. Keep another transaction or remove the link first.",
       "accountDisconnected": "Can't restore: the account is no longer connected to the bank.",
       "bankCheckUnsupported": "Checking with the bank is only available for Enable Banking accounts.",
       "notPending": "Only pending transactions can be kept as booked.",
@@ -161,6 +177,10 @@
       "ventureNotTrashable": "Unlink it from the venture first to delete it.",
       "accountTypeChanged": "This transaction can't be restored because its account type has changed.",
       "loanPaymentLegMissing": "This loan payment can't be restored because its other side was deleted."
+    },
+    "plannedConfirmedNotification": {
+      "title_one": "{{count}} planned entry confirmed",
+      "title_other": "{{count}} planned entries confirmed"
     }
   },
   "budgets": {
@@ -202,6 +222,7 @@
     "lineCategoriesOverlap": "Another line of this plan already covers one of these categories in that period.",
     "periodNotFound": "Budget period not found.",
     "periodOutsideLifetime": "This period is outside the budget line's lifetime.",
+    "autoCoverPastPeriod": "Auto-cover can't be changed in a period that has ended. Change it in the current period or a later one.",
     "groupNotFound": "Line group not found.",
     "groupNotEmpty": "Move or archive the lines in this group before deleting it.",
     "layoutInvalid": "The layout must list every group of the plan once, and each of the plan's lines at most once.",
@@ -233,7 +254,7 @@
       },
       "existenceCheck": {
         "title": "Tag Activity Summary",
-        "message": "You have {{count}} transaction(s) tagged with \"{{tagName}}\""
+        "message": "You have transactions tagged with \"{{tagName}}\""
       }
     }
   },
@@ -249,6 +270,26 @@
     "must": {
       "name": "Must",
       "description": "Essential expenses that cannot be avoided"
+    },
+    "travel": {
+      "name": "Travel",
+      "description": "Trips and holidays"
+    },
+    "project": {
+      "name": "Project",
+      "description": "Renovations, events and other one-off projects"
+    },
+    "business": {
+      "name": "Business",
+      "description": "Expenses for your business or work"
+    },
+    "tax-deductible": {
+      "name": "Tax-deductible",
+      "description": "Expenses you can claim on your taxes"
+    },
+    "reimbursable": {
+      "name": "Reimbursable",
+      "description": "Expenses someone will pay you back for"
     }
   },
   "investments": {
@@ -321,12 +362,13 @@
     "loanNotFound": "Loan not found.",
     "createAccountFailed": "Failed to create loan account",
     "deleteBlockedByPayments": "This loan has recorded payments. Delete the payments before deleting the loan.",
+    "securedByInvalidAccount": "A loan can only be secured by one of your own asset or vehicle accounts.",
     "linkPaymentsInvalidSelection": "Some selected transactions can't be linked to this loan.",
     "linkPaymentsOverpayConfirmation": "These payments exceed the remaining balance. Confirming will pay the loan off; the extra won't be credited back.",
     "unlinkPaymentNotFound": "Loan payment not found.",
     "unlinkPaymentInvalidSelection": "This transaction is not a payment on this loan.",
-    "correctionAsOfBeforeStartDate": "currentBalanceAsOf cannot be earlier than the loan start date",
-    "correctionOverpay": "Corrected balance would overpay the loan by {{overpayAmount}}: payments totaling {{paymentsTotal}} are dated on/after {{asOfDate}}"
+    "correctionAsOfBeforeStartDate": "The \"Balance as of\" date can't be earlier than the loan's start date.",
+    "correctionOverpay": "This balance is too low: you've already recorded {{paymentsTotal}} in payments on or after {{asOfDate}}, which would overpay the loan by {{overpayAmount}}. Enter a higher balance or a later date."
   },
   "errors": {
     "connectionNotFound": "Connection not found",
@@ -366,7 +408,7 @@
     "fromMustBeValidDate": "\"from\" must be a valid date string",
     "toMustBeValidDate": "\"to\" must be a valid date string",
     "reconciliationOnlyForEnableBanking": "Reconciliation is only available for Enable Banking connections",
-    "transactionLoadingQueued": "Transaction loading queued. Estimated time: {{minutes}} minute(s)",
+    "transactionLoadingQueued": "Transaction loading queued. Estimated time: {{minutes}} min",
     "noValidAccountIds": "None of the selected account IDs are valid",
     "accountCurrencyNotSupported": "Account currency \"{{currency}}\" is not supported by this system.",
     "periodLoadNotSupported": "Loading transactions for a custom period is not supported by this provider.",
@@ -718,6 +760,7 @@
       "communication": "Communication, PC",
       "financial-expenses": "Financial expenses",
       "investments": "Investments",
+      "business": "Business",
       "income": "Income",
       "other": "Other"
     },
@@ -797,6 +840,11 @@
         "financial-investments": "Financial investments",
         "savings": "Savings",
         "collections": "Collections"
+      },
+      "business": {
+        "software-services": "Software & services",
+        "equipment": "Equipment",
+        "accounting-legal": "Accounting & legal"
       },
       "income": {
         "wage-invoices": "Wage, invoices",
@@ -912,7 +960,9 @@
       "passwordTooShort": "Password is too short.",
       "passwordTooLong": "Password is too long.",
       "reauthenticationRequired": "For your security, sign in again to make this change.",
-      "signupsDisabled": "Signups are disabled by the administrator."
+      "signupsDisabled": "Signups are disabled by the administrator.",
+      "appleNonceInvalid": "Apple sign-in could not be verified. Please try again.",
+      "appleNonceServerMismatch": "Apple sign-in was refused: the address you connected to does not match this server's configured address (BETTER_AUTH_URL)."
     }
   },
   "backup": {
@@ -944,6 +994,9 @@
         "alreadyInProgress": "A backup restore is already in progress. Wait for it to finish before starting another.",
         "failed": "The backup restore failed. Your existing data was not changed."
       }
+    },
+    "stored": {
+      "notFound": "This backup no longer exists."
     }
   },
   "dataExport": {
@@ -971,5 +1024,18 @@
     "coveredByLifetime": "Your lifetime plan already includes everything in this gift. You can pass the code on to someone else.",
     "cancelAppStoreFirst": "Your subscription renews through the App Store. Turn off auto-renewal in your Apple ID settings, then redeem the gift. It will start when your paid period ends.",
     "checkoutBlocked": "You have a gift subscription until {{date}}. You can subscribe once it ends."
+  },
+  "sharing": {
+    "permissions": {
+      "read": "View only",
+      "write": "Can edit",
+      "manage": "Can manage"
+    },
+    "householdPermissionChangedNotification": {
+      "title": "Your access to {{household}} is now \"{{permission}}\""
+    }
+  },
+  "onboardingSetup": {
+    "alreadyCompleted": "Setup has already been completed."
   }
 }

@@ -21,6 +21,7 @@ import {
 } from '../helpers';
 import { type FormSplit, type RefundWithSplit, UI_FORM_STRUCT } from '../types';
 import { resolvePaymentLegsUpdate } from './payment-legs';
+import { toRefundsTargets } from './refund-shares';
 import { resolveFormLocation } from './resolve-form-location';
 
 /**
@@ -56,16 +57,6 @@ const formSplitsToApiSplits = ({
 
   return validSplits;
 };
-
-// A zero share is what an amount change leaves for a purchase the refund no longer reaches.
-const toRefundsTargets = ({ links }: { links: RefundWithSplit[] }) =>
-  links
-    .filter((link) => link.amount !== 0)
-    .map((link) => ({
-      txId: link.transaction.id,
-      splitId: (link.splitId ?? null) as RecordId | null,
-      amount: link.amount ?? null,
-    }));
 
 const toRefundedByTxIds = ({ links }: { links: RefundWithSplit[] }) =>
   links
@@ -275,6 +266,12 @@ export const prepareTxUpdationParams = ({
     } else if (originalPair.state === 'clear' && (txOriginalAmount !== null || txOriginalCurrencyCode !== null)) {
       editionParams.originalAmount = null;
       editionParams.originalCurrencyCode = null;
+    }
+
+    // Delta only: just the owner may change the link, and anyone with write access may edit the rest.
+    const formLinkedAssetId = form.linkedAssetId ?? null;
+    if (formLinkedAssetId !== (transaction.linkedAssetId ?? null)) {
+      editionParams.linkedAssetId = formLinkedAssetId;
     }
 
     const paymentLegs = resolvePaymentLegsUpdate({ form, transaction });

@@ -3,8 +3,22 @@
     "editMode": {
       "customize": "Anpassen",
       "addWidgets": "Widgets hinzufügen",
-      "emptyState": "Klicke auf Anpassen, um Widgets hinzuzufügen",
-      "removeWidget": "Widget entfernen"
+      "emptyState": "Öffne \"Anpassen\", um Widgets hinzuzufügen",
+      "removeWidget": "Widget entfernen",
+      "layout": {
+        "density": "Dichte",
+        "densityTight": "Eng",
+        "densityCompact": "Kompakt",
+        "densityStandard": "Standard",
+        "whenMoving": "Beim Verschieben eines Widgets",
+        "placementStack": "Nach oben stapeln",
+        "placementStackHint": "Widgets rücken nach oben, um Lücken zu füllen",
+        "placementFree": "Frei positionierbar",
+        "placementFreeHint": "Widgets bleiben dort, wo du sie ablegst",
+        "recommended": "Empfohlen",
+        "resetSizes": "Größen zurücksetzen",
+        "resetSizesHint": "Jedes Widget auf seine Standardgröße zurücksetzen"
+      }
     },
     "widgets": {
       "common": {
@@ -20,7 +34,8 @@
           "portfolios": "Portfolios",
           "ventures": "Beteiligungen",
           "vehicles": "Fahrzeuge",
-          "loans": "Kredite"
+          "loans": "Kredite",
+          "realAssets": "Sachwerte"
         },
         "tooltip": {
           "accounts": "Konten:",
@@ -28,13 +43,15 @@
           "total": "Gesamt:",
           "ventures": "Beteiligungen:",
           "vehicles": "Fahrzeuge:",
-          "loans": "Kredite:"
+          "loans": "Kredite:",
+          "realAssets": "Sachwerte:"
         },
         "today": "Heute",
         "vsPreviousPeriod": "gegenüber vorherigem Zeitraum",
         "spikePanel": {
           "accounts": "Konten",
           "portfolios": "Portfolios",
+          "realAssets": "Sachwerte",
           "priceDrivenChange": "Preisbedingte Änderung – Transaktionsdetails demnächst verfügbar",
           "noSignificantTransactions": "Keine wesentlichen Transaktionen für dieses Datum.",
           "seeAllTransactions": "Alle Transaktionen anzeigen"
@@ -100,7 +117,6 @@
         "showAll": "Alle anzeigen"
       },
       "subscriptions": {
-        "title": "Abos & Rechnungen",
         "titleSubscriptions": "Abonnements",
         "titleBills": "Rechnungen",
         "titleAll": "Wiederkehrende Zahlungen",
@@ -128,7 +144,7 @@
         }
       },
       "categoryTracker": {
-        "title": "Kategorien-Beobachtungsliste",
+        "title": "Kategorien-Watchlist",
         "addCategory": "Kategorie hinzufügen",
         "selectCategories": "Kategorien auswählen",
         "showTrend": "6-Monats-Trend anzeigen",
@@ -198,6 +214,10 @@
           "critical": "Unter 1 Monat: sehr wenig Puffer",
           "low": "1–3 Monate: unter der Empfehlung",
           "good": "3+ Monate: empfohlener Bereich"
+        },
+        "settings": {
+          "hiddenAccountsLabel": "Ausgeblendete Konten",
+          "hiddenAccountsPlaceholder": "Keine ausgeblendeten Konten"
         }
       },
       "assetsLiabilities": {
@@ -213,6 +233,7 @@
           "ventures": "Beteiligungen",
           "vehicles": "Fahrzeuge",
           "loans": "Kredite",
+          "realAssets": "Sachwerte",
           "creditAndOverdrafts": "Kredite & Dispos"
         }
       },
@@ -258,6 +279,9 @@
             "summary": "Tage mit ≥{percent}% der Monatsausgaben",
             "inputLabel": "Einen Tag markieren, wenn er folgendes erreicht",
             "hint": "Anteil an den Gesamtausgaben des Vormonats, 1–100%. Markierungen werden im Modus \"vs. Vormonat\" angezeigt."
+          },
+          "compare": {
+            "label": "Vergleichen mit"
           },
           "saved": "Einstellung aktualisiert"
         }
@@ -332,7 +356,7 @@
           "description": "Verfolge die Entwicklung deines Saldos im Zeitverlauf"
         },
         "categoryTracker": {
-          "name": "Kategorien-Beobachtungsliste",
+          "name": "Kategorien-Watchlist",
           "description": "Behalte Ausgaben und Einnahmen ausgewählter Kategorien im Blick"
         },
         "spendingCategories": {
@@ -434,7 +458,8 @@
           "percentBaseTags": "Selected tags",
           "percentBaseIncome": "Income",
           "includeTransfersLabel": "Include transfers",
-          "includeTransfersDescription": "Count transfers to your own accounts and portfolios as spending"
+          "includeTransfersDescription": "Count transfers to your own accounts and portfolios as spending",
+          "titleLabel": "Title"
         }
       }
     },
@@ -447,6 +472,11 @@
         "thisYear": "Dieses Jahr",
         "previousYear": "Vorheriges Jahr"
       }
+    },
+    "addWidgetsDialog": {
+      "title": "Widgets hinzufügen",
+      "description": "Wähle die Widgets aus, die du deinem Dashboard hinzufügen möchtest.",
+      "allAdded": "Alle Widgets befinden sich bereits auf deinem Dashboard."
     }
   },
   "widgets": {

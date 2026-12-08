@@ -14,6 +14,9 @@
       "accountsLabel": "Účty v rozpočte",
       "accountsPlaceholder": "Vyberte účty",
       "accountsRequired": "Ponechajte aspoň jeden účet",
+      "ignoredCategoriesLabel": "Ignorované kategórie",
+      "ignoredCategoriesPlaceholder": "Vyberte kategórie",
+      "ignoredCategoriesHint": "Vynechané zo zoznamu výdavkov mimo vašich riadkov. Pri zapnutom fonde ich výdavky stále znižujú Pripravené na priradenie.",
       "autoAttachLabel": "Pridávať nové účty automaticky",
       "rolloverLabel": "Predvolený prenos",
       "rolloverNote": "Každý riadok to môže prepísať.",
@@ -246,6 +249,8 @@
       "activity": "Pohyb",
       "available": "K dispozícii",
       "overrideBadge": "prepísané",
+      "autoCoverBadge": "automatické krytie",
+      "autoCoverAmountBadge": "+{amount} auto",
       "carryBadge": {
         "floor": "prenáša prebytok",
         "signed": "prenáša prebytok aj deficit",
@@ -321,6 +326,9 @@
       "rolloverLabel": "Prenos",
       "rolloverPlaceholder": "Vyberte pravidlo prenosu",
       "rolloverHint": "Platí od tohto obdobia",
+      "autoCoverLabel": "Automaticky kryť prečerpanie",
+      "autoCoverHint": "Keď sa tento riadok prečerpá, chýbajúca suma sa mu priradí z Pripravené na priradenie. Platí od tohto obdobia.",
+      "autoCoverPastHint": "V minulom období to nie je možné zmeniť.",
       "enterHint": "Uložíte stlačením Enter",
       "useBaseline": "Použiť základnú hodnotu",
       "saved": "Priradenie uložené",
@@ -343,7 +351,9 @@
       "toast": "Presunuté {amount} z {from} do {to}"
     },
     "unbudgeted": {
-      "summary": "Výdavky mimo vašich riadkov: {amount} v {count} kategórii | Výdavky mimo vašich riadkov: {amount} v {count} kategóriách | Výdavky mimo vašich riadkov: {amount} v {count} kategóriách"
+      "summary": "Výdavky mimo vašich riadkov: {amount} v {count} kategórii | Výdavky mimo vašich riadkov: {amount} v {count} kategóriách | Výdavky mimo vašich riadkov: {amount} v {count} kategóriách",
+      "ignore": "Ignorovať",
+      "ignored": "Kategória ignorovaná. Ignorované kategórie môžete spravovať v nastaveniach rozpočtu."
     },
     "pool": {
       "readyToAssign": "Pripravené na priradenie",
@@ -465,6 +475,7 @@
       "collapse": "Zbaliť bočný panel",
       "breakdown": "Rozpis",
       "carriedOver": "Prenesené",
+      "autoCovered": "Automaticky kryté",
       "pace": "Tempo čerpania",
       "spent": "Minuté",
       "elapsed": "Uplynulo z obdobia",
@@ -493,8 +504,8 @@
       "lineTransactions": {
         "title": "Transakcie",
         "empty": "V tomto období nie sú žiadne transakcie",
-        "more": "ešte {count}",
-        "seeAll": "Zobraziť všetky v Transakciách"
+        "viewAll": "Zobraziť všetky",
+        "openTransactions": "Prejsť do Transakcií a filtrovať"
       },
       "averages": {
         "title": "Priemery",

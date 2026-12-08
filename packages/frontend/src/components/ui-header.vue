@@ -46,8 +46,12 @@
               </Button>
             </Popover.PopoverTrigger>
             <Popover.PopoverContent class="grid w-72 gap-0.5 p-1.5" align="start">
-              <RouterLink :to="{ name: ROUTES_NAMES.settingsDataManagement }" @click="isAddMenuOpen = false">
-                <Button variant="ghost" class="h-auto w-full justify-start gap-3 p-2 text-left whitespace-normal">
+              <Button
+                as-child
+                variant="ghost"
+                class="h-auto w-full justify-start gap-3 p-2 text-left whitespace-normal"
+              >
+                <RouterLink :to="{ name: ROUTES_NAMES.settingsDataManagement }" @click="isAddMenuOpen = false">
                   <span
                     class="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-md"
                   >
@@ -57,8 +61,8 @@
                     <span class="text-sm font-semibold">{{ $t('header.importData') }}</span>
                     <span class="text-muted-foreground text-xs font-normal">{{ $t('header.importDataHint') }}</span>
                   </span>
-                </Button>
-              </RouterLink>
+                </RouterLink>
+              </Button>
 
               <Button
                 v-if="!userStore.isDemo"
@@ -87,7 +91,9 @@
         <template v-if="accountsNeedingRelink.length > 0">
           <AccountsRelinkWarning />
         </template>
-        <template v-else>
+        <template
+          v-else-if="!config.isBankLinkingDisabled || hasConnections || categorizationStatus.isCategorizing.value"
+        >
           <Popover.Popover v-model:open="isPopoverOpen">
             <Popover.PopoverTrigger as-child>
               <Button
@@ -136,19 +142,20 @@
 
         <NotificationsPopover />
 
-        <RouterLink class="max-md:hidden" :to="{ name: ROUTES_NAMES.settings }">
-          <DesktopOnlyTooltip :content="$t('header.settings')">
-            <Button variant="secondary" size="icon" :aria-label="$t('header.settings')">
+        <DesktopOnlyTooltip :content="$t('header.settings')">
+          <Button as-child variant="secondary" size="icon" class="max-md:hidden" :aria-label="$t('header.settings')">
+            <RouterLink :to="{ name: ROUTES_NAMES.settings }">
               <SettingsIcon class="size-4" />
-            </Button>
-          </DesktopOnlyTooltip>
-        </RouterLink>
+            </RouterLink>
+          </Button>
+        </DesktopOnlyTooltip>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { config } from '@/common/config';
 import AccountsRelinkWarning from '@/components/accounts-relink-warning.vue';
 import TrialBanner from '@/components/billing/trial-banner.vue';
 import DemoBanner from '@/components/demo/demo-banner.vue';

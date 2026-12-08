@@ -49,6 +49,7 @@ export const searchTransactionsTool = defineTool({
     order: z.enum(['asc', 'desc']).optional().describe('Sort order by date (default: desc)'),
     excludeTransfers: z.boolean().optional().describe('Exclude transfer transactions'),
     excludeRefunds: z.boolean().optional().describe('Exclude refund transactions'),
+    linkedAssetId: recordId().optional().describe('Only rows linked to this asset or vehicle account of yours'),
     isForecastOnly: z
       .boolean()
       .optional()
@@ -81,6 +82,7 @@ export const searchTransactionsTool = defineTool({
       isForecastOnly: args.isForecastOnly,
       excludeBalanceAdjustments: args.excludeBalanceAdjustments,
       collapsePayments: false,
+      linkedAssetId: args.linkedAssetId,
       transactionType: args.transactionType as TRANSACTION_TYPES | undefined,
       amountGte: args.amountMin !== undefined ? Money.fromDecimal(args.amountMin) : undefined,
       amountLte: args.amountMax !== undefined ? Money.fromDecimal(args.amountMax) : undefined,

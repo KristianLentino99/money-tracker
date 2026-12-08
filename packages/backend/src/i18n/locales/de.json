@@ -12,6 +12,9 @@
     "accountNoExternalIdEnableBanking": "Konto hat keine externe ID von Enable Banking aktivieren",
     "accountNotFoundForTransaction": "Konto für diese Transaktion nicht gefunden",
     "deleteBlockedByLoanPayments": "Dieses Konto hat Kreditrückzahlungen. Löschen oder neu zuweisen, bevor das Konto gelöscht wird.",
+    "valueTrackedUseSetValue": "Der Wert dieses Kontos ändert sich nur über \"Wert festlegen\".",
+    "purchaseFieldsAssetOnly": "Kaufdetails können nur für Vermögenskonten festgelegt werden.",
+    "assetCategoryImmutable": "Ein Konto kann nicht in ein Vermögenskonto oder von einem Vermögenskonto geändert werden.",
     "deleteBlockedByTrashedLoanPayments": "Dieses Konto enthält Kreditrückzahlungen im Papierkorb. Lösche diese unwiderruflich aus dem Papierkorb, bevor du das Konto löschst.",
     "loanBalanceUseUpdateLoan": "Passe den Restbetrag des Kredits direkt auf dessen Detailseite an, nicht in den Kontoeinstellungen.",
     "loanCategoryImmutable": "Die Kategorie eines Kreditkontos kann nicht geändert werden.",
@@ -19,6 +22,10 @@
     "initialBalanceOnlySystem": "Der Startsaldo kann nur für manuelle Konten geändert werden",
     "initialAndCurrentBalanceTogether": "Startsaldo und aktueller Saldo können nicht in derselben Anfrage geändert werden",
     "onlySystemAccountsCanBeLinked": "Nur manuell erstellte Konten können mit einer Bankverbindung verknüpft werden.",
+    "valueTrackedBankLinkNotAllowed": "Vermögenskonten können nicht mit einer Bank verknüpft werden.",
+    "valuationDateTooEarly": "Ein Wert kann nicht für ein Datum vor dem 2000-01-01 festgelegt werden.",
+    "valuationDateInFuture": "Ein Wert kann nicht für ein zukünftiges Datum festgelegt werden.",
+    "valueTrackedNegativeValue": "Der Wert eines Vermögenswerts kann nicht negativ sein.",
     "bankLinkImportStillRunning": "Ein Import läuft noch. Warte, bis er abgeschlossen ist, bevor du ein Bankkonto verknüpfst, die Verknüpfung aufhebst, es archivierst oder trennst. Falls der Import abgebrochen wurde, wird diese Sperre 3 Stunden nach Importstart automatisch aufgehoben."
   },
   "balanceAdjustment": {
@@ -34,7 +41,8 @@
     "parentGroupCycle": "Eine Gruppe kann nicht in sich selbst oder in eine ihrer eigenen Untergruppen platziert werden.",
     "parentGroupDoesNotExist": "Übergeordnete Gruppe existiert nicht.",
     "accountNotFound": "Konto mit dieser ID wurde nicht gefunden.",
-    "accountGroupNotFound": "Kontengruppe mit dieser ID wurde nicht gefunden."
+    "accountGroupNotFound": "Kontengruppe mit dieser ID wurde nicht gefunden.",
+    "valueTrackedAccountNotAllowed": "Vermögenskonten können nicht zu Kontogruppen hinzugefügt werden."
   },
   "categories": {
     "notFound": "Kategorie mit der angegebenen ID existiert nicht.",
@@ -154,7 +162,9 @@
         "message_one": "1 Transaktion ist seit über einer Woche ausstehend. Überprüfe sie bei deiner Bank, damit dein Kontostand korrekt bleibt.",
         "message_other": "{{count}} Transaktionen sind seit über einer Woche ausstehend. Überprüfe sie bei deiner Bank, damit dein Kontostand korrekt bleibt."
       },
-      "maintenanceConflict": "Die ausgewählten Transaktionen gehören zu unterschiedlichen Wartungsterminen."
+      "maintenanceConflict": "Die ausgewählten Transaktionen gehören zu unterschiedlichen Wartungsterminen.",
+      "assetConflict": "Die ausgewählten Transaktionen sind mit unterschiedlichen Vermögenswerten oder Fahrzeugen verknüpft. Gleiche ihre Verknüpfungen vor dem Zusammenführen ab.",
+      "assetSurvivorNotAllowed": "Die Transaktion, die du behältst, ist eine Umbuchung außerhalb des Wallets oder Teil einer Zahlung über mehrere Konten und kann daher nicht mit einem Vermögenswert oder Fahrzeug verknüpft werden. Behalte eine andere Transaktion oder entferne zuerst die Verknüpfung."
     },
     "trash": {
       "paymentNotTrashable": "Entferne es zuerst von der Zahlung, um es zu löschen.",
@@ -162,6 +172,16 @@
       "ventureNotTrashable": "Trenne zuerst die Verknüpfung zur Beteiligung, um es zu löschen.",
       "accountTypeChanged": "Diese Transaktion kann nicht wiederhergestellt werden, da sich ihr Kontotyp geändert hat.",
       "loanPaymentLegMissing": "Diese Kreditrückzahlung kann nicht wiederhergestellt werden, da ihre andere Seite gelöscht wurde."
+    },
+    "linkValuationNotAllowed": "Eine Bewertung kann nicht als Umbuchung verknüpft werden.",
+    "valuationReadonlyFields": "Betrag, Typ, Konto, Datum und geplanter Status einer Bewertung können nicht geändert werden. Lege den Wert stattdessen für sein Datum erneut fest.",
+    "assetAccountReadonly": "Ein Vermögenswert akzeptiert keine Einnahmen, Ausgaben oder Umbuchungen. Sein Wert ändert sich nur über \"Wert festlegen\".",
+    "linkedAssetInvalid": "Eine Transaktion kann nur mit einem deiner eigenen Vermögens- oder Fahrzeugkonten verknüpft werden.",
+    "assetTotalsFlagNeedsLink": "Nur eine mit einem Vermögenswert verknüpfte Transaktion kann von den Ein- und Auszahlungen des Vermögenswerts ausgenommen werden.",
+    "linkedAssetTransferNotAllowed": "Nur eine Einnahme oder Ausgabe kann mit einem Vermögenswert oder Fahrzeug verknüpft werden.",
+    "plannedConfirmedNotification": {
+      "title_one": "{{count}} geplanter Eintrag bestätigt",
+      "title_other": "{{count}} geplante Einträge bestätigt"
     }
   },
   "budgets": {
@@ -203,6 +223,7 @@
     "lineCategoriesOverlap": "Eine andere Zeile dieses Plans deckt eine dieser Kategorien in diesem Zeitraum bereits ab.",
     "periodNotFound": "Budgetzeitraum nicht gefunden.",
     "periodOutsideLifetime": "Dieser Zeitraum liegt außerhalb der Laufzeit der Budgetzeile.",
+    "autoCoverPastPeriod": "Auto-Cover kann in einem Zeitraum, der bereits beendet ist, nicht geändert werden. Ändere es im aktuellen Zeitraum oder in einem späteren Zeitraum.",
     "groupNotFound": "Zeilengruppe nicht gefunden.",
     "groupNotEmpty": "Verschiebe oder archiviere die Zeilen in dieser Gruppe, bevor du sie löschst.",
     "layoutInvalid": "Das Layout muss jede Gruppe des Plans einmal und jede Zeile des Plans höchstens einmal aufführen.",
@@ -234,7 +255,7 @@
       },
       "existenceCheck": {
         "title": "Tag-Aktivitätsübersicht",
-        "message": "Du hast {{count}} Transaktion(en) mit dem Tag \"{{tagName}}\" versehen"
+        "message": "Du hast Transaktionen, die mit \"{{tagName}}\" getaggt sind"
       }
     }
   },
@@ -250,6 +271,26 @@
     "must": {
       "name": "Pflicht",
       "description": "Unvermeidbare Grundausgaben"
+    },
+    "travel": {
+      "name": "Travel",
+      "description": "Trips and holidays"
+    },
+    "project": {
+      "name": "Project",
+      "description": "Renovations, events and other one-off projects"
+    },
+    "business": {
+      "name": "Business",
+      "description": "Expenses for your business or work"
+    },
+    "tax-deductible": {
+      "name": "Tax-deductible",
+      "description": "Expenses you can claim on your taxes"
+    },
+    "reimbursable": {
+      "name": "Reimbursable",
+      "description": "Expenses someone will pay you back for"
     }
   },
   "investments": {
@@ -290,8 +331,8 @@
     "unrealizedLossAlert": {
       "title_one": "{{count}} Position hat deinen Verlust-Warnschwellenwert überschritten",
       "title_other": "{{count}} Positionen haben deinen Verlust-Warnschwellenwert überschritten",
-      "emailCta": "Open investments",
-      "emailFooter": "You get this email because you turned on email for unrealized loss alerts in Settings."
+      "emailCta": "Investments öffnen",
+      "emailFooter": "Du erhältst diese E-Mail, weil du in den Einstellungen E-Mails für Benachrichtigungen zu nicht realisierten Verlusten aktiviert hast."
     },
     "contributionPurchaseRequired": "At least one investment purchase is required.",
     "contributionSecurityRequired": "Each investment purchase must include a security.",
@@ -299,25 +340,25 @@
     "contributionSourceMustBeExpense": "Only expense transactions can be recorded as investment contributions.",
     "contributionDeletePurchasesConfirmationRequired": "Deleting this contribution requires explicit confirmation to delete its linked investment purchases.",
     "watchlist": {
-      "itemNotFound": "Watchlist item not found",
-      "sectionNotFound": "Watchlist section not found",
-      "alertNotFound": "Watchlist alert not found",
-      "securityAlreadyWatched": "This security is already on the watchlist",
-      "layoutInvalid": "The layout must list every section once and each item at most once",
-      "alertThresholdInvalid": "A price alert needs a price and a daily move alert needs a percentage",
-      "alertChannelRequired": "Choose at least one way to be notified",
-      "tooManyItems": "A watchlist can hold at most {{max}} securities",
-      "tooManySections": "A watchlist can have at most {{max}} sections",
-      "tooManyAlerts": "A watchlist security can have at most {{max}} alerts"
+      "itemNotFound": "Watchlist-Eintrag nicht gefunden",
+      "sectionNotFound": "Watchlist-Bereich nicht gefunden",
+      "alertNotFound": "Watchlist-Benachrichtigung nicht gefunden",
+      "securityAlreadyWatched": "Dieses Wertpapier befindet sich bereits auf der Watchlist",
+      "layoutInvalid": "Das Layout muss jeden Bereich genau einmal und jedes Element höchstens einmal aufführen",
+      "alertThresholdInvalid": "Eine Preisbenachrichtigung benötigt einen Preis und eine Benachrichtigung für tägliche Kursbewegungen benötigt einen Prozentwert",
+      "alertChannelRequired": "Wähle mindestens einen Benachrichtigungsweg aus",
+      "tooManyItems": "Eine Watchlist kann höchstens {{max}} Wertpapiere enthalten",
+      "tooManySections": "Eine Watchlist kann höchstens {{max}} Bereiche haben",
+      "tooManyAlerts": "Ein Wertpapier auf der Watchlist kann höchstens {{max}} Benachrichtigungen haben"
     },
     "watchlistAlert": {
-      "closeAbove": "{{symbol}} closed above {{price}} {{currency}}",
-      "closeBelow": "{{symbol}} closed below {{price}} {{currency}}",
-      "dailyMove": "{{symbol}} moved {{change}}% in a day",
-      "message": "Close on {{date}}: {{close}} {{currency}}",
-      "emailCta": "Open watchlist",
-      "emailFooter": "You get this email because you turned on email for these watchlist alerts.",
-      "digestSubject": "{{count}} watchlist alerts fired"
+      "closeAbove": "{{symbol}} schloss über {{price}} {{currency}}",
+      "closeBelow": "{{symbol}} schloss unter {{price}} {{currency}}",
+      "dailyMove": "{{symbol}} bewegte sich an einem Tag um {{change}}%",
+      "message": "Schlusskurs am {{date}}: {{close}} {{currency}}",
+      "emailCta": "Watchlist öffnen",
+      "emailFooter": "Du erhältst diese E-Mail, weil du E-Mails für diese Watchlist-Benachrichtigungen aktiviert hast.",
+      "digestSubject": "{{count}} Watchlist-Benachrichtigungen ausgelöst"
     }
   },
   "landingFaq": {
@@ -331,13 +372,14 @@
     "linkPaymentsOverpayConfirmation": "Diese Zahlungen übersteigen den Restbetrag. Eine Bestätigung tilgt den Kredit vollständig; der Überschuss wird nicht gutgeschrieben.",
     "unlinkPaymentNotFound": "Kreditrückzahlung nicht gefunden.",
     "unlinkPaymentInvalidSelection": "Diese Transaktion ist keine Tilgung für diesen Kredit.",
-    "correctionAsOfBeforeStartDate": "currentBalanceAsOf darf nicht vor dem Startdatum des Kredits liegen",
-    "correctionOverpay": "Der korrigierte Saldo würde zu einer Überzahlung des Kredits um {{overpayAmount}} führen: Zahlungen in Höhe von insgesamt {{paymentsTotal}} datieren auf oder nach {{asOfDate}}",
+    "correctionAsOfBeforeStartDate": "Das Datum für \"Saldo zum\" darf nicht vor dem Startdatum des Kredits liegen.",
+    "correctionOverpay": "Dieser Saldo ist zu niedrig: Du hast ab dem {{asOfDate}} bereits Zahlungen in Höhe von {{paymentsTotal}} erfasst, wodurch der Kredit um {{overpayAmount}} überzahlt wäre. Gib einen höheren Saldo oder ein späteres Datum ein.",
     "loanNotActive": "This loan is no longer active or has already been paid off.",
     "loanInstallmentOnly": "Only expense installments can be linked to a loan.",
     "loanInstallmentAlreadyLinked": "This installment is already linked to a loan.",
     "loanInstallmentSourceAccount": "The installment source account cannot be the loan account.",
-    "loanInstallmentRequiresTransaction": "A loan-linked installment must create or link a real transaction."
+    "loanInstallmentRequiresTransaction": "A loan-linked installment must create or link a real transaction.",
+    "securedByInvalidAccount": "Ein Kredit kann nur durch eines deiner eigenen Vermögens- oder Fahrzeugkonten besichert werden."
   },
   "errors": {
     "connectionNotFound": "Verbindung nicht gefunden",
@@ -377,7 +419,7 @@
     "fromMustBeValidDate": "\"Von\" muss eine gültige Datumszeichenkette sein",
     "toMustBeValidDate": "\"Bis\" muss eine gültige Datumszeichenkette sein",
     "reconciliationOnlyForEnableBanking": "Abstimmung ist nur für Enable Banking-Verbindungen verfügbar",
-    "transactionLoadingQueued": "Laden der Transaktionen eingereiht. Geschätzte Dauer: {{minutes}} Minute(n)",
+    "transactionLoadingQueued": "Laden der Transaktionen in der Warteschlange. Geschätzte Dauer: {{minutes}} Min.",
     "noValidAccountIds": "Keine der ausgewählten Konto-IDs ist gültig",
     "accountCurrencyNotSupported": "Kontowährung \"{{currency}}\" wird von diesem System nicht unterstützt.",
     "periodLoadNotSupported": "Das Laden von Transaktionen für einen benutzerdefinierten Zeitraum wird von diesem Anbieter nicht unterstützt.",
@@ -729,6 +771,7 @@
       "communication": "Kommunikation & IT",
       "financial-expenses": "Finanzausgaben",
       "investments": "Investitionen",
+      "business": "Business",
       "income": "Einnahmen",
       "other": "Sonstiges"
     },
@@ -808,6 +851,11 @@
         "financial-investments": "Finanzinvestitionen",
         "savings": "Ersparnisse",
         "collections": "Sammlungen"
+      },
+      "business": {
+        "software-services": "Software & services",
+        "equipment": "Equipment",
+        "accounting-legal": "Accounting & legal"
       },
       "income": {
         "wage-invoices": "Gehalt & Rechnungen",
@@ -923,7 +971,9 @@
       "passwordTooShort": "Das Passwort ist zu kurz.",
       "passwordTooLong": "Das Passwort ist zu lang.",
       "reauthenticationRequired": "Melde dich aus Sicherheitsgründen erneut an, um diese Änderung vorzunehmen.",
-      "signupsDisabled": "Registrierungen wurden vom Administrator deaktiviert."
+      "signupsDisabled": "Registrierungen wurden vom Administrator deaktiviert.",
+      "appleNonceInvalid": "Die Apple-Anmeldung konnte nicht überprüft werden. Bitte versuche es erneut.",
+      "appleNonceServerMismatch": "Die Apple-Anmeldung wurde abgelehnt: Die Adresse, mit der du dich verbunden hast, stimmt nicht mit der auf diesem Server konfigurierten Adresse (BETTER_AUTH_URL) überein."
     }
   },
   "backup": {
@@ -955,6 +1005,9 @@
         "alreadyInProgress": "Eine Backup-Wiederherstellung läuft bereits. Warte, bis sie abgeschlossen ist, bevor du eine weitere startest.",
         "failed": "Die Backup-Wiederherstellung ist fehlgeschlagen. Deine bestehenden Daten wurden nicht verändert."
       }
+    },
+    "stored": {
+      "notFound": "Dieses Backup existiert nicht mehr."
     }
   },
   "dataExport": {
@@ -976,11 +1029,24 @@
     "notFound": "Diese Aufgabe läuft nicht mehr – der Server wurde möglicherweise neu gestartet. Bitte versuche es erneut."
   },
   "gifts": {
-    "invalidCode": "This gift code isn't valid. Check it for typos.",
-    "alreadyRedeemed": "This gift code has already been redeemed.",
-    "expired": "This gift code has expired.",
-    "coveredByLifetime": "Your lifetime plan already includes everything in this gift. You can pass the code on to someone else.",
-    "cancelAppStoreFirst": "Your subscription renews through the App Store. Turn off auto-renewal in your Apple ID settings, then redeem the gift. It will start when your paid period ends.",
-    "checkoutBlocked": "You have a gift subscription until {{date}}. You can subscribe once it ends."
+    "invalidCode": "Dieser Geschenkgutschein ist nicht gültig. Prüfe ihn auf Tippfehler.",
+    "alreadyRedeemed": "Dieser Geschenkgutschein wurde bereits eingelöst.",
+    "expired": "Dieser Geschenkgutschein ist abgelaufen.",
+    "coveredByLifetime": "Dein Lifetime-Tarif enthält bereits alles, was in diesem Geschenk enthalten ist. Du kannst den Code an jemand anderen weitergeben.",
+    "cancelAppStoreFirst": "Dein Abo verlängert sich über den App Store. Deaktiviere die automatische Verlängerung in deinen Apple-ID-Einstellungen und löse dann das Geschenk ein. Es startet, wenn dein bezahlter Zeitraum endet.",
+    "checkoutBlocked": "Du hast bis zum {{date}} ein Geschenk-Abo. Du kannst ein Abo abschließen, sobald es endet."
+  },
+  "sharing": {
+    "permissions": {
+      "read": "Nur anzeigen",
+      "write": "Kann bearbeiten",
+      "manage": "Kann verwalten"
+    },
+    "householdPermissionChangedNotification": {
+      "title": "Dein Zugriff auf {{household}} lautet jetzt \"{{permission}}\""
+    }
+  },
+  "onboardingSetup": {
+    "alreadyCompleted": "Setup has already been completed."
   }
 }

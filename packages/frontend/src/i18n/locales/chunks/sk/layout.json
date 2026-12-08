@@ -46,6 +46,10 @@
       "hideZeroBalances": {
         "label": "Skryť nulové zostatky",
         "description": "Skryť účty a skupiny s nulovým zostatkom"
+      },
+      "includeSharedInTotal": {
+        "label": "Zahrnúť zdieľané účty do súčtu",
+        "description": "Započítať účty zdieľané s vami do súčtu Bankových účtov"
       }
     },
     "accountsView": {
@@ -58,6 +62,7 @@
       "noPortfolios": "Zatiaľ žiadne portfóliá",
       "ventures": "Rizikové kapitály",
       "cars": "Vozidlá",
+      "assets": "Aktíva",
       "loans": "Pôžičky",
       "collapseNavigation": "Zbaliť navigáciu",
       "viaHousehold": "Zdieľané cez domácnosť používateľa {handle}",
@@ -82,7 +87,7 @@
       "synchronizing": "Synchronizácia...",
       "syncedTime": "Synchronizované {time}",
       "connectBank": "Pripojiť banku",
-      "syncingAccounts": "Synchronizuje sa {count} účtov",
+      "syncingAccounts": "Synchronizuje sa {count} účet | Synchronizujú sa {count} účty | Synchronizuje sa {count} účtov",
       "stuck": "Synchronizácia sa zasekla",
       "failed": "Synchronizácia zlyhala, niektoré účty vyžadujú pozornosť"
     },
@@ -329,7 +334,7 @@
           },
           "share-account": {
             "title": "Zdieľajte účet",
-            "description": "Otvorte ktorýkoľvek účet a pomocou akcie Zdieľať udeľte jednému používateľovi prístup na čítanie alebo zápis."
+            "description": "Otvorte ktorýkoľvek účet a pomocou akcie Zdieľať udeľte jednému používateľovi prístup na čítanie alebo úpravy."
           }
         },
         "ui": {

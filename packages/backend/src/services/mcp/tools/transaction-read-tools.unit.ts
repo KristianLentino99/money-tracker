@@ -153,6 +153,15 @@ describe('search_transactions', () => {
     );
   });
 
+  it('passes linkedAssetId to the transactions query and rejects one that is not an id', async () => {
+    searchService.mockResolvedValue([] as never);
+
+    await call({ tool, args: { linkedAssetId: ACCOUNT_ID } });
+
+    expect(searchService).toHaveBeenCalledWith(expect.objectContaining({ userId: 42, linkedAssetId: ACCOUNT_ID }));
+    expect(schema.safeParse({ linkedAssetId: 'flat' }).success).toBe(false);
+  });
+
   it('leaves isForecastOnly and payeeIds out of the query when they are not given', async () => {
     searchService.mockResolvedValue([] as never);
 
@@ -502,10 +511,10 @@ describe('confirm_planned_transaction', () => {
     expect(updateService).not.toHaveBeenCalled();
   });
 
-  it('says in its description that bank plans are confirmed by sync and that a linked subscription period settles', () => {
+  it('says in its description that bank plans are confirmed by sync and that a linked recurring payment period settles', () => {
     expect(tool.config.description).toMatch(/bank/i);
     expect(tool.config.description).toMatch(/sync/i);
-    expect(tool.config.description).toMatch(/subscription/i);
+    expect(tool.config.description).toMatch(/recurring payment/i);
   });
 });
 

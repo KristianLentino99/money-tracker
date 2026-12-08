@@ -96,7 +96,8 @@
       "mortgage": "KPR",
       "overdraft": "Cerukan",
       "crypto": "Kripto",
-      "vehicle": "Kendaraan"
+      "vehicle": "Kendaraan",
+      "asset": "Asset"
     },
     "paymentTypes": {
       "creditCard": "Kartu Kredit",
@@ -181,7 +182,8 @@
           "partOf": "Part of a {total} payment",
           "thisAccount": "(this account)",
           "loadError": "Couldn't open this transaction. Try again."
-        }
+        },
+        "valueSetTo": "Value set to {value}"
       }
     },
     "outOfWallet": "Di Luar Dompet",
@@ -261,18 +263,18 @@
       "updatedToast": "Logo updated",
       "resetToast": "Logo removed",
       "updateError": "Couldn't update the logo. Try again.",
-      "lettersLabel": "Huruf (1–2)",
       "lettersPlaceholder": "AB",
       "colorLabel": "Warna",
       "colorSwatchAriaLabel": "Gunakan warna {color}",
       "customColorAriaLabel": "Pilih warna khusus",
       "lettersSelectedLabel": "Huruf “{letters}”",
       "lettersHint": "1–2 letters or an emoji",
-      "chooseImage": "Choose image",
-      "replaceImage": "Replace image",
       "imageHint": "Cropped to a square and resized to 200×200 on your device.",
       "imageTooLarge": "The image is still over 50 KB after resizing. Try a simpler picture.",
-      "imageUnreadable": "That file couldn't be read as an image."
+      "imageUnreadable": "That file couldn't be read as an image.",
+      "applyLogo": "Apply logo",
+      "previewEmpty": "Nothing selected",
+      "useEmojiAriaLabel": "Use {emoji}"
     },
     "importBatchDeleteOverlay": {
       "title": "Deleting imported transactions",
@@ -314,6 +316,25 @@
       "shortcutHint": "or press {shortcut}",
       "noImage": "No image found in the clipboard.",
       "readFailed": "Couldn't read the clipboard. Allow clipboard access or paste with the keyboard shortcut."
+    },
+    "accountCategorySections": {
+      "everyday": {
+        "title": "Everyday money",
+        "description": "These all work the same. Pick the name that fits."
+      },
+      "credit": {
+        "title": "Credit",
+        "description": "What you owe counts as debt in your net worth."
+      },
+      "other": {
+        "title": "Other holdings",
+        "description": "Like everyday money, but they can't be part of a budget."
+      },
+      "owned": {
+        "title": "Things you own",
+        "description": "This one works differently. You set its value by date. It takes no income, expenses or transfers, and it shows as Real assets in your net worth.",
+        "descriptionWithVehicle": "These work differently. They take no income, expenses or transfers, and their value changes over time: you set an asset's value by date, and a vehicle loses value on its own."
+      }
     }
   },
   "accountGroups": {
@@ -353,6 +374,7 @@
     "empty": "Belum ada notifikasi",
     "containerAriaLabel": "Notifikasi",
     "closeToast": "Tutup notifikasi",
+    "dismiss": "Dismiss notification",
     "viewOnGitHub": "Lihat di GitHub",
     "newVersion": "Versi baru {version}",
     "newRelease": "Rilis baru",
@@ -373,6 +395,9 @@
     "goalReached": {
       "title": "Goal reached: {name}",
       "message": "You've saved {amount}."
+    },
+    "plannedConfirmed": {
+      "title": "{count} planned entry confirmed | {count} planned entries confirmed"
     },
     "unrealizedLossAlert": {
       "title": "{count} holding crossed your loss alert | {count} holdings crossed your loss alert"

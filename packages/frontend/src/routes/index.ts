@@ -368,7 +368,10 @@ const routes: RouteRecordRaw[] = [
             'settings/ai',
             'settings/security',
             'settings/admin',
+            'settings/ai-integrations',
+            'settings/plan-billing',
             'pages/shared-with-me',
+            'pages/household',
           ],
         },
         children: [
@@ -654,7 +657,7 @@ const routes: RouteRecordRaw[] = [
         name: ROUTES_NAMES.welcome,
         beforeEnter: redirectRouteGuard,
         component: () => import('@/pages/auth/welcome.vue'),
-        meta: { i18nChunks: ['auth/welcome', 'forms'] },
+        meta: { i18nChunks: ['auth/welcome', 'forms', 'layout', 'pages/dashboard'], ownsLanguageSelector: true },
       },
       {
         path: '/auth/callback',

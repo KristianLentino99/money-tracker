@@ -14,6 +14,9 @@
       "accountsLabel": "Im Budget enthaltene Konten",
       "accountsPlaceholder": "Konten auswählen",
       "accountsRequired": "Behalte mindestens ein Konto",
+      "ignoredCategoriesLabel": "Ignorierte Kategorien",
+      "ignoredCategoriesPlaceholder": "Kategorien auswählen",
+      "ignoredCategoriesHint": "Wird aus der Liste der Ausgaben außerhalb deiner Zeilen ausgeschlossen. Bei aktiviertem Pool senken ihre Ausgaben jedoch weiterhin den Betrag unter Noch zu verteilen.",
       "autoAttachLabel": "Neue Konten automatisch hinzufügen",
       "rolloverLabel": "Standard für Übertrag",
       "rolloverNote": "Jede Zeile kann dies überschreiben.",
@@ -246,6 +249,8 @@
       "activity": "Aktivität",
       "available": "Verfügbar",
       "overrideBadge": "Manuell",
+      "autoCoverBadge": "Auto-Cover",
+      "autoCoverAmountBadge": "+{amount} auto",
       "carryBadge": {
         "floor": "Übernimmt Überschuss",
         "signed": "Übernimmt Überschuss und Defizit",
@@ -321,6 +326,9 @@
       "rolloverLabel": "Übertrag",
       "rolloverPlaceholder": "Übertragsregel auswählen",
       "rolloverHint": "Gilt ab diesem Zeitraum",
+      "autoCoverLabel": "Überziehungen automatisch ausgleichen",
+      "autoCoverHint": "Wenn diese Zeile überzogen wird, wird der fehlende Betrag aus \"Noch zu verteilen\" zugewiesen. Gilt ab diesem Zeitraum.",
+      "autoCoverPastHint": "Kann in einem vergangenen Zeitraum nicht geändert werden.",
       "enterHint": "Zum Speichern Enter drücken",
       "useBaseline": "Baseline verwenden",
       "saved": "Zuweisung gespeichert",
@@ -343,7 +351,9 @@
       "toast": "{amount} von {from} nach {to} verschoben"
     },
     "unbudgeted": {
-      "summary": "Ausgaben außerhalb deiner Zeilen: {amount} in {count} Kategorie | Ausgaben außerhalb deiner Zeilen: {amount} in {count} Kategorien"
+      "summary": "Ausgaben außerhalb deiner Zeilen: {amount} in {count} Kategorie | Ausgaben außerhalb deiner Zeilen: {amount} in {count} Kategorien",
+      "ignore": "Ignorieren",
+      "ignored": "Kategorie ignoriert. Verwalte ignorierte Kategorien in den Budget-Einstellungen."
     },
     "pool": {
       "readyToAssign": "Noch zu verteilen",
@@ -465,6 +475,7 @@
       "collapse": "Seitenpanel einklappen",
       "breakdown": "Aufschlüsselung",
       "carriedOver": "Übertragen",
+      "autoCovered": "Automatisch ausgeglichen",
       "pace": "Ausgabentempo",
       "spent": "Ausgegeben",
       "elapsed": "Vergangene Zeit",
@@ -493,8 +504,8 @@
       "lineTransactions": {
         "title": "Transaktionen",
         "empty": "Keine Transaktionen in diesem Zeitraum",
-        "more": "{count} weitere",
-        "seeAll": "Alle in Transaktionen anzeigen"
+        "viewAll": "Alle anzeigen",
+        "openTransactions": "Zu Transaktionen wechseln, um zu filtern"
       },
       "averages": {
         "title": "Durchschnitte",

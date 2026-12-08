@@ -12,9 +12,10 @@ const SDK_DIST = '../../../../../node_modules/@modelcontextprotocol/sdk/dist/cjs
  * A client that loads every tool up front pays for the whole `tools/list` result of `core` on
  * every conversation, so the budget covers `core`; the optional toolsets are the user's choice
  * on the consent screen. 80,000 bytes is about 20k tokens; core came to about 66,000 when the
- * budget was set.
+ * budget was set. This fork's extra core fields and filters (`isForecastOnly`, balance-adjustment
+ * filters and the like) add roughly 2,000 bytes on top, hence 82,000.
  */
-const CORE_TOOLS_LIST_BUDGET_BYTES = 80_000;
+const CORE_TOOLS_LIST_BUDGET_BYTES = 82_000;
 
 async function listTools({ toolsets }: { toolsets: readonly McpOptionalToolset[] }) {
   const { createMcpServer } = await import('./server');

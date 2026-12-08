@@ -302,7 +302,9 @@
             "submit": "Link {count} transaction | Link {count} transactions"
           }
         },
-        "deleteBlockedByPayment": "Remove it from the payment first to delete it"
+        "deleteBlockedByPayment": "Remove it from the payment first to delete it",
+        "linkedAssetLabel": "Asset or vehicle",
+        "linkedAssetPlaceholder": "Select what this transaction is about"
       },
       "investmentContribution": {
         "title": "Pembelian investasi",
@@ -558,6 +560,12 @@
           "update": "Tidak dapat memperbarui templat. Silakan coba lagi.",
           "delete": "Tidak dapat menghapus templat. Silakan coba lagi."
         }
+      },
+      "valuationLinked": {
+        "title": "Valuation",
+        "description": "This row sets the value of {name}. Its amount is the change from the previous value, worked out automatically.",
+        "editHint": "Change or delete it from the account page.",
+        "openAccount": "Open {name}"
       }
     },
     "portfolioTransfer": {

@@ -73,6 +73,7 @@
       "noPortfolios": "No portfolios yet",
       "ventures": "Ventures",
       "cars": "Vehicles",
+      "assets": "Assets",
       "loans": "Loans",
       "collapseNavigation": "Collapse navigation",
       "viaHousehold": "Shared via {handle}'s household",
@@ -90,7 +91,7 @@
       "syncing": "Syncing",
       "synchronizing": "Synchronizing...",
       "syncedTime": "Synced {time}",
-      "syncingAccounts": "Syncing {count} accounts",
+      "syncingAccounts": "Syncing {count} account | Syncing {count} accounts",
       "stuck": "Sync stuck",
       "failed": "Sync failed, some accounts need attention",
       "connectBank": "Connect bank"

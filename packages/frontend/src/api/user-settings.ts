@@ -3,6 +3,7 @@ import type { SupportedLocale } from '@bt/shared/i18n/locales';
 import type {
   CategoryMappingPreset,
   CategoryOrder,
+  DashboardDensity,
   FireSettings,
   FireSettingsSnapshot,
   PAYMENT_TYPES,
@@ -16,11 +17,25 @@ import type {
 } from '@bt/shared/types';
 
 export interface DashboardWidgetConfig {
+  /** The widget type, a `WIDGET_REGISTRY` key. */
   widgetId: string;
-  colSpan: number;
+  /** This widget on the dashboard; a type can appear more than once. */
+  id: string;
+  colSpan?: number;
   rowSpan?: number;
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
   config?: Record<string, unknown>;
 }
+
+export type PlacedDashboardWidget = DashboardWidgetConfig & { x: number; y: number; w: number; h: number };
+
+/** Widgets saved before widget ids existed, or by shipped iOS builds, have no `id`. */
+export type StoredDashboardWidget = Omit<DashboardWidgetConfig, 'id'> & { id?: string };
+
+export type { DashboardDensity };
 
 /** Optional links under the sidebar's Accounts nav group. Each is visible when unset. */
 export interface SidebarNavConfig {
@@ -95,7 +110,11 @@ export interface UserSettingsSchema {
   locale?: SupportedLocale;
   distanceUnit?: 'km' | 'mi';
   dashboard?: {
-    widgets: DashboardWidgetConfig[];
+    widgets: StoredDashboardWidget[];
+    /** Gap between widgets. Standard when unset. */
+    density?: DashboardDensity;
+    /** Widgets stay where they are dropped instead of stacking upward. Off when unset. */
+    freePlacement?: boolean;
   };
   /** Data-import preferences shared by the CSV and Budget Bakers Wallet wizards. */
   import?: {

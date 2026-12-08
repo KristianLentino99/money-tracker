@@ -14,6 +14,9 @@
       "accountsLabel": "Cuentas en presupuesto",
       "accountsPlaceholder": "Seleccionar cuentas",
       "accountsRequired": "Conservar al menos una cuenta",
+      "ignoredCategoriesLabel": "Ignored categories",
+      "ignoredCategoriesPlaceholder": "Select categories",
+      "ignoredCategoriesHint": "Left out of the spending outside your lines list. With the pool on, their spending still lowers ready to assign.",
       "autoAttachLabel": "Añadir nuevas cuentas automáticamente",
       "rolloverLabel": "Rollover predeterminado",
       "rolloverNote": "Cada línea puede anular esto.",
@@ -246,6 +249,8 @@
       "activity": "Actividad",
       "available": "Disponible",
       "overrideBadge": "reemplazo",
+      "autoCoverBadge": "auto-cover",
+      "autoCoverAmountBadge": "+{amount} auto",
       "carryBadge": {
         "floor": "superávit",
         "signed": "superávit y déficit",
@@ -321,6 +326,9 @@
       "rolloverLabel": "Rollover",
       "rolloverPlaceholder": "Selecciona una regla de rollover",
       "rolloverHint": "Aplica desde este período",
+      "autoCoverLabel": "Cover overspending automatically",
+      "autoCoverHint": "When this line goes over, the missing amount is assigned to it from Ready to assign. Applies from this period on.",
+      "autoCoverPastHint": "Can't be changed in a past period.",
       "enterHint": "Ingresar para guardar",
       "useBaseline": "Usar línea base",
       "saved": "Asignación guardada",
@@ -343,7 +351,9 @@
       "toast": "Moved {amount} from {from} to {to}"
     },
     "unbudgeted": {
-      "summary": "Gastar fuera de sus líneas: {amount} en {count} categoría | Gastar fuera de sus líneas: {amount} en {count} categorías"
+      "summary": "Gastar fuera de sus líneas: {amount} en {count} categoría | Gastar fuera de sus líneas: {amount} en {count} categorías",
+      "ignore": "Ignore",
+      "ignored": "Category ignored. Manage ignored categories in budget settings."
     },
     "pool": {
       "readyToAssign": "Listo para asignar",
@@ -465,6 +475,7 @@
       "collapse": "Contraer paneles laterales",
       "breakdown": "Desglosar",
       "carriedOver": "Transferidos",
+      "autoCovered": "Auto-covered",
       "pace": "Ritmo de gasto",
       "spent": "Gastado",
       "elapsed": "Período transcurrido",
@@ -493,8 +504,8 @@
       "lineTransactions": {
         "title": "Transactions",
         "empty": "No transactions in this period",
-        "more": "{count} more",
-        "seeAll": "See all in Transactions"
+        "viewAll": "See all",
+        "openTransactions": "Go to Transactions to filter"
       },
       "averages": {
         "title": "Averages",

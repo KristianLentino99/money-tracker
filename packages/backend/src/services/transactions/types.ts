@@ -27,10 +27,8 @@ export type CreateTransactionParams = Omit<
   destinationAmount?: Money;
   destinationAccountId?: string;
   destinationTransactionId?: string;
-  refundsTxId?: string;
-  refundsSplitId?: string;
-  /** Share of the new refund tx linked to `refundsTxId`; omitted means the whole refund. */
-  refundsAmount?: Money;
+  /** Purchases the new refund pays back; an omitted `amount` means the whole refund (single target only). */
+  refundsTargets?: { txId: string; splitId?: string; amount?: Money }[];
   splits?: SplitInput[];
   tagIds?: string[];
   /**
@@ -94,6 +92,9 @@ interface UpdateParams {
   payeeLocked?: boolean;
   isForecastOnly?: boolean;
   excludeFromStats?: boolean;
+  linkedAssetId?: string | null;
+  /** Needs a link; a changed `linkedAssetId` resets it to false. */
+  excludeFromAssetTotals?: boolean;
   /** `null` clears the stored metadata; both fields move together. */
   originalAmount?: Money | null;
   originalCurrencyCode?: string | null;

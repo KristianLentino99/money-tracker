@@ -1,4 +1,10 @@
-import { ASSET_CLASS, INVESTMENT_TRANSACTION_CATEGORY, SECURITY_PROVIDER, TRANSACTION_TYPES } from '@bt/shared/types';
+import {
+  ASSET_CLASS,
+  INVESTMENT_TRANSACTION_CATEGORY,
+  type RecordId,
+  SECURITY_PROVIDER,
+  TRANSACTION_TYPES,
+} from '@bt/shared/types';
 import { describe, expect, it } from '@jest/globals';
 import { ERROR_CODES } from '@js/errors';
 import ExchangeRates from '@models/exchange-rates.model';
@@ -9,6 +15,7 @@ import { API_LAYER_BASE_CURRENCY_CODE } from '@services/exchange-rates/constants
 import * as helpers from '@tests/helpers';
 import { AED_PER_USD, EUR_PER_USD } from '@tests/mocks/exchange-rates/data';
 import { format, getISODay, parseISO, subDays } from 'date-fns';
+import { Op } from 'sequelize';
 
 // getHoldingValues deduplicates identical requests for 1 second; the summary
 // call must outwait it after the setup calls primed it.
@@ -113,6 +120,33 @@ const directCash = ({
     payload: { type, amount, currencyCode: global.BASE_CURRENCY_CODE, date },
     raw: true,
   });
+
+const linkWithoutCash = async ({
+  portfolioId,
+  accountId,
+  transactionType,
+  date,
+}: {
+  portfolioId: string;
+  accountId: RecordId;
+  transactionType: TRANSACTION_TYPES;
+  date: string;
+}) => {
+  const [transaction] = await helpers.createTransaction({
+    payload: helpers.buildTransactionPayload({
+      accountId,
+      amount: 500,
+      transactionType,
+      time: new Date(`${date}T12:00:00.000Z`).toISOString(),
+    }),
+    raw: true,
+  });
+  await helpers.linkTransactionToPortfolio({
+    transactionId: transaction!.id,
+    payload: { portfolioId, affectsCash: false },
+    raw: true,
+  });
+};
 
 const getPointsByDate = async ({ portfolioId }: { portfolioId: string }) => {
   const history = await helpers.getPortfolioValueHistory({ portfolioId, raw: true });
@@ -300,20 +334,58 @@ describe('Portfolio value history (GET /investments/portfolios/:id/value-history
       ],
     });
 
-    const history = await helpers.getPortfolioValueHistory({ portfolioId: portfolio.id, raw: true });
+    // The shared seed row for this day may be gone (other files wipe whole days), and the
+    // fallback would then price it at today's rate, so pin it and restore the rows after.
+    const depositDayWhere = {
+      baseCode: API_LAYER_BASE_CURRENCY_CODE,
+      quoteCode: { [Op.in]: [global.BASE_CURRENCY_CODE, 'EUR'] },
+      date: { [Op.between]: [new Date(`${DEPOSIT_DATE}T00:00:00.000Z`), new Date(`${DEPOSIT_DATE}T23:59:59.999Z`)] },
+    };
+    const storedDepositDayRates = await ExchangeRates.findAll({
+      where: depositDayWhere,
+      attributes: ['baseCode', 'quoteCode', 'date', 'rate', 'source'],
+      raw: true,
+    });
 
-    expect(history.currencyCode).toBe('EUR');
-    const depositDay = history.points[0]!;
-    const today = history.points.at(-1)!;
-    expect(depositDay.date).toBe(DEPOSIT_DATE);
-    expect(depositDay.netDeposits).toBe(depositDay.totalValue);
-    expect(Number(today.totalValue)).toBeCloseTo((1000 * EUR_PER_USD) / AED_PER_USD, 1);
-    expect(today.netDeposits).toBe(depositDay.netDeposits);
-    expect(today.netDeposits).not.toBe(today.totalValue);
-    expect(Number(today.timeWeightedReturn)).toBeCloseTo(
-      Number(today.totalValue) / Number(depositDay.totalValue) - 1,
-      3,
-    );
+    try {
+      await ExchangeRates.destroy({ where: depositDayWhere });
+      const depositDayStart = new Date(`${DEPOSIT_DATE}T00:00:00.000Z`);
+      await ExchangeRates.bulkCreate([
+        {
+          baseCode: API_LAYER_BASE_CURRENCY_CODE,
+          quoteCode: global.BASE_CURRENCY_CODE,
+          rate: 4,
+          date: depositDayStart,
+        },
+        { baseCode: API_LAYER_BASE_CURRENCY_CODE, quoteCode: 'EUR', rate: 1, date: depositDayStart },
+      ]);
+
+      const history = await helpers.getPortfolioValueHistory({ portfolioId: portfolio.id, raw: true });
+
+      expect(history.currencyCode).toBe('EUR');
+      const depositDay = history.points[0]!;
+      const today = history.points.at(-1)!;
+      expect(depositDay.date).toBe(DEPOSIT_DATE);
+      expect(depositDay.netDeposits).toBe(depositDay.totalValue);
+      expect(Number(today.totalValue)).toBeCloseTo((1000 * EUR_PER_USD) / AED_PER_USD, 1);
+      expect(today.netDeposits).toBe(depositDay.netDeposits);
+      expect(today.netDeposits).not.toBe(today.totalValue);
+      expect(Number(today.timeWeightedReturn)).toBeCloseTo(
+        Number(today.totalValue) / Number(depositDay.totalValue) - 1,
+        3,
+      );
+    } finally {
+      await ExchangeRates.destroy({ where: depositDayWhere });
+      await ExchangeRates.bulkCreate(
+        storedDepositDayRates.map(({ baseCode, quoteCode, date, rate, source }) => ({
+          baseCode,
+          quoteCode,
+          date,
+          rate,
+          source,
+        })),
+      );
+    }
   });
 
   it('falls back to the base currency when the display currency has no rate', async () => {
@@ -559,27 +631,148 @@ describe('Portfolio value history (GET /investments/portfolios/:id/value-history
         setAvailableCash: '1500',
         setTotalCash: '1500',
       });
-      const [expenseTx] = await helpers.createTransaction({
-        payload: helpers.buildTransactionPayload({
-          accountId: account.id,
-          amount: 500,
-          transactionType: TRANSACTION_TYPES.expense,
-          time: new Date(`${daysAgo(4)}T12:00:00.000Z`).toISOString(),
-        }),
+      await linkWithoutCash({
+        portfolioId: portfolio.id,
+        accountId: account.id,
+        transactionType: TRANSACTION_TYPES.expense,
+        date: daysAgo(4),
+      });
+
+      const byDate = await getPointsByDate({ portfolioId: portfolio.id });
+
+      expect(byDate.get(daysAgo(5))).toMatchObject({ totalValue: '1000.00', netDeposits: '1000.00' });
+      expect(byDate.get(daysAgo(4))).toMatchObject({ totalValue: '1500.00', netDeposits: '1500.00' });
+      expect(byDate.get(TODAY)).toMatchObject({ totalValue: '1500.00', netDeposits: '1500.00' });
+      expect(Number(byDate.get(TODAY)!.timeWeightedReturn)).toBeCloseTo(0, 6);
+
+      const endingBefore = await helpers.getPortfolioValueHistory({
+        portfolioId: portfolio.id,
+        to: daysAgo(5),
         raw: true,
       });
-      await helpers.linkTransactionToPortfolio({
-        transactionId: expenseTx!.id,
-        payload: { portfolioId: portfolio.id, affectsCash: false },
+      expect(endingBefore.points.at(-1)).toMatchObject({ totalValue: '1000.00', netDeposits: '1000.00' });
+
+      const startingAfter = await helpers.getPortfolioValueHistory({
+        portfolioId: portfolio.id,
+        from: daysAgo(2),
+        raw: true,
+      });
+      expect(startingAfter.points[0]).toMatchObject({ totalValue: '1500.00', netDeposits: '1500.00' });
+
+      const startingOnLink = await helpers.getPortfolioValueHistory({
+        portfolioId: portfolio.id,
+        from: daysAgo(4),
+        raw: true,
+      });
+      expect(startingOnLink.points[0]).toMatchObject({ totalValue: '1500.00', netDeposits: '1500.00' });
+    });
+
+    it('keeps replayed cash whole when a dated correction holds the linked money', async () => {
+      const portfolio = await createEmptyPortfolio({ name: 'Corrected' });
+      const account = await helpers.createAccount({
+        payload: helpers.buildAccountPayload({ name: 'Corrected Source' }),
+        raw: true,
+      });
+      await directCash({ portfolioId: portfolio.id, type: 'deposit', amount: '1000', date: daysAgo(8) });
+      await linkWithoutCash({
+        portfolioId: portfolio.id,
+        accountId: account.id,
+        transactionType: TRANSACTION_TYPES.expense,
+        date: daysAgo(4),
+      });
+      await helpers.directCashTransaction({
+        portfolioId: portfolio.id,
+        payload: {
+          type: 'deposit',
+          amount: '500',
+          currencyCode: global.BASE_CURRENCY_CODE,
+          date: daysAgo(2),
+          isAdjustment: true,
+        },
         raw: true,
       });
 
       const byDate = await getPointsByDate({ portfolioId: portfolio.id });
 
-      expect(byDate.get(daysAgo(5))).toMatchObject({ totalValue: '1500.00', netDeposits: '1000.00' });
-      expect(byDate.get(daysAgo(4))).toMatchObject({ totalValue: '1500.00', netDeposits: '1500.00' });
+      expect(byDate.get(daysAgo(8))).toMatchObject({ totalValue: '1000.00', netDeposits: '1000.00' });
+      expect(byDate.get(daysAgo(5))).toMatchObject({ totalValue: '1000.00', netDeposits: '1000.00' });
+      expect(byDate.get(daysAgo(4))).toMatchObject({ totalValue: '1000.00', netDeposits: '1500.00' });
+      expect(byDate.get(daysAgo(3))).toMatchObject({ totalValue: '1000.00', netDeposits: '1500.00' });
       expect(byDate.get(TODAY)).toMatchObject({ totalValue: '1500.00', netDeposits: '1500.00' });
+      expect(Number(byDate.get(daysAgo(3))!.timeWeightedReturn)).toBeCloseTo(0, 6);
+    });
+
+    it('adds an outgoing link back before its date when stored cash is already lowered', async () => {
+      const portfolio = await createEmptyPortfolio({ name: 'Backfilled Out' });
+      const account = await helpers.createAccount({
+        payload: helpers.buildAccountPayload({ name: 'Backfill Destination' }),
+        raw: true,
+      });
+      await directCash({ portfolioId: portfolio.id, type: 'deposit', amount: '1000', date: daysAgo(8) });
+      await helpers.updatePortfolioBalance({
+        portfolioId: portfolio.id,
+        currencyCode: global.BASE_CURRENCY_CODE,
+        setAvailableCash: '500',
+        setTotalCash: '500',
+      });
+      await linkWithoutCash({
+        portfolioId: portfolio.id,
+        accountId: account.id,
+        transactionType: TRANSACTION_TYPES.income,
+        date: daysAgo(4),
+      });
+
+      const byDate = await getPointsByDate({ portfolioId: portfolio.id });
+
+      expect(byDate.get(daysAgo(5))).toMatchObject({ totalValue: '1000.00', netDeposits: '1000.00' });
+      expect(byDate.get(daysAgo(4))).toMatchObject({ totalValue: '500.00', netDeposits: '500.00' });
+      expect(byDate.get(TODAY)).toMatchObject({ totalValue: '500.00', netDeposits: '500.00' });
       expect(Number(byDate.get(TODAY)!.timeWeightedReturn)).toBeCloseTo(0, 6);
+    });
+
+    /** 1000 USD deposited and 1000 USD of undated cash, half of it linked; USD goes 4 → 8 → 16 in base. */
+    it("revalues held-out foreign cash at each day's rate", async () => {
+      const seededDates = Array.from({ length: 9 }, (_, days) => subDays(new Date(), days));
+      try {
+        for (const [days, date] of seededDates.entries()) {
+          const rate = days > 6 ? 4 : days > 2 ? 8 : 16;
+          await helpers.seedUsdExchangeRates({ date, ratesPerUsd: { [global.BASE_CURRENCY_CODE]: rate } });
+        }
+        await helpers.addUserCurrencies({ currencyCodes: ['USD'], raw: true });
+        const portfolio = await createEmptyPortfolio({ name: 'Backfilled USD' });
+        const account = await helpers.createAccount({
+          payload: helpers.buildAccountPayload({ name: 'USD Backfill Source', currencyCode: 'USD' }),
+          raw: true,
+        });
+        await helpers.directCashTransaction({
+          portfolioId: portfolio.id,
+          payload: { type: 'deposit', amount: '1000', currencyCode: 'USD', date: daysAgo(8) },
+          raw: true,
+        });
+        await helpers.updatePortfolioBalance({
+          portfolioId: portfolio.id,
+          currencyCode: 'USD',
+          setAvailableCash: '2000',
+          setTotalCash: '2000',
+        });
+        await linkWithoutCash({
+          portfolioId: portfolio.id,
+          accountId: account.id,
+          transactionType: TRANSACTION_TYPES.expense,
+          date: daysAgo(4),
+        });
+
+        const byDate = await getPointsByDate({ portfolioId: portfolio.id });
+
+        expect(byDate.get(daysAgo(7))).toMatchObject({ totalValue: '6000.00', netDeposits: '4000.00' });
+        expect(byDate.get(daysAgo(5))).toMatchObject({ totalValue: '12000.00', netDeposits: '4000.00' });
+        expect(byDate.get(daysAgo(4))).toMatchObject({ totalValue: '16000.00', netDeposits: '8000.00' });
+        expect(byDate.get(TODAY)).toMatchObject({ totalValue: '32000.00', netDeposits: '8000.00' });
+        expect(Number(byDate.get(daysAgo(4))!.timeWeightedReturn)).toBeCloseTo(1, 6);
+        expect(Number(byDate.get(TODAY)!.timeWeightedReturn)).toBeCloseTo(3, 6);
+      } finally {
+        await helpers.clearExchangeRatesForDates({ dates: seededDates });
+      }
     });
 
     it('ignores a currency exchange inside the portfolio', async () => {

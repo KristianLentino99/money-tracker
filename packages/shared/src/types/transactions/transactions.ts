@@ -137,10 +137,18 @@ export interface TransactionModel {
   isForecastOnly: boolean;
   /** Keeps the row out of the reports without removing it from the ledger. */
   excludeFromStats: boolean;
+  /** Asset or vehicle account this income or expense is about. Informational: never changes its value. */
+  linkedAssetId: RecordId | null;
+  /** Leaves a linked row out of its asset's money in and out totals. Always false without a link. */
+  excludeFromAssetTotals: boolean;
   /** Serializer-derived: set when a bank transaction merged into this row while it was planned. */
   plannedMerge?: { mergedAt: string } | null;
   /** Serializer-derived: the bank has not booked this row yet. */
   isPending?: boolean;
+  /** Serializer-derived, on a valuation: the value, in the account currency, the account holds at the end of `valueDate`. */
+  valueSetTo: number | null;
+  /** Serializer-derived, on a valuation: the yyyy-MM-dd UTC date it holds for. */
+  valueDate: string | null;
   /** Metadata about how this transaction was categorized */
   categorizationMeta?: CategorizationMeta | null;
   /** Linked Payee. Null when no Payee resolved (raw merchant missing/unmatched). */
@@ -265,6 +273,13 @@ export type PaymentLegInput =
 
 export const MAX_PAYMENT_LEGS = 4;
 
+/** A purchase a refund pays back. `amount` is the share of the refund; omitted means the whole refund. */
+export interface RefundTargetInput {
+  txId: RecordId;
+  splitId?: RecordId | null;
+  amount?: number | null;
+}
+
 export interface CreateTransactionBody {
   amount: TransactionModel['amount'];
   note?: TransactionModel['note'];
@@ -287,6 +302,8 @@ export interface CreateTransactionBody {
   refundForSplitId?: RecordId;
   // Share of this refund linked to `refundForTxId`, in this tx currency; omitted means the whole refund
   refundForAmount?: number;
+  // Links the new refund to several purchases. Cannot be combined with `refundForTxId`.
+  refundsTargets?: RefundTargetInput[];
   // Optional splits for multi-category transactions
   splits?: SplitInput[];
   // Optional tag IDs to associate with the transaction
@@ -298,6 +315,7 @@ export interface CreateTransactionBody {
   isForecastOnly?: boolean;
   /** Keeps the row out of the reports without removing it from the ledger. */
   excludeFromStats?: boolean;
+  linkedAssetId?: RecordId | null;
   /** Run the user's automations on a manual-account row; off by default. For API integrations. */
   applyAutomations?: boolean;
   /** Files the row under the day's import batch of this source; ignored for a planned row. */
@@ -333,7 +351,7 @@ export interface UpdateTransactionBody {
   refundedByTxIds?: (RecordId | { txId: RecordId; amount?: number | null })[] | null;
   // Splits this refund across several purchases; `amount` is the share of this tx each one covers.
   // A missing amount means the whole tx and is allowed only for a single target.
-  refundsTargets?: { txId: RecordId; splitId?: RecordId | null; amount?: number | null }[] | null;
+  refundsTargets?: RefundTargetInput[] | null;
   // Optional splits for multi-category transactions (null to clear all splits)
   splits?: SplitInput[] | null;
   // Optional tag IDs to associate with the transaction (null to clear all tags)
@@ -343,6 +361,10 @@ export interface UpdateTransactionBody {
   isForecastOnly?: boolean;
   /** Keeps the row out of the reports without removing it from the ledger. */
   excludeFromStats?: boolean;
+  /** `null` unlinks, undefined leaves the link untouched. */
+  linkedAssetId?: RecordId | null;
+  /** Needs a link; a changed `linkedAssetId` resets it to false. */
+  excludeFromAssetTotals?: boolean;
   /** Send both fields as `null` to clear the pair. */
   originalAmount?: number | null;
   originalCurrencyCode?: string | null;

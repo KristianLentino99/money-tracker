@@ -257,6 +257,11 @@ export const VUE_QUERY_CACHE_KEYS = Object.freeze({
   vehicleMaintenance: [transactionChange, 'vehicle-maintenance'] as const,
   vehicleMaintenanceActivities: ['vehicle-maintenance-activities'] as const,
 
+  // value-tracked accounts
+  accountValuations: [transactionChange, 'account-valuations'] as const,
+  assetLinkedTotals: [transactionChange, 'asset-linked-totals'] as const,
+  linkedAssetTransactions: [transactionChange, 'linked-asset-transactions'] as const,
+
   // transaction templates
   // No transactionChange prefix: creating or editing a transaction never changes a template.
   transactionTemplatesList: ['transaction-templates-list'] as const,
@@ -270,6 +275,7 @@ export const VUE_QUERY_CACHE_KEYS = Object.freeze({
 
   // user settings
   userSettings: ['user-settings'] as const,
+  onboardingSetupCatalog: ['onboarding-setup-catalog'] as const,
 
   // MCP connected apps
   mcpConnectedApps: ['mcp-connected-apps'] as const,
@@ -322,6 +328,9 @@ export const VUE_QUERY_CACHE_KEYS = Object.freeze({
 
   // append the restore jobId when using
   backupRestoreStatus: ['backup-restore-status'] as const,
+  storedBackups: ['stored-backups'] as const,
+  // append the stored backup id when using
+  storedBackupRestorePreview: ['stored-backup-restore-preview'] as const,
 
   // venture
   venturePlatformsList: [ventureChange, 'venture-platforms-list'] as const,

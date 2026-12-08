@@ -1,12 +1,11 @@
 <template>
   <div ref="wrapperRef" class="@container/payees-table">
-    <div class="rounded-md border">
+    <div class="bg-card rounded-md border">
       <PayeesBulkActions class="hidden @3xl/payees-table:flex" :selected-ids="selectedIds" @clear="clearSelection" />
 
       <!-- Compact-only toolbar: select mode + sort (column headers handle sorting on wide layouts) -->
-      <!-- Sticks below the app header plus the settings BackLink (py-2 + text-sm line = 2.25rem) -->
       <div
-        class="bg-card sticky top-[calc(var(--header-height)+2.25rem)] z-(--z-navbar) flex min-h-11 items-center justify-between gap-2 rounded-t-md border-b px-3 py-1.5 text-xs @3xl/payees-table:hidden"
+        class="bg-card sticky top-[var(--header-height)] z-(--z-navbar) flex min-h-11 items-center justify-between gap-2 rounded-t-md border-b px-3 py-1.5 text-xs @3xl/payees-table:hidden"
       >
         <template v-if="selecting">
           <label class="flex cursor-pointer items-center gap-3">
@@ -160,7 +159,7 @@
                     ? undefined
                     : { name: ROUTES_NAMES.settingsPayeeDetail, params: { id: list[virtualRow.index]!.id } }
                 "
-                class="focus-visible:bg-hover focus-visible:ring-ring block min-w-0 flex-1 px-3 py-2 focus-visible:ring-2 focus-visible:outline-none"
+                class="focus-visible:bg-hover focus-visible:ring-ring/25 block min-w-0 flex-1 px-3 py-2 focus-visible:ring-[3px] focus-visible:outline-none"
               >
                 <!-- Compact (two-line row) -->
                 <div class="flex items-center gap-2.5 @3xl/payees-table:hidden">

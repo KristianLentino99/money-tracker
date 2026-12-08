@@ -14,6 +14,9 @@
       "accountsLabel": "Accounts on budget",
       "accountsPlaceholder": "Select accounts",
       "accountsRequired": "Keep at least one account",
+      "ignoredCategoriesLabel": "Ignored categories",
+      "ignoredCategoriesPlaceholder": "Select categories",
+      "ignoredCategoriesHint": "Left out of the spending outside your lines list. With the pool on, their spending still lowers ready to assign.",
       "autoAttachLabel": "Add new accounts automatically",
       "rolloverLabel": "Rollover default",
       "rolloverNote": "Each line can override this.",
@@ -246,6 +249,8 @@
       "activity": "Activity",
       "available": "Available",
       "overrideBadge": "override",
+      "autoCoverBadge": "auto-cover",
+      "autoCoverAmountBadge": "+{amount} auto",
       "carryBadge": {
         "floor": "carries surplus",
         "signed": "carries surplus & deficit",
@@ -321,6 +326,9 @@
       "rolloverLabel": "Rollover",
       "rolloverPlaceholder": "Select a rollover rule",
       "rolloverHint": "Applies from this period on",
+      "autoCoverLabel": "Cover overspending automatically",
+      "autoCoverHint": "When this line goes over, the missing amount is assigned to it from Ready to assign. Applies from this period on.",
+      "autoCoverPastHint": "Can't be changed in a past period.",
       "enterHint": "Enter to save",
       "useBaseline": "Use baseline",
       "saved": "Assignment saved",
@@ -343,7 +351,9 @@
       "toast": "Moved {amount} from {from} to {to}"
     },
     "unbudgeted": {
-      "summary": "Spending outside your lines: {amount} in {count} category | Spending outside your lines: {amount} in {count} categories"
+      "summary": "Spending outside your lines: {amount} in {count} category | Spending outside your lines: {amount} in {count} categories",
+      "ignore": "Ignore",
+      "ignored": "Category ignored. Manage ignored categories in budget settings."
     },
     "pool": {
       "readyToAssign": "Ready to assign",
@@ -465,6 +475,7 @@
       "collapse": "Collapse side panel",
       "breakdown": "Breakdown",
       "carriedOver": "Carried over",
+      "autoCovered": "Auto-covered",
       "pace": "Spending pace",
       "spent": "Spent",
       "elapsed": "Period elapsed",
@@ -493,8 +504,8 @@
       "lineTransactions": {
         "title": "Transactions",
         "empty": "No transactions in this period",
-        "more": "{count} more",
-        "seeAll": "See all in Transactions"
+        "viewAll": "See all",
+        "openTransactions": "Go to Transactions to filter"
       },
       "averages": {
         "title": "Averages",

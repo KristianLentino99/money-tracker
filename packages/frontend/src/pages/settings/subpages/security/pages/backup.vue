@@ -1,16 +1,15 @@
 <template>
-  <div class="flex max-w-2xl flex-col gap-4">
+  <div class="flex flex-col gap-6">
     <PlanRestricted :feature="FEATURES.backup_export" />
 
-    <div class="divide-border divide-y overflow-hidden rounded-lg border">
-      <!-- Download backup -->
-      <div class="flex items-center gap-4 px-4 py-3.5">
-        <div class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
-          <DownloadIcon class="size-5" aria-hidden="true" />
+    <SettingsSection>
+      <div data-setting-id="download-backup" class="flex items-center gap-3 px-4 py-3">
+        <div class="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md">
+          <DownloadIcon class="size-4" aria-hidden="true" />
         </div>
         <div class="flex min-w-0 flex-1 flex-col">
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="font-medium">{{ $t('settings.security.backup.download.title') }}</span>
+            <span class="text-sm font-medium">{{ $t('settings.security.backup.download.title') }}</span>
             <Popover>
               <PopoverTrigger as-child>
                 <Button
@@ -63,12 +62,13 @@
               </PopoverContent>
             </Popover>
           </div>
-          <span class="text-muted-foreground mt-0.5 text-sm">
+          <span class="text-muted-foreground mt-0.5 text-xs">
             {{ $t('settings.security.backup.download.description') }}
           </span>
         </div>
         <DemoRestricted feature="backup_export" content-class="shrink-0">
           <Button
+            size="sm"
             class="shrink-0"
             :disabled="isDownloading || userStore.isDemo || isFeatureGated(FEATURES.backup_export)"
             @click="handleDownload"
@@ -83,20 +83,20 @@
         </DemoRestricted>
       </div>
 
-      <!-- Restore from backup -->
-      <div class="flex items-center gap-4 px-4 py-3.5">
-        <div class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
-          <UploadIcon class="size-5" aria-hidden="true" />
+      <div data-setting-id="restore-backup" class="flex items-center gap-3 px-4 py-3">
+        <div class="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md">
+          <UploadIcon class="size-4" aria-hidden="true" />
         </div>
         <div class="flex min-w-0 flex-1 flex-col">
-          <span class="font-medium">{{ $t('settings.security.backup.restore.title') }}</span>
-          <span class="text-muted-foreground mt-0.5 text-sm">
+          <span class="text-sm font-medium">{{ $t('settings.security.backup.restore.title') }}</span>
+          <span class="text-muted-foreground mt-0.5 text-xs">
             {{ $t('settings.security.backup.restore.description') }}
           </span>
         </div>
         <DemoRestricted feature="backup_restore" content-class="shrink-0">
           <Button
             variant="outline"
+            size="sm"
             class="shrink-0"
             :disabled="isReading || userStore.isDemo || isFeatureGated(FEATURES.backup_restore)"
             @click="openFilePicker"
@@ -108,7 +108,9 @@
           </Button>
         </DemoRestricted>
       </div>
-    </div>
+    </SettingsSection>
+
+    <AutomaticBackups v-if="!config.isSelfHost" @restore="openStoredRestore" />
 
     <p class="text-muted-foreground text-xs">
       {{ $t('settings.security.backup.attachmentsNotIncluded') }}
@@ -117,11 +119,7 @@
 
     <input ref="fileInput" type="file" accept=".zip,application/zip" class="hidden" @change="handleFileSelected" />
 
-    <RestoreBackupDialog
-      v-model:open="isRestoreOpen"
-      :file-name="selectedFileName"
-      :file-content="selectedFileContent"
-    />
+    <RestoreBackupDialog v-model:open="isRestoreOpen" :source="restoreSource" />
   </div>
 </template>
 
@@ -132,16 +130,19 @@ import DemoRestricted from '@/components/demo/demo-restricted.vue';
 import { Button } from '@/components/lib/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/lib/ui/popover';
 import { useNotificationCenter } from '@/components/notification-center';
+import { config } from '@/common/config';
 import { fileToBase64 } from '@/common/utils/file-to-base64';
-import { BackupDownloadFailedError, useBackupDownload } from '@/composable/data-queries/backup';
+import { BackupDownloadFailedError, type RestoreSource, useBackupDownload } from '@/composable/data-queries/backup';
 import { ApiErrorResponseError, isApiErrorWithCode } from '@/js/errors';
 import { captureException } from '@/lib/sentry';
+import SettingsSection from '@/pages/settings/components/settings-section.vue';
 import { useUserStore } from '@/stores';
-import { API_ERROR_CODES, FEATURES } from '@bt/shared/types';
+import { API_ERROR_CODES, FEATURES, type StoredBackup } from '@bt/shared/types';
 import { AlertTriangleIcon, DownloadIcon, KeyRoundIcon, LandmarkIcon, LoaderCircleIcon, UploadIcon } from '@lucide/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import AutomaticBackups from '../components/automatic-backups.vue';
 import RestoreBackupDialog from '../components/restore-backup-dialog.vue';
 
 defineOptions({
@@ -160,8 +161,7 @@ const MAX_BACKUP_FILE_BYTES = MAX_BACKUP_FILE_MB * 1024 * 1024;
 const fileInput = ref<HTMLInputElement | null>(null);
 const isReading = ref(false);
 const isRestoreOpen = ref(false);
-const selectedFileName = ref('');
-const selectedFileContent = ref('');
+const restoreSource = ref<RestoreSource | null>(null);
 
 const { mutate: download, isPending: isDownloading } = useBackupDownload();
 
@@ -193,6 +193,11 @@ const handleDownload = () => {
   });
 };
 
+const openStoredRestore = ({ backup }: { backup: StoredBackup }) => {
+  restoreSource.value = { kind: 'stored', backup };
+  isRestoreOpen.value = true;
+};
+
 const openFilePicker = () => {
   fileInput.value?.click();
 };
@@ -217,8 +222,7 @@ const handleFileSelected = async (event: Event) => {
 
   isReading.value = true;
   try {
-    selectedFileContent.value = await fileToBase64({ file });
-    selectedFileName.value = file.name;
+    restoreSource.value = { kind: 'file', name: file.name, content: await fileToBase64({ file }) };
     isRestoreOpen.value = true;
   } catch (e) {
     addErrorNotification(t('settings.security.backup.restore.readFailed'));

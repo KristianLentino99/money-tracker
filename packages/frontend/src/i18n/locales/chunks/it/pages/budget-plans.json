@@ -14,6 +14,9 @@
       "accountsLabel": "Conti nel budget",
       "accountsPlaceholder": "Selezionare i conti",
       "accountsRequired": "Mantenere almeno un conto",
+      "ignoredCategoriesLabel": "Categorie ignorate",
+      "ignoredCategoriesPlaceholder": "Selezionare le categorie",
+      "ignoredCategoriesHint": "Escluse dall'elenco delle spese fuori dalle voci. Con il fondo attivo, le loro spese riducono comunque l'importo da assegnare.",
       "autoAttachLabel": "Aggiunta automatica dei nuovi conti",
       "rolloverLabel": "Riporto predefinito",
       "rolloverNote": "Ogni voce può sovrascriverlo.",
@@ -246,6 +249,8 @@
       "activity": "Movimenti",
       "available": "Disponibile",
       "overrideBadge": "personalizzato",
+      "autoCoverBadge": "copertura auto",
+      "autoCoverAmountBadge": "+{amount} auto",
       "carryBadge": {
         "floor": "riporta l'avanzo",
         "signed": "riporta avanzo e sforamento",
@@ -321,6 +326,9 @@
       "rolloverLabel": "Riporto",
       "rolloverPlaceholder": "Selezionare una regola di riporto",
       "rolloverHint": "Si applica da questo periodo in poi",
+      "autoCoverLabel": "Coprire automaticamente gli sforamenti",
+      "autoCoverHint": "Quando questa voce sfora, l'importo mancante le viene assegnato da «Da assegnare». Si applica da questo periodo in poi.",
+      "autoCoverPastHint": "Non modificabile in un periodo passato.",
       "enterHint": "Invio per salvare",
       "useBaseline": "Usa la base",
       "saved": "Assegnazione salvata",
@@ -343,7 +351,9 @@
       "toast": "Spostati {amount} da {from} a {to}"
     },
     "unbudgeted": {
-      "summary": "Spese fuori dalle voci: {amount} in {count} categoria | Spese fuori dalle voci: {amount} in {count} categorie"
+      "summary": "Spese fuori dalle voci: {amount} in {count} categoria | Spese fuori dalle voci: {amount} in {count} categorie",
+      "ignore": "Ignora",
+      "ignored": "Categoria ignorata. Gestire le categorie ignorate nelle impostazioni del budget."
     },
     "pool": {
       "readyToAssign": "Da assegnare",
@@ -465,6 +475,7 @@
       "collapse": "Comprimi pannello laterale",
       "breakdown": "Dettaglio",
       "carriedOver": "Riportato",
+      "autoCovered": "Coperto automaticamente",
       "pace": "Ritmo di spesa",
       "spent": "Speso",
       "elapsed": "Periodo trascorso",
@@ -493,8 +504,8 @@
       "lineTransactions": {
         "title": "Transazioni",
         "empty": "Nessuna transazione in questo periodo",
-        "more": "Altre {count}",
-        "seeAll": "Vedi tutte in Transazioni"
+        "viewAll": "Vedi tutte",
+        "openTransactions": "Andare a Transazioni per filtrare"
       },
       "averages": {
         "title": "Medie",

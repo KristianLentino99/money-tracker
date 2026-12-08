@@ -46,6 +46,10 @@
       "hideZeroBalances": {
         "label": "Скрывать нулевые балансы",
         "description": "Скрывать счета и группы с нулевым балансом"
+      },
+      "includeSharedInTotal": {
+        "label": "Include shared accounts in total",
+        "description": "Count accounts shared with you in the Bank accounts total"
       }
     },
     "accountsView": {
@@ -58,6 +62,7 @@
       "noPortfolios": "Портфелей пока нет",
       "ventures": "Венчурные инвестиции",
       "cars": "Транспорт",
+      "assets": "Assets",
       "loans": "Кредиты",
       "collapseNavigation": "Свернуть навигацию",
       "viaHousehold": "Общий доступ через семейное пространство {handle}",

@@ -12,6 +12,9 @@
     "accountNoExternalIdEnableBanking": "Účet nemá externé ID z Enable Banking",
     "accountNotFoundForTransaction": "Pre túto transakciu sa nenašiel účet",
     "deleteBlockedByLoanPayments": "Tento účet má splátky pôžičky. Pred zmazaním účtu ich zmažte alebo preraďte.",
+    "valueTrackedUseSetValue": "Hodnota tohto účtu sa mení len cez Nastaviť hodnotu.",
+    "purchaseFieldsAssetOnly": "Údaje o kúpe sa dajú nastaviť len pri účtoch majetku.",
+    "assetCategoryImmutable": "Účet sa nedá zmeniť na majetok ani z majetku.",
     "deleteBlockedByTrashedLoanPayments": "Tento účet má splátky úveru v koši. Pred odstránením účtu ich natrvalo odstráňte z koša.",
     "loanBalanceUseUpdateLoan": "Nesplatený zostatok pôžičky zmeňte na jej stránke, nie v nastaveniach účtu.",
     "loanCategoryImmutable": "Kategóriu účtu pôžičky nemožno zmeniť.",
@@ -19,6 +22,10 @@
     "initialBalanceOnlySystem": "Počiatočný zostatok možno zmeniť len pri manuálnych účtoch",
     "initialAndCurrentBalanceTogether": "Počiatočný zostatok a aktuálny zostatok nemožno zmeniť v rámci jednej požiadavky",
     "onlySystemAccountsCanBeLinked": "K bankovému pripojeniu možno prepojiť len ručne vytvorené účty.",
+    "valueTrackedBankLinkNotAllowed": "Účty majetku sa nedajú prepojiť s bankou.",
+    "valuationDateTooEarly": "Hodnotu nie je možné nastaviť k dátumu pred 2000-01-01.",
+    "valuationDateInFuture": "Hodnotu nie je možné nastaviť k budúcemu dátumu.",
+    "valueTrackedNegativeValue": "Hodnota majetku nemôže byť záporná.",
     "bankLinkImportStillRunning": "Import stále prebieha. Pred prepojením, zrušením prepojenia, archiváciou alebo odpojením bankového účtu počkajte na jeho dokončenie. Ak sa import zastavil, blokovanie sa samo zruší 3 hodiny po jeho spustení."
   },
   "balanceAdjustment": {
@@ -34,7 +41,8 @@
     "parentGroupCycle": "Skupinu nemožno umiestniť do nej samej ani do niektorej z jej vlastných podskupín.",
     "parentGroupDoesNotExist": "Nadradená skupina neexistuje.",
     "accountNotFound": "Účet s týmto ID sa nenašiel.",
-    "accountGroupNotFound": "Skupina účtov s týmto ID sa nenašla."
+    "accountGroupNotFound": "Skupina účtov s týmto ID sa nenašla.",
+    "valueTrackedAccountNotAllowed": "Účty majetku sa nedajú pridať do skupín účtov."
   },
   "categories": {
     "notFound": "Kategória so zadaným ID neexistuje.",
@@ -154,7 +162,9 @@
         "message_one": "1 transakcia čaká už viac než týždeň. Overte ju v banke, aby bol váš zostatok presný.",
         "message_other": "{{count}} transakcií čaká už viac než týždeň. Overte ich v banke, aby bol váš zostatok presný."
       },
-      "maintenanceConflict": "Vybrané transakcie patria k rôznym servisným návštevám."
+      "maintenanceConflict": "Vybrané transakcie patria k rôznym servisným návštevám.",
+      "assetConflict": "Vybrané transakcie sú prepojené s rôznymi majetkami alebo vozidlami. Pred zlúčením zjednoťte ich prepojenia.",
+      "assetSurvivorNotAllowed": "Ponechaná transakcia je prevod mimo peňaženky alebo súčasť platby z viacerých účtov, preto ju nie je možné prepojiť s majetkom ani vozidlom. Ponechajte inú transakciu alebo najprv odstráňte prepojenie."
     },
     "trash": {
       "paymentNotTrashable": "Najprv ju odstráňte z platby, aby ju bolo možné odstrániť.",
@@ -162,6 +172,16 @@
       "ventureNotTrashable": "Najprv ju odpojte od venture, aby ju bolo možné odstrániť.",
       "accountTypeChanged": "Túto transakciu nemožno obnoviť, pretože sa zmenil typ jej účtu.",
       "loanPaymentLegMissing": "Túto splátku úveru nemožno obnoviť, pretože jej druhá strana bola odstránená."
+    },
+    "linkValuationNotAllowed": "Ocenenie sa nedá prepojiť ako prevod.",
+    "valuationReadonlyFields": "Sumu, typ, účet, dátum a plánovaný stav ocenenia nie je možné zmeniť. Namiesto toho nastavte hodnotu k jeho dátumu znova.",
+    "assetAccountReadonly": "Majetok neprijíma príjmy, výdavky ani prevody. Jeho hodnota sa mení len cez Nastaviť hodnotu.",
+    "linkedAssetInvalid": "Transakciu je možné prepojiť len s vlastným účtom majetku alebo vozidla.",
+    "assetTotalsFlagNeedsLink": "Z príjmov a výdavkov majetku je možné vynechať len transakciu prepojenú s týmto majetkom.",
+    "linkedAssetTransferNotAllowed": "S majetkom alebo vozidlom je možné prepojiť len príjem alebo výdavok.",
+    "plannedConfirmedNotification": {
+      "title_one": "{{count}} plánovaný záznam potvrdený",
+      "title_other": "{{count}} plánovaných záznamov potvrdených"
     }
   },
   "budgets": {
@@ -203,6 +223,7 @@
     "lineCategoriesOverlap": "Inú z týchto kategórií v danom období už pokrýva iný riadok tohto plánu.",
     "periodNotFound": "Obdobie rozpočtu sa nenašlo.",
     "periodOutsideLifetime": "Toto obdobie je mimo trvania riadku rozpočtu.",
+    "autoCoverPastPeriod": "Automatické krytie nie je možné zmeniť v období, ktoré sa skončilo. Zmeňte ho v aktuálnom alebo neskoršom období.",
     "groupNotFound": "Skupina riadkov sa nenašla.",
     "groupNotEmpty": "Pred zmazaním tejto skupiny presuňte alebo archivujte jej riadky.",
     "layoutInvalid": "Rozloženie musí obsahovať každú skupinu plánu práve raz a každý riadok plánu najviac raz.",
@@ -234,7 +255,7 @@
       },
       "existenceCheck": {
         "title": "Súhrn aktivity pri značke",
-        "message": "Máte {{count}} transakcií so značkou „{{tagName}}\""
+        "message": "Máte transakcie so značkou „{{tagName}}\""
       }
     }
   },
@@ -250,6 +271,26 @@
     "must": {
       "name": "Musím",
       "description": "Nevyhnutné výdavky, ktorým sa nedá vyhnúť"
+    },
+    "travel": {
+      "name": "Travel",
+      "description": "Trips and holidays"
+    },
+    "project": {
+      "name": "Project",
+      "description": "Renovations, events and other one-off projects"
+    },
+    "business": {
+      "name": "Business",
+      "description": "Expenses for your business or work"
+    },
+    "tax-deductible": {
+      "name": "Tax-deductible",
+      "description": "Expenses you can claim on your taxes"
+    },
+    "reimbursable": {
+      "name": "Reimbursable",
+      "description": "Expenses someone will pay you back for"
     }
   },
   "investments": {
@@ -331,13 +372,14 @@
     "linkPaymentsOverpayConfirmation": "Tieto platby prevyšujú zostávajúci zostatok. Potvrdením sa pôžička splatí; rozdiel sa nevráti späť.",
     "unlinkPaymentNotFound": "Splátka pôžičky sa nenašla.",
     "unlinkPaymentInvalidSelection": "Táto transakcia nie je splátkou tejto pôžičky.",
-    "correctionAsOfBeforeStartDate": "currentBalanceAsOf nemôže byť skorší než dátum vzniku pôžičky",
-    "correctionOverpay": "Upravený zostatok by preplatil pôžičku o {{overpayAmount}}: platby v celkovej výške {{paymentsTotal}} sú datované na/po {{asOfDate}}",
+    "correctionAsOfBeforeStartDate": "Dátum „Zostatok k dňu“ nemôže byť skorší ako dátum vzniku pôžičky.",
+    "correctionOverpay": "Tento zostatok je príliš nízky: platby v celkovej výške {{paymentsTotal}} s dátumom {{asOfDate}} alebo neskorším sú už zaznamenané a pôžičku by preplatili o {{overpayAmount}}. Zadajte vyšší zostatok alebo neskorší dátum.",
     "loanNotActive": "This loan is no longer active or has already been paid off.",
     "loanInstallmentOnly": "Only expense installments can be linked to a loan.",
     "loanInstallmentAlreadyLinked": "This installment is already linked to a loan.",
     "loanInstallmentSourceAccount": "The installment source account cannot be the loan account.",
-    "loanInstallmentRequiresTransaction": "A loan-linked installment must create or link a real transaction."
+    "loanInstallmentRequiresTransaction": "A loan-linked installment must create or link a real transaction.",
+    "securedByInvalidAccount": "Úver môže byť zabezpečený len vlastným účtom majetku alebo vozidla."
   },
   "errors": {
     "connectionNotFound": "Pripojenie sa nenašlo",
@@ -729,6 +771,7 @@
       "communication": "Komunikácia, PC",
       "financial-expenses": "Finančné výdavky",
       "investments": "Investície",
+      "business": "Business",
       "income": "Príjmy",
       "other": "Ostatné"
     },
@@ -808,6 +851,11 @@
         "financial-investments": "Finančné investície",
         "savings": "Úspory",
         "collections": "Zbierky"
+      },
+      "business": {
+        "software-services": "Software & services",
+        "equipment": "Equipment",
+        "accounting-legal": "Accounting & legal"
       },
       "income": {
         "wage-invoices": "Mzda, faktúry",
@@ -923,7 +971,9 @@
       "passwordTooShort": "Heslo je príliš krátke.",
       "passwordTooLong": "Heslo je príliš dlhé.",
       "reauthenticationRequired": "Z bezpečnostných dôvodov sa na vykonanie tejto zmeny prihláste znova.",
-      "signupsDisabled": "Registrácie sú vypnuté správcom."
+      "signupsDisabled": "Registrácie sú vypnuté správcom.",
+      "appleNonceInvalid": "Prihlásenie cez Apple sa nepodarilo overiť. Skúste to znova, prosím.",
+      "appleNonceServerMismatch": "Prihlásenie cez Apple bolo zamietnuté: adresa, ku ktorej ste sa pripojili, sa nezhoduje s nakonfigurovanou adresou tohto servera (BETTER_AUTH_URL)."
     }
   },
   "backup": {
@@ -955,6 +1005,9 @@
         "alreadyInProgress": "Obnova zálohy už prebieha. Pred spustením ďalšej počkajte, kým sa dokončí.",
         "failed": "Obnova zálohy zlyhala. Vaše existujúce údaje sa nezmenili."
       }
+    },
+    "stored": {
+      "notFound": "Táto záloha už neexistuje."
     }
   },
   "dataExport": {
@@ -982,5 +1035,18 @@
     "coveredByLifetime": "Váš doživotný plán už obsahuje všetko, čo je v tomto darčeku. Kód môžete odovzdať niekomu inému.",
     "cancelAppStoreFirst": "Vaše predplatné sa obnovuje cez App Store. Vypnite automatické obnovovanie v nastaveniach Apple ID a potom uplatnite darček. Začne platiť po skončení vášho zaplateného obdobia.",
     "checkoutBlocked": "Máte darčekové predplatné do {{date}}. Predplatiť si môžete po jeho skončení."
+  },
+  "sharing": {
+    "permissions": {
+      "read": "Len na zobrazenie",
+      "write": "Môže upravovať",
+      "manage": "Môže spravovať"
+    },
+    "householdPermissionChangedNotification": {
+      "title": "Váš prístup k {{household}} je teraz „{{permission}}“"
+    }
+  },
+  "onboardingSetup": {
+    "alreadyCompleted": "Setup has already been completed."
   }
 }

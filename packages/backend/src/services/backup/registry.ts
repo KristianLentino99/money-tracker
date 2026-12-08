@@ -1,4 +1,4 @@
-import type { BackupReferenceFileName } from '@bt/shared/types';
+import { ATTACHMENT_MIME_TYPES, type BackupReferenceFileName } from '@bt/shared/types';
 import { connection } from '@models/index';
 import ManualPortfolioTransactions from '@models/investments/manual-portfolio-transaction.model';
 import ManualPortfolioValuations from '@models/investments/manual-portfolio-valuation.model';
@@ -433,13 +433,6 @@ const TABLE_DEFS = [
     restoreMode: 'insert',
   },
   {
-    fileName: 'portfolio-transfers',
-    model: models.PortfolioTransfers,
-    tier: 4,
-    scope: { strategy: 'userColumn', column: 'userId' },
-    restoreMode: 'insert',
-  },
-  {
     fileName: 'venture-events',
     model: models.VentureEvents,
     tier: 4,
@@ -503,6 +496,15 @@ const TABLE_DEFS = [
     tier: 5,
     scope: { strategy: 'userColumn', column: 'userId' },
     restoreMode: 'insert',
+  },
+  // Rows only: the files stay in attachment storage.
+  {
+    fileName: 'transaction-attachments',
+    model: models.TransactionAttachments,
+    tier: 5,
+    scope: { strategy: 'userColumn', column: 'userId' },
+    restoreMode: 'insert',
+    isValidRow: ({ row }) => (ATTACHMENT_MIME_TYPES as readonly unknown[]).includes(row.mimeType),
   },
   {
     fileName: 'transaction-tags',
@@ -743,11 +745,6 @@ export const BACKUP_EXCLUDED: readonly BackupExcludedDef[] = [
   {
     model: models.FeatureUsages,
     reason: 'Feature-trial counters. Restoring them would hand back spent tries on every restore.',
-  },
-  {
-    model: models.TransactionAttachments,
-    reason:
-      'Rows point at files in attachment storage, which the backup archive does not carry — restoring rows alone would list attachments that cannot be opened. Attachments are not part of backup/restore.',
   },
 ];
 

@@ -53,6 +53,7 @@ const props = withDefaults(
     hidePlannedMarker?: boolean;
     tagsVariant?: TagsIndicatorVariant;
     showAccount?: boolean;
+    rowClass?: (params: { tx: TransactionModel }) => string | undefined;
   }>(),
   {
     isTransactionRecord: false,
@@ -224,7 +225,7 @@ watchEffect(() => {
 
       <div v-else class="flex items-center gap-1">
         <slot name="row-leading" :tx="item as TransactionModel" />
-        <div class="min-w-0 flex-1">
+        <div :class="['min-w-0 flex-1', rowClass?.({ tx: item as TransactionModel })]">
           <TransactionRecord
             :tx="item as TransactionModel"
             :show-checkbox="enableBulkEdit"
@@ -241,7 +242,11 @@ watchEffect(() => {
             @selection-change="toggleTransaction"
           />
         </div>
-        <slot name="row-trailing" :tx="item as TransactionModel" />
+        <slot
+          name="row-trailing"
+          :tx="item as TransactionModel"
+          :open="() => handleRecordClick([item as TransactionModel, undefined])"
+        />
       </div>
     </DefineRowTemplate>
 

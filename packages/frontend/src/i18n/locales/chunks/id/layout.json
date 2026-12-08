@@ -46,6 +46,10 @@
       "hideZeroBalances": {
         "label": "Sembunyikan saldo nol",
         "description": "Sembunyikan akun dan grup dengan saldo nol"
+      },
+      "includeSharedInTotal": {
+        "label": "Include shared accounts in total",
+        "description": "Count accounts shared with you in the Bank accounts total"
       }
     },
     "accountsView": {
@@ -58,6 +62,7 @@
       "noPortfolios": "Belum ada portofolio",
       "ventures": "Ventura",
       "cars": "Mobil",
+      "assets": "Assets",
       "loans": "Pinjaman",
       "collapseNavigation": "Ciutkan navigasi",
       "viaHousehold": "Dibagikan melalui rumah tangga {handle}",

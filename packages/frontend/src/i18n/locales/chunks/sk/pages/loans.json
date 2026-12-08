@@ -140,7 +140,8 @@
         "balanceAnchor": "Zostatok k",
         "balanceAnchorTooltip": "Nesplatený zostatok je fixovaný k tomuto dátumu. Platby datované pred ním sa zachovávajú v histórii, no nemenia priebeh splácania.",
         "actualDuration": "Skutočné trvanie",
-        "endDate": "End date"
+        "endDate": "End date",
+        "securedBy": "Zabezpečenie"
       },
       "paidOff": {
         "bannerTitle": "{name} — úplne splatená",

@@ -31,7 +31,7 @@ const props = defineProps<{
 const model = defineModel<InvestmentContributionForm>({ required: true });
 const { t } = useI18n();
 const currenciesStore = useCurrenciesStore();
-const { formatCurrencyLabel } = useCurrencyName();
+const { getCurrencyName } = useCurrencyName();
 
 const searchRowIndex = ref<number | null>(null);
 const searchTerm = ref('');
@@ -185,7 +185,7 @@ const totalCurrencyCode = computed(() => {
 });
 
 const currencyLabel = (currency: CurrencyModel) =>
-  formatCurrencyLabel({ code: currency.code, fallbackName: currency.currency });
+  `${currency.code} - ${getCurrencyName({ code: currency.code, fallbackName: currency.currency })}`;
 </script>
 
 <template>

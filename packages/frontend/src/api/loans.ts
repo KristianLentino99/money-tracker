@@ -42,6 +42,7 @@ export interface CreateLoanPayload {
   paymentDayOfMonth?: number | null;
   lenderName?: string | null;
   accountNumber?: string | null;
+  securedByAccountId?: string | null;
 }
 
 export const createLoan = async (payload: CreateLoanPayload): Promise<LoanApiResponse> => {
@@ -66,6 +67,7 @@ export interface UpdateLoanPayload {
   paymentDayOfMonth?: number | null;
   lenderName?: string | null;
   accountNumber?: string | null;
+  securedByAccountId?: string | null;
 }
 
 export const updateLoan = async ({ id, ...payload }: UpdateLoanPayload & { id: string }): Promise<LoanApiResponse> => {
