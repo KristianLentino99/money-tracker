@@ -1,5 +1,5 @@
+import { config } from '@/common/config';
 import { i18nChunkGuard } from '@/i18n/route-guard';
-import type { I18nChunkName } from '@/i18n/types';
 import { RESET_PASSWORD_PATH } from '@/lib/reset-password-token';
 import type { RouteRecordRaw } from 'vue-router';
 import { createRouter, createWebHistory } from 'vue-router';
@@ -29,6 +29,13 @@ const routes: RouteRecordRaw[] = [
         name: ROUTES_NAMES.home,
         component: () => import('@/pages/dashboard/dashboard.vue'),
         meta: { i18nChunks: ['pages/dashboard', 'pages/transactions'] },
+      },
+      {
+        // Target of every push notification: resolves the notification by id, marks it read and
+        // replaces itself with the type's real route.
+        path: '/notifications/:id',
+        name: ROUTES_NAMES.notificationOpen,
+        component: () => import('@/pages/notification-open/index.vue'),
       },
       {
         path: '/accounts',
@@ -83,10 +90,7 @@ const routes: RouteRecordRaw[] = [
         path: '/loans/:id',
         name: ROUTES_NAMES.loanDetail,
         component: () => import('@/pages/loans/detail.vue'),
-        meta: {
-          navSection: 'accounts',
-          i18nChunks: ['pages/loans', 'pages/planned', 'pages/transactions'] as I18nChunkName[],
-        },
+        meta: { navSection: 'accounts', i18nChunks: ['pages/loans', 'pages/transactions', 'pages/account'] },
       },
       {
         path: '/investments',
@@ -334,23 +338,6 @@ const routes: RouteRecordRaw[] = [
         meta: { navSection: 'transactions', i18nChunks: ['pages/automations'] },
       },
       {
-        path: '/more',
-        name: ROUTES_NAMES.more,
-        component: () => import('@/pages/mobile/more-hub.vue'),
-        meta: {
-          i18nChunks: [
-            'layout',
-            'pages/analytics',
-            'pages/automations',
-            'pages/optimizations',
-            'pages/planned',
-            'pages/shared-with-me',
-            'pages/transactions',
-            'settings/index',
-          ] as I18nChunkName[],
-        },
-      },
-      {
         path: '/settings',
         name: ROUTES_NAMES.settings,
         component: () => import('@/pages/settings/settings.vue'),
@@ -367,6 +354,7 @@ const routes: RouteRecordRaw[] = [
             'settings/general',
             'settings/ai',
             'settings/security',
+            'settings/notifications',
             'settings/admin',
             'settings/ai-integrations',
             'settings/plan-billing',
@@ -521,10 +509,30 @@ const routes: RouteRecordRaw[] = [
             meta: { i18nChunks: ['settings/language'] },
           },
           {
-            path: 'general',
-            name: ROUTES_NAMES.settingsGeneral,
-            component: () => import('@/pages/settings/subpages/general/index.vue'),
+            path: 'transactions',
+            name: ROUTES_NAMES.settingsTransactions,
+            component: () => import('@/pages/settings/subpages/transactions/index.vue'),
             meta: { i18nChunks: ['settings/general'] },
+          },
+          { path: 'general', redirect: { name: ROUTES_NAMES.settingsTransactions } },
+          {
+            path: 'notifications',
+            name: ROUTES_NAMES.settingsNotifications,
+            component: () => import('@/pages/settings/subpages/notifications/index.vue'),
+            meta: { i18nChunks: ['settings/general', 'settings/notifications'] },
+          },
+          {
+            path: 'bank-sync',
+            name: ROUTES_NAMES.settingsBankSync,
+            beforeEnter: () => (config.isBankLinkingDisabled ? { name: ROUTES_NAMES.settings } : true),
+            component: () => import('@/pages/settings/subpages/bank-sync/index.vue'),
+            meta: { i18nChunks: ['settings/general'] },
+          },
+          {
+            path: 'backup',
+            name: ROUTES_NAMES.settingsBackup,
+            component: () => import('@/pages/settings/subpages/backup/index.vue'),
+            meta: { i18nChunks: ['settings/security'] },
           },
           {
             path: 'admin',
@@ -581,11 +589,7 @@ const routes: RouteRecordRaw[] = [
                 name: ROUTES_NAMES.settingsSecurityPassword,
                 component: () => import('@/pages/settings/subpages/security/pages/password.vue'),
               },
-              {
-                path: 'backup',
-                name: ROUTES_NAMES.settingsSecurityBackup,
-                component: () => import('@/pages/settings/subpages/security/pages/backup.vue'),
-              },
+              { path: 'backup', redirect: { name: ROUTES_NAMES.settingsBackup } },
               {
                 path: 'danger',
                 name: ROUTES_NAMES.settingsSecurityDanger,
@@ -598,17 +602,13 @@ const routes: RouteRecordRaw[] = [
             redirect: { name: ROUTES_NAMES.settingsAiConnectedApps },
           },
           {
-            path: 'shared-with-me',
-            name: ROUTES_NAMES.settingsSharedWithMe,
-            component: () => import('@/pages/shared-with-me/shared-with-me.vue'),
-            meta: { i18nChunks: ['pages/shared-with-me'] },
+            path: 'sharing',
+            name: ROUTES_NAMES.settingsSharing,
+            component: () => import('@/pages/settings/subpages/sharing/index.vue'),
+            meta: { i18nChunks: ['pages/shared-with-me', 'pages/household'] },
           },
-          {
-            path: 'household',
-            name: ROUTES_NAMES.settingsHousehold,
-            component: () => import('@/pages/settings/subpages/household/index.vue'),
-            meta: { i18nChunks: ['pages/household'] },
-          },
+          { path: 'shared-with-me', redirect: { name: ROUTES_NAMES.settingsSharing } },
+          { path: 'household', redirect: { name: ROUTES_NAMES.settingsSharing } },
         ],
       },
     ],
@@ -657,7 +657,10 @@ const routes: RouteRecordRaw[] = [
         name: ROUTES_NAMES.welcome,
         beforeEnter: redirectRouteGuard,
         component: () => import('@/pages/auth/welcome.vue'),
-        meta: { i18nChunks: ['auth/welcome', 'forms', 'layout', 'pages/dashboard'], ownsLanguageSelector: true },
+        meta: {
+          i18nChunks: ['auth/welcome', 'forms', 'layout', 'pages/dashboard', 'settings/appearance'],
+          ownsLanguageSelector: true,
+        },
       },
       {
         path: '/auth/callback',

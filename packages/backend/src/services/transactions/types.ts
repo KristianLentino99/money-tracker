@@ -55,6 +55,8 @@ export type CreateTransactionParams = Omit<
    * Set by incremental bank sync and imports; never by manual creation or historical backfill.
    */
   matchPlanned?: boolean;
+  /** Service-only, default true: lets an incoming bank row merge into a hand-typed row it reports. */
+  matchManual?: boolean;
   /**
    * Run the user's automations on a system-account row. Off by default so a hand-typed
    * entry is never overridden; API integrations posting bank data opt in per request.
@@ -67,6 +69,13 @@ export type CreateTransactionParams = Omit<
   importSource?: ImportSource.messageImport;
   /** The other accounts of a multi-account payment; the main row keeps `accountId` and `amount`. */
   paymentLegs?: PaymentLegParam[];
+  /** Loan payment in the loan currency only; omitted takes the loan's own setting when the payer owns the loan, else true. */
+  countPrincipalAsSpending?: boolean;
+  /**
+   * Interest part of a loan payment in the loan currency, stored on the loan leg. A value is refused
+   * on any other transaction and with `destinationTransactionId`.
+   */
+  loanInterest?: Money | null;
 };
 
 interface UpdateParams {
@@ -95,6 +104,14 @@ interface UpdateParams {
   linkedAssetId?: string | null;
   /** Needs a link; a changed `linkedAssetId` resets it to false. */
   excludeFromAssetTotals?: boolean;
+  /** Loan payment in the loan currency only: a cross-currency pair keeps true. */
+  countPrincipalAsSpending?: boolean;
+  /**
+   * Loan payment in the loan currency only; a value is refused on any other transaction and with
+   * `destinationTransactionId`. Omitted keeps the stored interest, `null` clears it. Moving the
+   * payment to a loan in another currency clears it.
+   */
+  loanInterest?: Money | null;
   /** `null` clears the stored metadata; both fields move together. */
   originalAmount?: Money | null;
   originalCurrencyCode?: string | null;

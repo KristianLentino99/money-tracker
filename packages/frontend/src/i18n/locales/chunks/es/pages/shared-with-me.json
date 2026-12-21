@@ -12,7 +12,6 @@
         "household": "Hogares"
       },
       "sharedBy": "Compartido por {handle}",
-      "viaHousehold": "A través del hogar de {handle}",
       "unnamedResource": "Sin título",
       "permissions": {
         "read": "Lectura",

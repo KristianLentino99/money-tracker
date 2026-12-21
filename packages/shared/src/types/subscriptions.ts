@@ -12,13 +12,15 @@ export enum SUBSCRIPTION_TYPES {
 }
 
 /**
- * Subscription frequencies: six presets plus `custom`, which repeats every
- * `intervalCount` `intervalUnit`s (e.g. every 30 days).
+ * Subscription frequencies: the presets plus `custom`, which repeats every
+ * `intervalCount` `intervalUnit`s (e.g. every 30 days). `semiMonthly` pays twice a
+ * month, on `anchorDay` and `secondAnchorDay`.
  * Stored as VARCHAR(50) in the DB – not a Postgres ENUM.
  */
 export enum SUBSCRIPTION_FREQUENCIES {
   weekly = 'weekly',
   biweekly = 'biweekly',
+  semiMonthly = 'semi_monthly',
   monthly = 'monthly',
   quarterly = 'quarterly',
   semiAnnual = 'semi_annual',
@@ -32,6 +34,12 @@ export enum SUBSCRIPTION_INTERVAL_UNITS {
   week = 'week',
   month = 'month',
   year = 'year',
+}
+
+/** Where a due date that falls on a weekend moves: the Friday before or the Monday after. */
+export enum SUBSCRIPTION_WEEKEND_SHIFTS {
+  before = 'before',
+  after = 'after',
 }
 
 /** Bounds of a custom recurrence's `intervalCount`, per unit (inclusive). */
@@ -175,8 +183,14 @@ export interface SubscriptionModel extends EntityLogoFields {
   notes: string | null;
   /** Rolling next payment date. Null until a period-payment schedule is configured. */
   dueDate: string | null;
-  /** Day-of-month (1-31) preserved from the initial dueDate for month-end clamping. */
+  /** Day-of-month (1-31) preserved from the initial dueDate for month-end clamping.
+   *  31 pays on the last day of every month. For `semi_monthly` it is one of the two
+   *  payment days, set by the user. */
   anchorDay: number | null;
+  /** The other payment day (1-31, 31 = last day) of a `semi_monthly` schedule; null otherwise. */
+  secondAnchorDay: number | null;
+  /** Moves a due date that falls on a weekend; null keeps it on the weekend. */
+  weekendShift: SUBSCRIPTION_WEEKEND_SHIFTS | null;
   /** Installment cap: stop generating periods after this many. Null = indefinite. */
   maxOccurrences: number | null;
   /** When an installment consumed its full schedule it is marked finished here and
@@ -205,6 +219,8 @@ export interface SubscriptionPeriodModel {
   id: RecordId;
   subscriptionId: RecordId;
   dueDate: string;
+  /** The schedule date before the weekend move or a move by hand; null when it equals `dueDate`. */
+  nominalDueDate: string | null;
   status: SubscriptionPeriodStatus;
   paidAt: Date | null;
   transactionId: RecordId | null;
@@ -224,4 +240,23 @@ export interface SubscriptionPeriodNotificationModel {
   sentAt: Date;
   emailSent: boolean;
   emailError: string | null;
+}
+
+/** Widest `from`..`to` span `GET /subscriptions/occurrences` accepts, both days inclusive. */
+export const MAX_SUBSCRIPTION_OCCURRENCES_RANGE_DAYS = 366;
+
+/** One projected payment of a subscription, from `GET /subscriptions/occurrences`. */
+export interface SubscriptionOccurrence {
+  subscriptionId: RecordId;
+  name: string;
+  /** `yyyy-MM-dd`, a calendar day in the user's timezone. */
+  date: string;
+  transactionType: TRANSACTION_TYPES;
+  accountId: RecordId | null;
+  categoryId: RecordId | null;
+  /** Positive decimal in `currencyCode`. */
+  amount: number;
+  currencyCode: string;
+  /** Positive decimal in the base currency, at today's rate. */
+  refAmount: number;
 }

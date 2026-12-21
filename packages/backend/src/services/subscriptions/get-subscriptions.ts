@@ -16,6 +16,7 @@ import { applyCachedLogos, enqueueLogoResolution } from '@services/brand-logos';
 import { col, fn, literal, Op } from 'sequelize';
 
 import { OPEN_STATUSES } from './ensure-next-period';
+import { scheduleRuleOf } from './schedule-rule';
 import { sortSubscriptions, type SubscriptionSortBy } from './sort-subscriptions';
 import { resolveNextExpectedDate } from './subscription-date.utils';
 import { getSubscriptionTagIds, loadSubscriptionTagIds } from './subscription-tags';
@@ -46,12 +47,13 @@ interface SubscriptionBase extends Pick<
   | 'frequency'
   | 'intervalUnit'
   | 'intervalCount'
+  | 'anchorDay'
+  | 'secondAnchorDay'
+  | 'weekendShift'
   | 'startDate'
-  | 'dueDate'
   | 'endDate'
   | 'dueDate'
   | 'accountId'
-  | 'loanAccountId'
   | 'categoryId'
   | 'payeeId'
   | 'matchingRules'
@@ -76,7 +78,6 @@ interface SubscriptionBase extends Pick<
   expectedAmount: number | null;
   tagIds: string[];
   account: SubscriptionAccount | null;
-  loan: SubscriptionAccount | null;
   category: SubscriptionCategory | null;
 }
 
@@ -102,6 +103,8 @@ async function backfillLogosForUnresolved({ subscriptions }: { subscriptions: Su
 interface CurrentPeriod {
   id: string;
   dueDate: string;
+  /** The schedule date before a weekend move or a move by hand; null when the period wasn't moved. */
+  nominalDueDate: string | null;
   status: SubscriptionPeriodStatus;
 }
 
@@ -141,6 +144,7 @@ interface SubscriptionPeriodItem {
   id: string;
   subscriptionId: string;
   dueDate: string;
+  nominalDueDate: string | null;
   status: string;
   paidAt: Date | null;
   transactionId: string | null;
@@ -183,8 +187,7 @@ export const getSubscriptions = async ({
       ],
     },
     include: [
-      { model: Accounts, as: 'account', attributes: ['id', 'name', 'currencyCode'] },
-      { model: Accounts, as: 'loan', attributes: ['id', 'name', 'currencyCode'] },
+      { model: Accounts, attributes: ['id', 'name', 'currencyCode'] },
       { model: Categories, attributes: ['id', 'name', 'color', 'icon'] },
       transactionsInclude({
         planned: 'exclude',
@@ -195,7 +198,7 @@ export const getSubscriptions = async ({
         required: false,
       }),
     ],
-    group: ['Subscriptions.id', 'account.id', 'loan.id', 'category.id'],
+    group: ['Subscriptions.id', 'account.id', 'category.id'],
     order: [['createdAt', 'DESC']],
     subQuery: false,
   });
@@ -209,7 +212,6 @@ export const getSubscriptions = async ({
     };
     return {
       ...plain,
-      loanAccountId: plain.loanAccountId ?? plain.loan?.id ?? null,
       expectedAmount: moneyToApiDecimalOrNull(plain.expectedAmount),
       linkedTransactionsCount: Number(plain.linkedTransactionsCount ?? 0),
     };
@@ -245,16 +247,16 @@ export const getSubscriptions = async ({
       subscriptionId: { [Op.in]: subscriptionIds },
       status: { [Op.in]: [SUBSCRIPTION_PERIOD_STATUSES.upcoming, SUBSCRIPTION_PERIOD_STATUSES.overdue] },
     },
-    attributes: ['id', 'subscriptionId', 'dueDate', 'status'],
+    attributes: ['id', 'subscriptionId', 'dueDate', 'nominalDueDate', 'status'],
     order: [['dueDate', 'ASC']],
   });
 
   // Keep only the earliest open period per subscription (first occurrence wins because of ASC order).
   const earliestBySubscriptionId = new Map<string, CurrentPeriod>();
   for (const period of openPeriods) {
-    const { subscriptionId, id, dueDate, status } = period;
+    const { subscriptionId, id, dueDate, nominalDueDate, status } = period;
     if (!earliestBySubscriptionId.has(subscriptionId)) {
-      earliestBySubscriptionId.set(subscriptionId, { id, dueDate, status });
+      earliestBySubscriptionId.set(subscriptionId, { id, dueDate, nominalDueDate, status });
     }
   }
 
@@ -294,9 +296,7 @@ export const getSubscriptions = async ({
       paidPeriodsCount: paidCountBySubscriptionId.get(item.id) ?? 0,
       nextDueDate: resolveNextExpectedDate({
         startDate: item.startDate,
-        frequency: item.frequency,
-        intervalUnit: item.intervalUnit,
-        intervalCount: item.intervalCount,
+        ...scheduleRuleOf({ subscription: item }),
         transactions: latestTxTime ? [{ time: latestTxTime }] : [],
         isActive: item.isActive,
         endDate: item.endDate,
@@ -320,8 +320,7 @@ export const getSubscriptionById = async ({
     query: Subscriptions.findOne({
       where: { id, userId },
       include: [
-        { model: Accounts, as: 'account', attributes: ['id', 'name', 'currencyCode'] },
-        { model: Accounts, as: 'loan', attributes: ['id', 'name', 'currencyCode'] },
+        { model: Accounts, attributes: ['id', 'name', 'currencyCode'] },
         { model: Categories, attributes: ['id', 'name', 'color', 'icon'] },
         // The detail dialog is the only place a planned link can be unlinked, so its
         // payload keeps planned rows.
@@ -378,10 +377,8 @@ export const getSubscriptionById = async ({
 
   const nextExpectedDate = resolveNextExpectedDate({
     startDate: raw.startDate,
-    frequency: raw.frequency,
-    intervalUnit: raw.intervalUnit,
-    intervalCount: raw.intervalCount,
-    transactions: transactions.filter((tx) => !tx.isForecastOnly),
+    ...scheduleRuleOf({ subscription: raw }),
+    transactions: transactions.filter((tx) => !tx.isPlanned),
     isActive: raw.isActive,
     endDate: raw.endDate,
     dueDate: raw.dueDate,
@@ -390,7 +387,6 @@ export const getSubscriptionById = async ({
 
   return {
     ...raw,
-    loanAccountId: raw.loanAccountId ?? raw.loan?.id ?? null,
     expectedAmount: moneyToApiDecimalOrNull(raw.expectedAmount),
     tagIds: await getSubscriptionTagIds({ subscriptionId: id }),
     transactions,

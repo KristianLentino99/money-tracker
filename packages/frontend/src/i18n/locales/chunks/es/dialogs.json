@@ -106,12 +106,12 @@
       "recordList": {},
       "form": {
         "payeeLabel": "Beneficiario",
-        "outOfWalletDocsLink": "What is Out of Wallet?",
+        "outOfWalletDocsLink": "¿Qué está fuera de billetera?",
         "destinationGroupLabel": "Adónde va el dinero",
         "paymentTypeLabel": "Tipo de pago",
         "noteLabel": "Nota (opcional)",
         "notePlaceholder": "Nota",
-        "addFieldsLabel": "Add",
+        "addFieldsLabel": "Añadir",
         "externalUrlLabel": "URL externa",
         "externalUrlPlaceholder": "Enlace a la página de pedido, reserva o recibo",
         "externalReferenceLabel": "Referencia externa",
@@ -135,7 +135,7 @@
             "searchFailed": "La búsqueda no está disponible ahora. Inténtalo de nuevo en un momento",
             "confirm": "Usar esta ubicación",
             "loadFailed": "No se pudo cargar el mapa. Compruebe su conexión y vuelva a intentarlo",
-            "retry": "Try again",
+            "retry": "Reintentar",
             "consent": {
               "title": "Los cuadros de mapa vienen de OpenStreetMap",
               "description": "Abrir el mapa y buscar direcciones envía peticiones a openstreetmap.org, que ve tu dirección IP. Puedes desactivarlo más tarde en Configuración.",
@@ -165,9 +165,9 @@
         "excludeFromStatsTooltip": "Mantiene esta transacción fuera de los informes analíticos, widgets del tablero, planes de presupuesto y rastreadores. Todavía cuenta para su saldo y permanece en la lista de transacciones.",
         "plannedUnavailableNotification": "Las transacciones planificadas no están disponibles aquí, así que la opción se ha desactivado.",
         "plannedTooltip": "Regístrela antes de que ocurra. Su saldo no cambia hasta que la transacción llegue realmente.",
-        "plannedConnectedAccountTooltip": "Solo las transacciones planificadas pueden estar en una cuenta conectada al banco. Al desactivar esta opción se borran la cuenta y la fecha.",
         "plannedConfirmTooltip": "Desactívela una vez que el dinero se haya movido — al guardar se registra en su saldo.",
-        "plannedAccountsUnlockedHint": "Ya puede seleccionar cuentas conectadas al banco",
+        "bankOwnsBalanceHint": "Your bank sets this account's balance, so this transaction won't change it. If your bank reports it later, the two are merged.",
+        "bankOwnsBalanceNoMergeHint": "Your bank sets this account's balance, so this transaction won't change it.",
         "plannedDatesUnlockedHint": "Fechas futuras desbloqueadas",
         "datetimeLabel": "Fecha y hora",
         "splitInfo": "Dividido en {count} categorías",
@@ -177,9 +177,9 @@
         "closeButton": "Cerrar",
         "deleteButton": "Eliminar",
         "deleteAriaLabel": "Eliminar transacción",
-        "deleteConfirmTitle": "¿Eliminar esta transacción?",
-        "deleteConfirmDescription": "Esta acción no se puede deshacer. También se eliminarán las divisiones y los vínculos de reembolso asociados.",
-        "deleteBlockedByPayment": "Remove it from the payment first to delete it",
+        "deleteConfirmTitle": "¿Mover a la papelera?",
+        "deleteConfirmDescription": "Se mantiene en Papelera durante 30 días y puede restaurarlo hasta entonces.",
+        "deleteBlockedByPayment": "Elimínelo del pago primero para eliminarlo",
         "createAriaLabel": "Crear transacción",
         "editAriaLabel": "Editar transacción",
         "loadingButton": "Cargando...",
@@ -187,8 +187,8 @@
         "editButton": "Editar",
         "duplicateButton": "Duplicado",
         "createMore": {
-          "label": "Create more",
-          "createdToast": "Transaction created"
+          "label": "Crear más",
+          "createdToast": "Transacción creada"
         },
         "fromAccountLabel": "Cuenta de origen",
         "toAccountLabel": "Cuenta de destino",
@@ -204,10 +204,6 @@
         "portfolioCashAlreadyReflectedHint": "Registra la transferencia en el historial de aportaciones sin añadir efectivo a la cartera. Úselo para transacciones antiguas cuando la cartera se configuró con su saldo actual.",
         "selectPortfolioPlaceholder": "Seleccione una cartera",
         "noPortfoliosExist": "No existe ninguna cartera",
-        "destinationTypeLoan": "Préstamo",
-        "toLoanLabel": "Al préstamo",
-        "selectLoanPlaceholder": "Seleccione un préstamo",
-        "noLoansExist": "No existen préstamos",
         "validation": {
           "required": "Este campo es obligatorio",
           "minValue": "El importe debe ser mayor que cero",
@@ -293,18 +289,16 @@
             "planned": "Las transacciones planeadas no pueden ser fusionadas o eliminadas",
             "differentType": "Tipo diferente de esta transacción",
             "submit": "Importar {count} transacción | Importar {count} transacciones"
-          },
-          "deleteTitle": "¿Eliminar esta transacción?",
-          "deleteDescription": "Está dividido en {count} cuentas. Todas las partes se eliminarán y sus balances se actualizarán.",
-          "deleteSinglePartHint": "Para eliminar sólo una parte, utilice × al lado de ella en el formulario de edición.",
-          "deleteBoth": "Eliminar ambos",
-          "deleteAll": "Eliminar todas las partes",
-          "deleteLinkedDescription": "Las partes que has añadido aquí se eliminan. Las partes que has enlazado solo están desvinculadas y permanecen como sus propias transacciones.",
-          "partDeleted": "Eliminado",
-          "partKept": "Guardado"
-        },
-        "recurringPaymentLabel": "Pago recurrente (opcional)",
-        "recurringPaymentPlaceholder": "Seleccionar un pago recurrente"
+          }
+        }
+      },
+      "manualMatch": {
+        "description": "Your bank reported this transaction, so it was merged with the one you added.",
+        "unmatch": "Unmatch",
+        "confirmTitle": "Unmatch this transaction?",
+        "confirmDescription": "You'll get your transaction back as you entered it, and the bank's one will appear separately. These two won't be merged again.",
+        "success": "The two transactions are separate again.",
+        "error": "Couldn't unmatch this transaction. Try again."
       },
       "refundRecordsList": {
         "filtersDialogTitle": "Seleccionar filtros",
@@ -346,8 +340,7 @@
         "saveSplitsButton": "Guardar divisiones",
         "errors": {
           "amountMustBePositive": "El importe debe ser positivo",
-          "duplicateCategory": "Categoría duplicada",
-          "cannotUseMainCategory": "No se puede usar la categoría principal en las divisiones"
+          "duplicateCategory": "Categoría duplicada"
         }
       },
       "markAsRefund": {
@@ -536,11 +529,27 @@
           "delete": "No se pudo eliminar la plantilla. Inténtelo de nuevo."
         }
       },
+      "loanPayment": {
+        "pill": "Loan payment",
+        "dialogTitle": "Loan payment",
+        "loanLabel": "Loan",
+        "fromThisExpense": "From this expense",
+        "amountAppliedToLoan": "Amount applied to loan",
+        "apply": "Apply",
+        "cardLabel": "Loan payment",
+        "removeLabel": "Remove loan payment",
+        "removedText": "Removed. Saving makes this a plain expense again.",
+        "undo": "Undo",
+        "loadLegError": "Couldn't open this loan payment. Try again.",
+        "loanUnavailable": "This payment's loan isn't available to you, so it can't be edited here.",
+        "unlinkedEditFailed": "The loan link was removed, but your other changes weren't saved.",
+        "loanPlaceholder": "Select a loan",
+        "amountAppliedPlaceholder": "Amount in the loan's currency",
+        "amountRequired": "Enter the expense amount in the form first, then come back to split the payment."
+      },
       "investmentContribution": {
         "title": "Compras de inversión",
         "hint": "Registre uno o varios valores comprados con este gasto. Cualquier importe no utilizado permanece como efectivo de la cartera.",
-        "toggleLabel": "Registrar compras de inversión vinculadas",
-        "toggleHint": "El gasto financiará la cartera seleccionada y agrupará las compras siguientes.",
         "portfolioLabel": "Cartera",
         "portfolioPlaceholder": "Seleccione una cartera",
         "purchaseNumber": "Compra {number}",
@@ -563,8 +572,7 @@
         "changeSecurity": "Cambiar valor",
         "addPurchase": "Añadir otra compra",
         "totalLabel": "Total de las compras",
-        "residualLabel": "Cash remaining",
-        "validationError": "Seleccione una cartera y complete todas las compras antes de guardar."
+        "residualLabel": "Cash remaining"
       }
     },
     "portfolioTransfer": {
@@ -887,7 +895,8 @@
       "badgeTooltip": "1 categoría excluida de este widget | {count} categorías excluidas de este widget",
       "andMore": "y {count} más",
       "clearAll": "Borrar todo",
-      "countExcluded": "1 categoría excluida | {count} categorías excluidas"
+      "countExcluded": "1 categoría excluida | {count} categorías excluidas",
+      "saveError": "Couldn't save excluded categories"
     },
     "subscriptionMarkPaid": {
       "title": "Registrar pago",
@@ -914,12 +923,8 @@
       "previewUnavailable": "No se pudo comprobar los pagos ya registrados en este período. Revise los detalles antes de registrar uno nuevo.",
       "notifications": {
         "markedAsPaid": "Pago registrado",
-        "markAsPaidFailed": "Error al registrar el pago",
-        "linkTransactionDateMismatch": "Elige una transacción registrada en la fecha de pago prevista."
-      },
-      "estimateLoading": "Cargando estimación…",
-      "recordModeLinkTitle": "Vincular transacción",
-      "recordModeLinkDescription": "Usa una transacción existente registrada en la fecha de pago prevista."
+        "markAsPaidFailed": "Error al registrar el pago"
+      }
     },
     "loanPayment": {
       "title": "Pago de préstamo",
@@ -934,6 +939,22 @@
       "targetAmountLabel": "Importe aplicado al préstamo",
       "targetAmountPlaceholder": "0.00",
       "targetAmountTooltip": "La cuenta de origen está en {source}, el préstamo está en {loan}. Rellenamos previamente el importe convertido usando el tipo de cambio actual — ajústelo si su banco aplicó una tasa diferente.",
+      "principalPlaceholder": "Enter the part that lowers the loan",
+      "principalHint": "The part of this payment that lowers the loan balance. The rest counts as interest and other charges.",
+      "principalAboveAmountError": "Principal can't be more than the amount",
+      "interestAboveRemainderError": "Principal and interest can't add up to more than the amount.",
+      "countPrincipalAsSpendingLabel": "Count principal as spending",
+      "countPrincipalAsSpendingHint": "When off, only the part above the principal (interest and other charges) counts as spending.",
+      "breakdown": {
+        "title": "Where this payment went",
+        "principal": "Principal",
+        "interest": "Interest",
+        "other": "Other",
+        "otherHint": "escrow, insurance, fees",
+        "estimate": "Estimate",
+        "interestPlaceholder": "Interest part of the payment",
+        "crossCurrency": "All {amount} lowers the loan. A payment in another currency can't be split into principal, interest and charges; pay from a {currency} account to split it."
+      },
       "saveButton": "Guardar",
       "recordButton": "Registrar",
       "overdrawWarning": "Esto supera el saldo de {account} y dejará la cuenta en descubierto.",

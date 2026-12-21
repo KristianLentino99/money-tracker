@@ -44,9 +44,18 @@ const GUARD_EXEMPT_ROUTES = new Set<string>([
   'POST /api/v1/notifications/:id/dismiss',
   'POST /api/v1/admin/notifications/broadcast',
 
+  // Push device registration: no monetary data, and notifications must be switchable during a base-currency change.
+  'DELETE /api/v1/push/subscriptions/:id',
+  'POST /api/v1/push/subscriptions',
+  'POST /api/v1/push/subscriptions/sync',
+  'POST /api/v1/push/subscriptions/unsubscribe',
+  // Push test send: no monetary data.
+  'POST /api/v1/push/test',
+
   // Billing and admin plan grants: Stripe sessions and plan flags, no monetary data.
   'PATCH /api/v1/admin/users/:id/plan',
   'POST /api/v1/billing/checkout',
+  'POST /api/v1/billing/lifetime/checkout',
   'POST /api/v1/billing/portal',
   'POST /api/v1/billing/apple/transactions',
   'POST /api/v1/billing/gifts/redeem',
@@ -89,6 +98,9 @@ const GUARD_EXEMPT_ROUTES = new Set<string>([
   'POST /api/v1/transactions/match-invoice/candidates',
   'POST /api/v1/transactions/extract-receipt',
   'POST /api/v1/transactions/extract-message',
+
+  // Counts the rows a bulk transfer would convert; stores nothing.
+  'POST /api/v1/transactions/bulk/transfer-preview',
 
   // AI categorization writes categoryId/categorizationMeta only, never ref amounts,
   // so a base-currency migration and a run cannot corrupt each other.

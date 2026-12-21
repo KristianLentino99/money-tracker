@@ -48,6 +48,7 @@ export const MONEY_COLUMNS: readonly MoneyColumnSpec[] = [
   { table: 'LoanDetails', column: 'refMinPayment' },
   { table: 'LoanDetails', column: 'plannedPayment' },
   { table: 'LoanDetails', column: 'refPlannedPayment' },
+  { table: 'LoanDetails', column: 'fixedPrincipal' },
   { table: 'RefundTransactions', column: 'amount' },
   { table: 'SubscriptionCandidates', column: 'averageAmount' },
   { table: 'Subscriptions', column: 'expectedAmount' },
@@ -63,6 +64,7 @@ export const MONEY_COLUMNS: readonly MoneyColumnSpec[] = [
   { table: 'Transactions', column: 'cashbackAmount' },
   { table: 'Transactions', column: 'originalAmount' },
   { table: 'Transactions', column: 'paymentAmount' },
+  { table: 'Transactions', column: 'interestAmount' },
   { table: 'Vehicles', column: 'purchasePrice' },
   { table: 'Vehicles', column: 'valueAnchor' },
 ];
@@ -109,6 +111,21 @@ export const MONEY_JSON_FIELDS: readonly MoneyJsonFieldSpec[] = [
     shape: 'object',
     path: ['originalTransactionState'],
     keys: ['amount', 'refAmount'],
+  },
+  // What a merge with a bank row replaced on a hand-typed row, and what the bank sent, kept for Unmatch.
+  {
+    table: 'Transactions',
+    column: 'externalData',
+    shape: 'object',
+    path: ['manualMatch', 'original'],
+    keys: ['amount', 'commissionRate', 'cashbackAmount', 'originalAmount'],
+  },
+  {
+    table: 'Transactions',
+    column: 'externalData',
+    shape: 'object',
+    path: ['manualMatch', 'bank'],
+    keys: ['originalAmount'],
   },
   // The balances compared when an account was linked to a bank.
   {

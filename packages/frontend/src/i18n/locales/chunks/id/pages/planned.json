@@ -1,5 +1,8 @@
 {
   "planned": {
+    "budgets": {
+      "backToList": "Kembali ke Anggaran"
+    },
     "subscriptions": {
       "notFound": "Langganan tidak ditemukan",
       "notFoundDescription": "Kami tidak dapat menemukan langganan ini. Mungkin telah dihapus atau Anda mungkin tidak memiliki akses ke sana.",
@@ -26,7 +29,6 @@
       "linkedTransactionsTitle": "Transaksi Terhubung",
       "noLinkedTransactions": "Belum ada transaksi terhubung",
       "unlinkTransaction": "Lepaskan transaksi",
-      "linkTransaction": "Hubungkan transaksi",
       "suggestMatches": "Sarankan Kecocokan",
       "suggestMatchesTitle": "Kecocokan yang Disarankan",
       "suggestMatchesDescription": "Transaksi yang sesuai dengan aturan langganan Anda",
@@ -57,6 +59,7 @@
       "frequency": {
         "weekly": "Mingguan",
         "biweekly": "Dua Mingguan",
+        "semiMonthly": "Twice a month",
         "monthly": "Bulanan",
         "quarterly": "Triwulan",
         "semiAnnual": "Setengah Tahun",
@@ -102,6 +105,21 @@
         "intervalUnitLabel": "Unit",
         "intervalUnitPlaceholder": "Select a unit",
         "validationIntervalCount": "Enter a whole number from 1 to {max}",
+        "semiMonthly": {
+          "firstDayLabel": "First payment day",
+          "secondDayLabel": "Second payment day",
+          "dayPlaceholder": "Select a day",
+          "lastDay": "Last day",
+          "validationTooClose": "Pick days at least {days} days apart, even in February"
+        },
+        "weekendShift": {
+          "toggleLabel": "Move weekend payments to a weekday",
+          "directionLabel": "Move to",
+          "directionPlaceholder": "Select a weekday",
+          "before": "Friday before",
+          "after": "Monday after",
+          "hint": "A due date on Saturday or Sunday moves to the weekday you pick."
+        },
         "startDateLabel": "Tanggal mulai",
         "endDateLabel": "Tanggal akhir",
         "accountLabel": "Akun",
@@ -145,8 +163,7 @@
           "1_week": "1 minggu sebelumnya",
           "2_weeks": "2 minggu sebelumnya",
           "1_month": "1 bulan sebelumnya"
-        },
-        "maxOccurrencesInstallmentPlaceholder": "e.g. 12"
+        }
       },
       "progress": {
         "title": "Progres cicilan",
@@ -170,9 +187,8 @@
           "amount": "Jumlah",
           "transactionType": "Jenis Transaksi",
           "account": "Akun",
-          "payee": "Penerima"
+          "payee": "Payee"
         },
-        "payeePlaceholder": "Pilih penerima",
         "transactionTypeOptions": {
           "income": "Pemasukan",
           "expense": "Pengeluaran"
@@ -361,8 +377,7 @@
           "summaryManual": "Anda menandai pembayaran sebagai dibayar",
           "selectTransactionType": "Pilih jenis",
           "removeRule": "Hapus aturan",
-          "removeKeyword": "Hapus kata kunci",
-          "recordNeedsManualAccount": "Auto-record can't book onto a bank-connected account – its transactions come from the bank sync. Pick a manual account or use matching instead."
+          "removeKeyword": "Hapus kata kunci"
         },
         "organize": {
           "title": "Atur",
@@ -372,11 +387,6 @@
           "notesEmpty": "Tidak ada",
           "tagsMore": "+{count} lainnya"
         }
-      },
-      "markPaid": {
-        "overpayTitle": "Payment exceeds the balance",
-        "overpayDescription": "This payment exceeds the remaining balance by {amount}. Mark it as paid anyway?",
-        "overpayConfirmButton": "Mark as paid anyway"
       }
     }
   }

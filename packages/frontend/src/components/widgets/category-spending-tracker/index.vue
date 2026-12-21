@@ -9,9 +9,9 @@ import { DesktopOnlyTooltip } from '@/components/lib/ui/tooltip';
 import { Separator } from '@/components/lib/ui/separator';
 import { Switch } from '@/components/lib/ui/switch';
 import { useNotificationCenter } from '@/components/notification-center';
-import IncludePlannedMenuItem from '@/components/widgets/components/include-planned-menu-item.vue';
+import IncludeScheduledMenuItems from '@/components/widgets/components/include-scheduled-menu-items.vue';
 import { useDashboardWidgetSize } from '@/components/widgets/dashboard-widget-context';
-import { useIncludePlannedConfig, useWidgetConfigFlag } from '@/components/widgets/use-include-planned-config';
+import { useScheduledConfig, useWidgetConfigFlag } from '@/components/widgets/use-include-planned-config';
 import { useFormatCurrency } from '@/composable/formatters';
 import { maskAmountText } from '@/js/helpers/formatters';
 import { cn } from '@/lib/utils';
@@ -36,6 +36,7 @@ import { useRouter } from 'vue-router';
 import { VueDraggable } from 'vue-draggable-plus';
 
 import WidgetWrapper from '../components/widget-wrapper.vue';
+import CategorySpendingTrackerSkeleton from '../skeletons/category-spending-tracker-skeleton.vue';
 import CategoryPickerDialog from './category-picker-dialog.vue';
 import CategoryTrendSparkline from './category-trend-sparkline.vue';
 import {
@@ -75,7 +76,7 @@ const TALL_MIN_H = 12;
 
 const visibleSlots = computed(() => ((widgetConfigRef?.value?.h ?? 0) >= TALL_MIN_H ? 16 : 7));
 
-const { includePlanned } = useIncludePlannedConfig();
+const { includePlanned, includeRecurring, isReady: isScheduledConfigReady } = useScheduledConfig();
 
 const { isOn: showTrend, setFlag: setShowTrend } = useWidgetConfigFlag({
   key: 'showTrend',
@@ -86,6 +87,8 @@ const { spendingByCategory, trendByCategory, isTrendFetching, isFetching, hasDat
   selectedPeriod: () => props.selectedPeriod,
   categoryIds: selectedCategoryIds,
   includePlanned,
+  includeRecurring,
+  isScheduledConfigReady,
   showTrend,
 });
 
@@ -143,7 +146,9 @@ const ghostSlotCount = computed(() => {
   if (count < visibleSlots.value) return visibleSlots.value - count;
   return count > visibleSlots.value && canAddCategory.value ? 1 : 0;
 });
-const isInitialLoading = computed(() => isFetching.value && !hasData.value && selectedCategoryIds.value.length > 0);
+const isInitialLoading = computed(
+  () => (isFetching.value || !isScheduledConfigReady.value) && !hasData.value && selectedCategoryIds.value.length > 0,
+);
 
 const pickerOpen = ref(false);
 // Category ID being replaced, or null for "add new"
@@ -359,7 +364,7 @@ const navigateToTransactions = ({ categoryId }: { categoryId: string }) => {
                   @update:model-value="(value: boolean) => setShowTrend({ value })"
                 />
               </div>
-              <IncludePlannedMenuItem test-id-prefix="cst" />
+              <IncludeScheduledMenuItems test-id-prefix="cst" />
             </div>
           </template>
 
@@ -396,19 +401,7 @@ const navigateToTransactions = ({ categoryId }: { categoryId: string }) => {
       </WidgetSettingsPopover>
     </template>
 
-    <template v-if="isInitialLoading">
-      <div class="-mx-2 flex flex-col gap-0.5">
-        <div
-          v-for="n in visibleSlots"
-          :key="n"
-          :class="cn('flex h-9 items-center gap-2 rounded-md px-3', isShort && 'h-8')"
-        >
-          <div class="bg-muted size-5 animate-pulse rounded-full" />
-          <div class="bg-muted h-4 flex-1 animate-pulse rounded" :style="{ maxWidth: `${40 + ((n * 4) % 10)}%` }" />
-          <div class="bg-muted ml-auto h-4 w-14 animate-pulse rounded" />
-        </div>
-      </div>
-    </template>
+    <CategorySpendingTrackerSkeleton v-if="isInitialLoading" />
 
     <template v-else>
       <ScrollArea class="-mx-2 min-h-0 flex-1">

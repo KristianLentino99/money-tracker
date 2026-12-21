@@ -24,12 +24,11 @@
         "allTypes": "Alle Arten"
       },
       "amountRange": {
-        "from": "Betrag von (>=)",
-        "to": "Bis (<=)",
-        "placeholderFrom": ">= als",
-        "placeholderTo": "<= als",
+        "label": "Amount",
         "compactFrom": "Min. Betrag",
-        "compactTo": "Max. Betrag"
+        "compactTo": "Max. Betrag",
+        "baseCurrencyTitle": "Base currency",
+        "baseCurrencyHint": "When enabled, amounts are filtered by their base currency equivalent."
       },
       "refundsFilter": {
         "label": "Rückerstattungen"
@@ -56,6 +55,7 @@
         "tagSingular": "Tag",
         "tagPlural": "Tags",
         "selected": "ausgewählt",
+        "excluded": "excluded",
         "searchPlaceholder": "Tags suchen...",
         "blankOption": "Keine Tags"
       },
@@ -217,6 +217,9 @@
       "label": "Ausstehend",
       "tooltip": "Die Bank hat diese Transaktion noch nicht gebucht. Sie hat keinen Einfluss auf den Kontostand."
     },
+    "manualMatch": {
+      "tooltip": "Merged with a bank transaction"
+    },
     "table": {
       "columns": {
         "date": "Datum",
@@ -232,6 +235,10 @@
         "group": "Gruppe",
         "refund": "Erstattung",
         "split": "Aufteilung"
+      },
+      "splitBreakdown": {
+        "label": "Show split breakdown",
+        "total": "Total"
       },
       "outOfWallet": "Extern",
       "hint": "Klicke auf eine Zelle, um sie zu bearbeiten, oder auf ↗, um die vollständige Transaktion zu öffnen. Wähle Zeilen aus, um sie gesammelt zu bearbeiten.",
@@ -275,15 +282,11 @@
       "skippedMessage": "1 was skipped because it's linked to a payment, portfolio or venture. | {count} were skipped because they're linked to a payment, portfolio or venture.",
       "noneDeletedMessage": "Nothing moved to Trash: 1 transaction is linked to a payment, portfolio or venture. | Nothing moved to Trash: {count} transactions are linked to a payment, portfolio or venture."
     },
-    "bankSeamDateError": "Dieses Konto wird seit {date} mit deiner Bank synchronisiert. Wähle ein früheres Datum.",
     "inlineEdit": {
       "saveFailed": "{field} konnte nicht gespeichert werden. Versuche es erneut.",
       "bankTitle": "Von deiner Bank festgelegt",
       "bankDescription": "Datum, Konto und Betrag werden von deiner Bankverbindung synchronisiert. Alles andere an dieser Transaktion kannst du ändern.",
-      "bankAccountTitle": "Mit einer Bank verbunden",
-      "bankAccountDescription": "Dieses Konto ist mit einer Bank verbunden, daher kann die Transaktion nicht auf ein anderes Konto verschoben werden. Alles andere daran kannst du beliebig ändern.",
-      "manualAfterLinkTitle": "Seit der Bankverknüpfung gesperrt",
-      "manualAfterLinkDescription": "Dieses Konto wird seit {date} mit deiner Bank synchronisiert, daher kann diese Transaktion nicht gelöscht werden und ihr Datum sowie ihr Betrag können nicht mehr geändert werden.",
+      "lockedAdjustmentDescription": "Your bank sets this account's balance, so the date, account and amount of this adjustment can't change. Everything else is yours to change.",
       "managedTitle": "An anderer Stelle verwaltet",
       "managedDescription": "Diese Transaktion gehört zu einem Portfolio, einer Investition, einem Fahrzeug oder einem Kredit. Ändere sie auf der jeweiligen Seite, damit die Salden korrekt bleiben.",
       "gotIt": "Verstanden",

@@ -38,7 +38,7 @@ import TrackerTransactions from '@models/tracker-transactions.model';
 import Trackers from '@models/trackers.model';
 import TransactionGroupItems from '@models/transaction-group-items.model';
 import TransactionGroups, { dissolveUndersizedGroups } from '@models/transaction-groups.model';
-import TransactionSplits from '@models/transaction-splits.model';
+import TransactionSplits, { tagsInclude } from '@models/transaction-splits.model';
 import TransactionTags from '@models/transaction-tags.model';
 import { hasBalanceRelevantChange } from '@models/transactions-balance-relevance';
 import {
@@ -63,8 +63,9 @@ import {
   isEmptyFragment,
   plannedWhere,
 } from '@models/transactions-query/where-builders';
+import { parseSearchAmount } from '@models/transactions-search-amount';
 import Users from '@models/users.model';
-import { assertRowDeletableOnAccount, getSeamStart, SEAM_ACCOUNT_ATTRIBUTES } from '@services/accounts/seam';
+import { SEAM_ACCOUNT_ATTRIBUTES, assertRowDeletableOnAccount } from '@services/accounts/seam';
 import { updateAccountBalanceForChangedTx } from '@services/accounts/update-balance-for-changed-tx';
 import { getValuationTarget } from '@services/accounts/valuation-row';
 import {
@@ -108,18 +109,11 @@ export const prepareTXInclude = ({
     include.push({
       model: TransactionSplits,
       as: 'splits',
-      include: [{ model: Categories, as: 'category' }],
+      include: [{ model: Categories, as: 'category' }, tagsInclude()],
     });
   }
 
-  if (includeTags) {
-    include.push({
-      model: Tags,
-      through: { attributes: [] },
-      attributes: ['id', 'name', 'color', 'icon'],
-      required: false,
-    });
-  }
+  if (includeTags) include.push(tagsInclude());
 
   return include;
 };
@@ -149,6 +143,35 @@ export const fullTransactionIncludes = () => [
   ...prepareTXInclude({ includeSplits: true, includeTags: true }),
   groupsInclude(),
 ];
+
+/** Money is stored as exact decimal strings. */
+interface ManualMatchValues {
+  note: string | null;
+  location: TransactionLocation | null;
+  externalUrl: string | null;
+  externalReference: string | null;
+  originalAmount: string | null;
+  originalCurrencyCode: string | null;
+}
+
+/** Set when a bank row merged into a hand-typed row: what Unmatch needs to split them again. */
+export interface ManualMatchMarker {
+  matchedAt: string;
+  /** The user's row before the merge. */
+  original: ManualMatchValues & {
+    time: string;
+    amount: string;
+    transactionType: TRANSACTION_TYPES;
+    commissionRate: string;
+    cashbackAmount: string;
+    payeeId: string | null;
+    externalData: Record<string, unknown> | null;
+    /** A file-imported row's own id, such as an OFX FITID. Missing on markers stored before it was kept. */
+    originalId?: string | null;
+  };
+  /** What the bank sent for the fields the merge kept from the user's row. */
+  bank: ManualMatchValues & { rawMerchantName: string | null };
+}
 
 export interface TransactionsAttributes {
   id: string;
@@ -185,6 +208,8 @@ export interface TransactionsAttributes {
     balanceAdjustment?: boolean;
     /** On a value-tracked account's adjustment: the value, in the account currency, the account holds at the end of the row's UTC date. */
     balanceAdjustmentTarget?: number;
+    /** On a valuation: seeded from the asset's purchase price and date, and kept in step with them. */
+    purchaseValuation?: boolean;
     /** Set when the row was created with `applyAutomations`; keeps it automation-eligible. */
     applyAutomations?: boolean;
     /**
@@ -193,6 +218,7 @@ export interface TransactionsAttributes {
      */
     originalSource?: { originalId: string; importedFrom: string | null; accountType: ACCOUNT_TYPES };
     plaidAccountId?: string;
+    manualMatch?: ManualMatchMarker;
   } & Record<string, unknown>;
   commissionRate: Money;
   refCommissionRate: Money;
@@ -200,13 +226,21 @@ export interface TransactionsAttributes {
   originalAmount: Money | null;
   originalCurrencyCode: string | null;
   refundLinked: boolean;
-  isForecastOnly: boolean;
+  isPlanned: boolean;
   /** Set by the user to keep this row out of the reports: one-off movements such as a property sale. */
   excludeFromStats: boolean;
   /** Asset or vehicle account this income or expense is about. Informational: no balance reads it. */
   linkedAssetId: string | null;
   /** Leaves a linked row out of its asset's money in and out totals. Always false without a link. */
   excludeFromAssetTotals: boolean;
+  /**
+   * False on the cash leg of a same-currency loan payment leaves its principal (the loan leg) out
+   * of spending. True on any row that isn't a loan-payment cash leg; the transfer create and update
+   * paths reset a cross-currency payment to true.
+   */
+  countPrincipalAsSpending: boolean;
+  /** Interest part of a same-currency loan payment, on its loan leg only. Null when not split. */
+  interestAmount: Money | null;
   categorizationMeta: CategorizationMeta | null;
   payeeId: string | null;
   payeeLocked: boolean;
@@ -415,7 +449,7 @@ export default class Transactions extends Model {
     allowNull: false,
     defaultValue: false,
   })
-  declare isForecastOnly: boolean;
+  declare isPlanned: boolean;
 
   @Column({
     type: DataType.BOOLEAN,
@@ -436,6 +470,12 @@ export default class Transactions extends Model {
 
   @Column({ allowNull: false, type: DataType.BOOLEAN, defaultValue: false })
   declare excludeFromAssetTotals: boolean;
+
+  @Column({ allowNull: false, type: DataType.BOOLEAN, defaultValue: true })
+  declare countPrincipalAsSpending: boolean;
+
+  @MoneyField({ allowNull: true })
+  declare interestAmount: Money | null;
 
   // Metadata about how this transaction was categorized (manual, ai, user_rule, subscription_rule, payee_rule)
   @Column({
@@ -588,6 +628,28 @@ export default class Transactions extends Model {
     if (instance.linkedAssetId === null && instance.excludeFromAssetTotals) instance.excludeFromAssetTotals = false;
   }
 
+  /** Bulk updates skip this hook and must reset the flag themselves. */
+  @BeforeCreate
+  @BeforeUpdate
+  static resetCountPrincipalAsSpending(instance: Transactions) {
+    const isLoanCashLeg =
+      instance.transferNature === TRANSACTION_TRANSFER_NATURE.transfer_to_loan &&
+      instance.transactionType === TRANSACTION_TYPES.expense;
+    if (!isLoanCashLeg && instance.countPrincipalAsSpending === false) instance.countPrincipalAsSpending = true;
+  }
+
+  /** Bulk updates skip this hook and must clear the interest themselves. */
+  @BeforeCreate
+  @BeforeUpdate
+  static clearInterestOffLoanLeg(instance: Transactions) {
+    const isLoanLeg =
+      instance.transferNature === TRANSACTION_TRANSFER_NATURE.transfer_to_loan &&
+      instance.transactionType === TRANSACTION_TYPES.income;
+    if (!isLoanLeg && instance.interestAmount !== null && instance.interestAmount !== undefined) {
+      instance.interestAmount = null;
+    }
+  }
+
   /**
    * Loan-account write invariant. A managed loan (accountCategory 'loan' with a
    * `LoanDetails` sidecar) accepts exactly one write: the INCOME leg of a
@@ -639,47 +701,69 @@ export default class Transactions extends Model {
   }
 
   /**
-   * True when the seam owns a manual row's balance effect, so the caller skips its own writes.
-   * Rows before the seam schedule its rebuild; a manual row crossing it, or `entersLedger` from
-   * the seam on, throws. Bank rows always get false. Lazy-imported to avoid a model→service cycle.
+   * True when a manual row sits on a bank account, whose balance the bank owns, so the caller skips
+   * its own writes. Times before the account's seam schedule its rebuild, for bank rows too.
+   * Lazy-imported to avoid a model→service cycle.
    */
-  private static async isBalanceOwnedBySeam({
+  private static async isBalanceOwnedByBank({
     accountId,
     accountType,
     times,
     excludeTransactionId,
-    entersLedger = false,
   }: {
     accountId: string;
     accountType: ACCOUNT_TYPES;
     times: Date[];
     excludeTransactionId?: string;
-    entersLedger?: boolean;
   }): Promise<boolean> {
     const { schedulePreSeamRebuild } = await import('@services/balances/revalue-balance-history.service');
-    if (accountType === ACCOUNT_TYPES.system) {
-      return schedulePreSeamRebuild({
-        accountId,
-        times,
-        excludeTransactionId,
-        mode: entersLedger ? 'enter-ledger' : 'edit',
-      });
-    }
-
-    await schedulePreSeamRebuild({ accountId, times, excludeTransactionId, mode: 'bank-row' });
-    return false;
+    const isBankAccount = await schedulePreSeamRebuild({ accountId, times, excludeTransactionId });
+    return isBankAccount && accountType === ACCOUNT_TYPES.system;
   }
 
-  /** A manual row moving onto or off a seam account would skip the seam's rebuild on both sides. */
-  private static async assertMoveTouchesNoSeam({ sides }: { sides: Transactions[] }): Promise<void> {
-    const { findSeamAccount } = await import('@services/balances/revalue-balance-history.service');
-    for (const { accountId, accountType } of sides) {
-      if (accountType !== ACCOUNT_TYPES.system) continue;
-      const account = await findSeamAccount({ accountId });
-      if (account && getSeamStart({ account })) {
-        throw new ValidationError({ message: t({ key: 'transactions.moveAcrossBankLinkedAccount' }) });
-      }
+  /**
+   * A manual row moving between accounts when at least one side is a bank account: each manual
+   * side moves its own balance, a bank side only rebuilds its days before the seam.
+   * False when neither side is a bank account.
+   */
+  private static async applyMoveTouchingBankAccount({
+    newData,
+    prevData,
+  }: {
+    newData: Transactions;
+    prevData: Transactions;
+  }): Promise<boolean> {
+    if (newData.accountType !== ACCOUNT_TYPES.system) return false;
+
+    const leavesBankAccount = await Transactions.isBalanceOwnedByBank({
+      accountId: prevData.accountId,
+      accountType: prevData.accountType,
+      times: [prevData.time],
+    });
+    const entersBankAccount = await Transactions.isBalanceOwnedByBank({
+      accountId: newData.accountId,
+      accountType: newData.accountType,
+      times: [newData.time],
+    });
+    if (!leavesBankAccount && !entersBankAccount) return false;
+
+    if (!leavesBankAccount) {
+      await updateAccountBalanceForChangedTx({
+        accountId: prevData.accountId,
+        prevAmount: prevData.amount,
+        transactionType: prevData.transactionType,
+      });
+      await Balances.handleTransactionChange({ data: prevData, isDelete: true });
     }
+    if (!entersBankAccount) {
+      await updateAccountBalanceForChangedTx({
+        accountId: newData.accountId,
+        amount: newData.amount,
+        transactionType: newData.transactionType,
+      });
+      await Balances.handleTransactionChange({ data: newData });
+    }
+    return true;
   }
 
   @AfterCreate
@@ -687,11 +771,9 @@ export default class Transactions extends Model {
     const { accountType, accountId, amount, transactionType } = instance;
 
     // A planned row records money that hasn't moved yet.
-    if (instance.isForecastOnly) return;
+    if (instance.isPlanned) return;
 
-    if (
-      await Transactions.isBalanceOwnedBySeam({ accountId, accountType, times: [instance.time], entersLedger: true })
-    ) {
+    if (await Transactions.isBalanceOwnedByBank({ accountId, accountType, times: [instance.time] })) {
       return;
     }
 
@@ -711,7 +793,7 @@ export default class Transactions extends Model {
   }
 
   /**
-   * Balance effect of an `isForecastOnly` flip: becoming real applies the amount exactly as
+   * Balance effect of an `isPlanned` flip: becoming real applies the amount exactly as
    * `@AfterCreate` does, going back to planned withdraws it exactly as `@BeforeDestroy`
    * does. The reverse works off `prevData` — the money sat on the pre-update account.
    */
@@ -726,11 +808,10 @@ export default class Transactions extends Model {
   }): Promise<void> {
     if (becameReal) {
       if (
-        await Transactions.isBalanceOwnedBySeam({
+        await Transactions.isBalanceOwnedByBank({
           accountId: newData.accountId,
           accountType: newData.accountType,
           times: [newData.time],
-          entersLedger: true,
         })
       ) {
         return;
@@ -749,7 +830,7 @@ export default class Transactions extends Model {
     }
 
     if (
-      await Transactions.isBalanceOwnedBySeam({
+      await Transactions.isBalanceOwnedByBank({
         accountId: prevData.accountId,
         accountType: prevData.accountType,
         times: [prevData.time],
@@ -795,23 +876,23 @@ export default class Transactions extends Model {
       prevRaw[field] = Money.fromDecimal(prevRaw[field]);
     }
 
-    const wasPlanned = Boolean(prevData.isForecastOnly);
-    const isForecastOnly = Boolean(newData.isForecastOnly);
+    const wasPlanned = Boolean(prevData.isPlanned);
+    const isPlanned = Boolean(newData.isPlanned);
 
-    if (wasPlanned !== isForecastOnly) {
+    if (wasPlanned !== isPlanned) {
       await Transactions.applyPlannedFlipBalanceChange({ newData, prevData, becameReal: wasPlanned });
       return;
     }
 
     // Editing a planned row moves nothing: the money still hasn't happened.
-    if (isForecastOnly) return;
+    if (isPlanned) return;
 
     const isAccountChanged = newData.accountId !== prevData.accountId;
 
     if (isAccountChanged) {
-      await Transactions.assertMoveTouchesNoSeam({ sides: [prevData, newData] });
+      if (await Transactions.applyMoveTouchingBankAccount({ newData, prevData })) return;
     } else if (
-      await Transactions.isBalanceOwnedBySeam({
+      await Transactions.isBalanceOwnedByBank({
         accountId: newData.accountId,
         accountType: newData.accountType,
         times: [prevData.time, newData.time],
@@ -890,9 +971,9 @@ export default class Transactions extends Model {
     // already soft-deleted had its balance taken back then. Group bookkeeping below still
     // has to run so groups keep auto-dissolving.
     if (
-      !instance.isForecastOnly &&
+      !instance.isPlanned &&
       !instance.deletedAt &&
-      !(await Transactions.isBalanceOwnedBySeam({
+      !(await Transactions.isBalanceOwnedByBank({
         accountId,
         accountType,
         times: [instance.time],
@@ -1022,6 +1103,7 @@ export function buildOrderClause({
     // NULLIF: notes saved as an empty string must land with the NULL ones, not first.
     [TRANSACTION_SORT_FIELD.note]: `NULLIF("Transactions"."note", '')`,
     [TRANSACTION_SORT_FIELD.categorizationSource]: `("Transactions"."categorizationMeta"->>'source')`,
+    [TRANSACTION_SORT_FIELD.createdAt]: '"Transactions"."createdAt"',
   };
 
   // `order` is a validated SORT_DIRECTIONS enum value ('ASC'/'DESC') — safe to interpolate.
@@ -1071,6 +1153,60 @@ function buildNoneOrAnyJunctionCondition({
   if (!ids.length) return literal(inNone);
   const inAny = `EXISTS (${junction} AND ${alias}."${column}" IN (${idList}))`;
   return literal(allowNone ? `(${inNone} OR ${inAny})` : inAny);
+}
+
+/**
+ * A row matches when one of its legs passes every category and tag filter: the primary leg (while
+ * the splits leave part of the native `amount` over) or a split leg, tagged with the transaction's
+ * tags plus its own. Must agree with `legMatchesFilters`; transaction-level tag exclusion is applied apart.
+ */
+function buildMatchingLegCondition({
+  categoryIds,
+  tagIds,
+  includeUntagged,
+  excludedTagIds,
+}: {
+  categoryIds?: string[];
+  tagIds: string[];
+  includeUntagged: boolean;
+  excludedTagIds?: string[];
+}) {
+  const categoryList = categoryIds?.length ? toSqlIdList({ ids: categoryIds, paramName: 'categoryIds' }) : null;
+  const tagList = tagIds.length ? toSqlIdList({ ids: tagIds, paramName: 'tagIds' }) : null;
+  const excludedList = excludedTagIds?.length
+    ? toSqlIdList({ ids: excludedTagIds, paramName: 'excludedTagIds' })
+    : null;
+
+  const txTags = `SELECT 1 FROM "TransactionTags" lt WHERE lt."transactionId" = "Transactions"."id"`;
+  const splitTags = `SELECT 1 FROM "TransactionSplitTags" lst WHERE lst."splitId" = ls."id"`;
+  const tagMatch = ({ onSplit }: { onSplit: boolean }) => {
+    const anyOf: string[] = [];
+    if (tagList) {
+      anyOf.push(`EXISTS (${txTags} AND lt."tagId" IN (${tagList}))`);
+      if (onSplit) anyOf.push(`EXISTS (${splitTags} AND lst."tagId" IN (${tagList}))`);
+    }
+    if (includeUntagged) {
+      anyOf.push(onSplit ? `(NOT EXISTS (${txTags}) AND NOT EXISTS (${splitTags}))` : `NOT EXISTS (${txTags})`);
+    }
+    return anyOf.length ? `(${anyOf.join(' OR ')})` : null;
+  };
+
+  const primaryLeg = [
+    `(NOT EXISTS (SELECT 1 FROM "TransactionSplits" ps WHERE ps."transactionId" = "Transactions"."id")
+      OR "Transactions"."amount" > (SELECT SUM(ps."amount") FROM "TransactionSplits" ps WHERE ps."transactionId" = "Transactions"."id"))`,
+    categoryList && `"Transactions"."categoryId" IN (${categoryList})`,
+    tagMatch({ onSplit: false }),
+  ].filter(Boolean);
+  const splitLeg = [
+    `ls."transactionId" = "Transactions"."id"`,
+    categoryList && `ls."categoryId" IN (${categoryList})`,
+    tagMatch({ onSplit: true }),
+    excludedList && `NOT EXISTS (${splitTags} AND lst."tagId" IN (${excludedList}))`,
+  ].filter(Boolean);
+
+  return literal(
+    `((${primaryLeg.join(' AND ')}) OR EXISTS (SELECT 1 FROM "TransactionSplits" ls WHERE ${splitLeg.join(' AND ')}))`,
+  );
 }
 
 // A row linked to `keepLinksWith` stays even when it also has links to other transactions.
@@ -1159,7 +1295,7 @@ export const findWithFilters = async ({
   refAmountGte,
   refAmountLte,
   categoryIds,
-  uncategorizedOnly,
+  excludedCategoryIds,
   payeeIds,
   noteSearch,
   search,
@@ -1235,11 +1371,14 @@ export const findWithFilters = async ({
   /** Filter: refAmount <= this value - for cross-currency matching */
   refAmountLte?: Money;
   categoryIds?: string[];
-  /** Only transactions with no main category and no categorized splits. */
-  uncategorizedOnly?: boolean;
+  /**
+   * Exclude rows whose main `categoryId` is one of these ids, matched literally; uncategorized rows and splits are kept.
+   * Callers must pass descendants themselves (`getTransactions` expands them).
+   */
+  excludedCategoryIds?: string[];
   payeeIds?: string[];
   noteSearch?: string[]; // array of keywords
-  /** Free-text search over note, payee name and tag names. Words are AND-ed, each matched case-insensitively. */
+  /** Free-text search over note, payee name, tag names, and exact amount. Words are AND-ed, each matched case-insensitively. */
   search?: string;
   attributes?: (keyof Transactions)[];
   categorizationSource?: CATEGORIZATION_SOURCE;
@@ -1323,42 +1462,6 @@ export const findWithFilters = async ({
 
   if (hasAttachment !== undefined) {
     pushAndCondition(literal(`${hasAttachment ? '' : 'NOT '}${HAS_ATTACHMENTS_SQL}`));
-  }
-
-  if (categoryIds && categoryIds.length > 0) {
-    // Find transactions that have splits with any of the requested category IDs.
-    // Under `access: 'pre-scoped'` we widen the lookup to any user's splits — the caller's
-    // upstream scoping (accessible accountIds / tracker ids) constrains the final rows, so
-    // this stays safe.
-    const splitsWhere: Record<string, unknown> = { categoryId: { [Op.in]: categoryIds } };
-    if (access !== 'pre-scoped') splitsWhere.userId = access.creator;
-    const transactionIdsWithMatchingSplits = await TransactionSplits.findAll({
-      attributes: ['transactionId'],
-      where: splitsWhere,
-      raw: true,
-    }).then((results) => [...new Set(results.map((r) => r.transactionId))]);
-
-    if (transactionIdsWithMatchingSplits.length > 0) {
-      // Include transactions where primary category matches OR has splits with matching category
-      whereClause[Op.or as unknown as string] = [
-        { categoryId: { [Op.in]: categoryIds } },
-        { id: { [Op.in]: transactionIdsWithMatchingSplits } },
-      ];
-    } else {
-      // No splits match, just filter by primary categoryId
-      whereClause.categoryId = {
-        [Op.in]: categoryIds,
-      };
-    }
-  }
-
-  if (uncategorizedOnly) {
-    const andConditions = (whereClause[Op.and as unknown as string] as unknown[] | undefined) ?? [];
-    andConditions.push(literal('"Transactions"."categoryId" IS NULL'));
-    andConditions.push(
-      literal('NOT EXISTS (SELECT 1 FROM "TransactionSplits" ts WHERE ts."transactionId" = "Transactions"."id")'),
-    );
-    whereClause[Op.and as unknown as string] = andConditions;
   }
 
   if (payeeIds && payeeIds.length > 0) {
@@ -1470,58 +1573,38 @@ export const findWithFilters = async ({
   }
 
   const hasBlankTag = !!requestedTagIds?.includes(BLANK_FILTER_VALUE);
-  const tagIds = hasBlankTag ? requestedTagIds!.filter((id) => id !== BLANK_FILTER_VALUE) : requestedTagIds;
-  if (hasBlankTag || tagIds?.length) {
+  const tagIds = requestedTagIds?.filter((id) => id !== BLANK_FILTER_VALUE) ?? [];
+  if (excludedTagIds?.length) {
     pushAndCondition(
-      buildNoneOrAnyJunctionCondition({
-        ids: tagIds!,
-        paramName: 'tagIds',
-        junctionTable: 'TransactionTags',
-        alias: 'tt',
-        column: 'tagId',
-        allowNone: hasBlankTag,
-      }),
+      literal(
+        `NOT EXISTS (SELECT 1 FROM "TransactionTags" xt WHERE xt."transactionId" = "Transactions"."id" AND xt."tagId" IN (${toSqlIdList({ ids: excludedTagIds, paramName: 'excludedTagIds' })}))`,
+      ),
     );
   }
-
-  // Exclude transactions with specific tags
-  if (excludedTagIds?.length) {
-    const excludedTransactionIds = await TransactionTags.findAll({
-      attributes: ['transactionId'],
-      where: {
-        tagId: {
-          [Op.in]: excludedTagIds,
-        },
-      },
-      raw: true,
-    }).then((results) => results.map((r) => r.transactionId));
-
-    if (excludedTransactionIds.length > 0) {
-      // Merge with existing id exclusions if any
-      if (whereClause.id && (whereClause.id as Record<symbol, string[]>)[Op.notIn]) {
-        const existingExclusions = (whereClause.id as Record<symbol, string[]>)[Op.notIn] as string[];
-        whereClause.id = {
-          ...(whereClause.id as object),
-          [Op.notIn]: [...new Set([...existingExclusions, ...excludedTransactionIds])],
-        };
-      } else {
-        whereClause.id = {
-          ...(whereClause.id as object),
-          [Op.notIn]: excludedTransactionIds,
-        };
-      }
-    }
+  if (excludedCategoryIds?.length) {
+    pushAndCondition(
+      literal(
+        `("Transactions"."categoryId" IS NULL OR "Transactions"."categoryId" NOT IN (${toSqlIdList({ ids: excludedCategoryIds, paramName: 'excludedCategoryIds' })}))`,
+      ),
+    );
+  }
+  if (categoryIds?.length || tagIds.length || hasBlankTag || excludedTagIds?.length) {
+    pushAndCondition(buildMatchingLegCondition({ categoryIds, tagIds, includeUntagged: hasBlankTag, excludedTagIds }));
   }
 
-  // Free-text search: every word must match the note, the payee name or one of the tag names.
-  // Correlated subqueries keep rows unique (a join on tags would duplicate them).
-  // Each word adds two subplans; past ~6 words Postgres JIT-compiles the plan and a search takes seconds.
+  // Free-text search: every word must match the note, the payee name, a tag name (split tags included) or
+  // the exact amount. Correlated subqueries keep rows unique (a join on tags would duplicate them).
+  // Each word adds three subplans; past ~6 words Postgres JIT-compiles the plan and a search takes seconds.
   const searchWords = [...new Set((search ?? '').split(/\s+/).filter(Boolean))].slice(0, 6);
   // Scoping the subqueries by owner lets them use the userId indexes instead of scanning every user's rows.
   const ownerScope = ({ alias }: { alias: string }) =>
     access === 'pre-scoped' ? '' : ` AND ${alias}."userId" = ${Number(access.creator)}`;
   for (const word of searchWords) {
     const pattern = Transactions.sequelize!.escape(`%${word.replace(/[\\%_]/g, '\\$&')}%`);
+    const amount = parseSearchAmount({ term: word });
+    const amountClause = amount
+      ? `OR ${toMoneyColumnValue({ money: amount })} IN ("Transactions"."amount", "Transactions"."refAmount")`
+      : '';
     pushAndCondition(
       literal(`(
         "Transactions"."note" ILIKE ${pattern}
@@ -1531,6 +1614,13 @@ export const findWithFilters = async ({
           JOIN "Tags" st ON st."id" = stt."tagId"
           WHERE stt."transactionId" = "Transactions"."id" AND st."name" ILIKE ${pattern}${ownerScope({ alias: 'st' })}
         )
+        OR EXISTS (
+          SELECT 1 FROM "TransactionSplits" sps
+          JOIN "TransactionSplitTags" spt ON spt."splitId" = sps."id"
+          JOIN "Tags" spg ON spg."id" = spt."tagId"
+          WHERE sps."transactionId" = "Transactions"."id" AND spg."name" ILIKE ${pattern}${ownerScope({ alias: 'spg' })}
+        )
+        ${amountClause}
       )`),
     );
   }
@@ -1684,13 +1774,14 @@ type CreateTxOptionalParams = Partial<
     | 'categorizationMeta'
     | 'payeeId'
     | 'payeeLocked'
-    | 'isForecastOnly'
+    | 'isPlanned'
     | 'excludeFromStats'
     | 'linkedAssetId'
     | 'originalAmount'
     | 'originalCurrencyCode'
     | 'paymentParentId'
     | 'paymentAmount'
+    | 'interestAmount'
   >
 >;
 
@@ -1747,10 +1838,12 @@ export interface UpdateTransactionByIdParams {
   categorizationMeta?: CategorizationMeta | null;
   payeeId?: string | null;
   payeeLocked?: boolean;
-  isForecastOnly?: boolean;
+  isPlanned?: boolean;
   excludeFromStats?: boolean;
   linkedAssetId?: string | null;
   excludeFromAssetTotals?: boolean;
+  countPrincipalAsSpending?: boolean;
+  interestAmount?: Money | null;
   originalAmount?: Money | null;
   originalCurrencyCode?: string | null;
   externalData?: TransactionsAttributes['externalData'];
@@ -1889,9 +1982,7 @@ export const deleteTransactionById = async ({
 
   if (!tx) return true;
 
-  // A plan on a provider account is the user's own row that the bank has never reported,
-  // so deleting it takes nothing away from the sync.
-  if (!tx.isForecastOnly) {
+  if (!tx.isPlanned) {
     const account = await Accounts.findByPk(tx.accountId, { attributes: [...SEAM_ACCOUNT_ATTRIBUTES] });
     if (account) assertRowDeletableOnAccount({ account, transaction: tx });
   }

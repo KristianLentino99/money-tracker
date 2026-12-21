@@ -3,6 +3,7 @@ import { zonedDayEnd, zonedDayStart } from '@common/utils/date';
 import Accounts from '@models/accounts.model';
 import { AccessPolicy, PlannedPolicy, findTransactions } from '@models/transactions-query';
 import Transactions from '@models/transactions.model';
+import { LOAN_PRINCIPAL_FILTER_ATTRIBUTES, applyLoanPrincipalSpending } from '@services/loans/principal-spending';
 import { FindAttributeOptions, Includeable, Op, Order, WhereOptions, literal } from 'sequelize';
 
 import { CategoryRefundPair, resolveRefundPairs } from './category-allocation';
@@ -17,7 +18,8 @@ import { CategoryRefundPair, resolveRefundPairs } from './category-allocation';
  * user's own accounts), accounts flagged `excludeFromStats` are out (INNER JOIN), and
  * balance-adjustment rows are out. The one transfer that stays is the cash leg of a loan
  * payment: money leaving the user's pocket to service debt is spend to them, even though the
- * paired income leg on the loan account is only a liability reduction and never counts.
+ * paired income leg on the loan account is only a liability reduction and never counts. With
+ * `loanPrincipal: 'per-payment'` a payment can leave its principal out (`countPrincipalAsSpending`).
  * `transfers: 'include'` lifts the transfer exclusion for reports where the user explicitly opts in.
  */
 type StatsRefundsPolicy =
@@ -40,24 +42,34 @@ interface StatsWindow {
 type StatsRefundsOptions =
   | { refunds: Exclude<StatsRefundsPolicy, 'net'> }
   /** `decimals` of the base currency: the scale the resolved pairs' minor units are at. */
-  | { refunds: 'net'; decimals: number };
+  | { refunds: 'net'; decimals: number; includeRefundTags?: boolean };
 
-type StatsTransactionsOptions = StatsRefundsOptions & {
-  access: AccessPolicy;
-  planned: PlannedPolicy;
-  transfers?: 'exclude' | 'include';
-  window: StatsWindow;
-  where?: WhereOptions;
-  attributes?: FindAttributeOptions;
-  include?: Includeable[];
-  order?: Order;
-};
+/**
+ * `per-payment`: a loan payment whose `countPrincipalAsSpending` is false comes back with only its
+ * non-principal refAmount, and is dropped when nothing is left. `gross`: every row as stored.
+ */
+type StatsLoanPrincipalOptions =
+  | { loanPrincipal: 'gross' }
+  /** `decimals` of the base currency: the scale the non-principal part is rounded at. */
+  | { loanPrincipal: 'per-payment'; decimals: number };
+
+type StatsTransactionsOptions = StatsRefundsOptions &
+  StatsLoanPrincipalOptions & {
+    access: AccessPolicy;
+    planned: PlannedPolicy;
+    transfers?: 'exclude' | 'include';
+    window: StatsWindow;
+    where?: WhereOptions;
+    attributes?: FindAttributeOptions;
+    include?: Includeable[];
+    order?: Order;
+  };
 
 export interface StatsTransactionsResult {
   rows: Transactions[];
   /**
    * Refund pairs touching `rows`, oriented into expense/income sides. Empty unless
-   * `refunds: 'net'`. Reports keyed on payee/tag (pivot) or on original/refund orientation
+   * `refunds: 'net'`. Reports keyed on payee (pivot) or on original/refund orientation
    * (trackers) resolve their own pairs — those shapes carry data a category pair cannot express.
    */
   refundPairs: CategoryRefundPair[];
@@ -124,6 +136,20 @@ const windowWhere = ({ window }: { window: StatsWindow }): WhereOptions | null =
   return { time: bounds };
 };
 
+const withLoanPrincipalAttributes = ({
+  attributes,
+  loanPrincipal,
+}: {
+  attributes?: FindAttributeOptions;
+  loanPrincipal: StatsLoanPrincipalOptions['loanPrincipal'];
+}): FindAttributeOptions | undefined => {
+  if (loanPrincipal !== 'per-payment' || !Array.isArray(attributes)) return attributes;
+
+  const existing = new Set<string>(attributes.filter((attr): attr is string => typeof attr === 'string'));
+  const missing = LOAN_PRINCIPAL_FILTER_ATTRIBUTES.filter((attr) => !existing.has(attr));
+  return missing.length ? [...attributes, ...missing] : attributes;
+};
+
 /**
  * `refunds: 'net'` needs the projection to carry `id`, `amount`, `refAmount`, `categoryId`,
  * `transactionType`, `time` and `refundLinked` — the pair resolver reads them off the rows.
@@ -140,6 +166,7 @@ export const statsTransactions = async (options: StatsTransactionsOptions): Prom
     ...(transfers === 'exclude' ? [moneyMovementWhere] : []),
     excludeFromStatsWhere,
   ];
+  const resolvedAttributes = withLoanPrincipalAttributes({ attributes, loanPrincipal: options.loanPrincipal });
 
   const rows = await findTransactions({
     access,
@@ -148,15 +175,24 @@ export const statsTransactions = async (options: StatsTransactionsOptions): Prom
     completeness: 'all',
     where: { [Op.and]: fragments },
     include: [{ model: Accounts, where: { excludeFromStats: false }, attributes: [] }, ...include],
-    ...(attributes ? { attributes } : {}),
+    ...(resolvedAttributes ? { attributes: resolvedAttributes } : {}),
     ...(order ? { order } : {}),
   });
 
+  const counted =
+    options.loanPrincipal === 'per-payment'
+      ? await applyLoanPrincipalSpending({ rows, decimals: options.decimals })
+      : rows;
+
   return {
-    rows,
+    rows: counted,
     refundPairs:
-      options.refunds === 'net' && rows.length > 0
-        ? await resolveRefundPairs({ transactions: rows, decimals: options.decimals })
+      options.refunds === 'net' && counted.length > 0
+        ? await resolveRefundPairs({
+            transactions: counted,
+            decimals: options.decimals,
+            includeTags: options.includeRefundTags ?? true,
+          })
         : [],
   };
 };

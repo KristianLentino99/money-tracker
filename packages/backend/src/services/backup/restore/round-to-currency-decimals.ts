@@ -82,6 +82,7 @@ const COLUMN_CURRENCIES: Record<string, CurrencySource> = {
   'loan-details.originalPrincipal': ACCOUNT,
   'loan-details.minPayment': ACCOUNT,
   'loan-details.plannedPayment': ACCOUNT,
+  'loan-details.fixedPrincipal': ACCOUNT,
   'loan-details.refOriginalPrincipal': ACCOUNT_REF,
   'loan-details.refMinPayment': ACCOUNT_REF,
   'loan-details.refPlannedPayment': ACCOUNT_REF,
@@ -104,6 +105,7 @@ const COLUMN_CURRENCIES: Record<string, CurrencySource> = {
   'transactions.commissionRate': OWN,
   'transactions.refCommissionRate': TRANSACTION_REF,
   'transactions.cashbackAmount': OWN,
+  'transactions.interestAmount': OWN,
   'transactions.originalAmount': { currency: own('originalCurrencyCode') },
   'transactions.paymentAmount': { currency: transaction({ key: 'paymentParentId', attrName: 'currencyCode' }) },
   'vehicles.purchasePrice': ACCOUNT,
@@ -121,6 +123,12 @@ const JSON_KEY_CURRENCIES: Record<string, Record<string, CurrencySource>> = {
   'portfolio-transfers.metaData': {
     amount: SNAPSHOT_AMOUNT,
     refAmount: { currency: base, convertedFrom: snapshot('currencyCode') },
+  },
+  'transactions.externalData': {
+    amount: OWN,
+    commissionRate: OWN,
+    cashbackAmount: OWN,
+    originalAmount: { currency: snapshot('originalCurrencyCode') },
   },
   'accounts.externalData': { systemBalance: OWN, externalBalance: OWN, difference: OWN, absorbedResidual: OWN },
 };

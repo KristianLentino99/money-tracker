@@ -48,7 +48,7 @@ const createForm = (overrides: Partial<UI_FORM_STRUCT> = {}): UI_FORM_STRUCT => 
   tagIds: ['t1'],
   payeeId: 'p1',
   categoryUserTouched: true,
-  isForecastOnly: false,
+  isPlanned: false,
   originalAmount: 40,
   originalCurrency: null,
   ...overrides,
@@ -89,7 +89,7 @@ describe('formToCreateMorePrefill', () => {
   });
 
   it('brings a future date back to now on a manual account', () => {
-    const prefill = formToCreateMorePrefill({ form: createForm({ time: FUTURE, isForecastOnly: true }), now: NOW });
+    const prefill = formToCreateMorePrefill({ form: createForm({ time: FUTURE, isPlanned: true }), now: NOW });
 
     expect(prefill.time).toBe(NOW);
   });
@@ -107,17 +107,12 @@ describe('formToCreateMorePrefill', () => {
     expect(prefill.time).toBe(time);
   });
 
-  it('keeps a future date on a bank-connected account, which stays planned', () => {
-    const prefill = formToCreateMorePrefill({
-      form: createForm({
-        time: FUTURE,
-        isForecastOnly: true,
-        account: createAccount({ type: ACCOUNT_TYPES.monobank }),
-      }),
-      now: NOW,
-    });
+  it('brings a future date back to now on a bank-connected account, whose next entry starts real', () => {
+    const account = createAccount({ type: ACCOUNT_TYPES.monobank });
+    const prefill = formToCreateMorePrefill({ form: createForm({ time: FUTURE, isPlanned: true, account }), now: NOW });
 
-    expect(prefill.time).toBe(FUTURE);
+    expect(prefill.time).toBe(NOW);
+    expect(prefill.account).toBe(account);
   });
 
   it('brings a future date back to now on a transfer from a bank-connected account', () => {

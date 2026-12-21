@@ -1,6 +1,7 @@
+import { SEMI_MONTHLY_MIN_GAP_DAYS } from '@bt/shared/subscriptions/recurrence';
 import { MAX_REMIND_BEFORE_PRESETS, REMIND_BEFORE_PRESETS, type RemindBeforePreset } from '@bt/shared/types';
 import { recordId } from '@common/lib/zod/custom-types';
-import { matchingRulesSchema } from '@controllers/subscriptions/shared-schemas';
+import { createSubscriptionBodyShape, matchingRulesSchema } from '@controllers/subscriptions/shared-schemas';
 import { z } from 'zod';
 
 const MATCHING_RULES_DESCRIPTION = [
@@ -10,6 +11,7 @@ const MATCHING_RULES_DESCRIPTION = [
   '- { "field": "amount", "operator": "between", "value": { "min": 9, "max": 11 }, "currencyCode": "USD" }: absolute amount within the decimal bounds, inclusive. Without currencyCode amounts are compared in each transaction currency; with it other currencies are converted first and get 5% tolerance.',
   '- { "field": "transactionType", "operator": "equals", "value": "expense" | "income" }',
   '- { "field": "accountId", "operator": "equals", "value": "<account uuid>" }',
+  '- { "field": "payeeId", "operator": "equals", "value": "<payee uuid>" }: the transaction has this payee. Deleting the payee clears all of the recurring payment rules (matching turns off); merging it moves the rule to the target payee.',
 ].join('\n');
 
 export const recurringPaymentMatchingRulesInput = matchingRulesSchema.optional().describe(MATCHING_RULES_DESCRIPTION);
@@ -22,6 +24,15 @@ const remindBeforePresets = Object.values(REMIND_BEFORE_PRESETS) as [RemindBefor
 
 /** Fields create_recurring_payment and update_recurring_payment share beyond the core schedule: payee, tags, reminders, auto-record. */
 export const recurringPaymentExtraInputs = {
+  anchorDay: createSubscriptionBodyShape.anchorDay.describe(
+    'With frequency="semi_monthly", one payment day of month (1-31, 31 = last day). For other frequencies omit it, or pass 31 with a dueDate on the last day of a month to always pay on the last day',
+  ),
+  secondAnchorDay: createSubscriptionBodyShape.secondAnchorDay.describe(
+    `The other payment day of month (1-31, 31 = last day), at least ${SEMI_MONTHLY_MIN_GAP_DAYS} days from anchorDay. Only for frequency="semi_monthly"; omit for other frequencies`,
+  ),
+  weekendShift: createSubscriptionBodyShape.weekendShift.describe(
+    'Move a due date that falls on a weekend: "before" (Friday) or "after" (Monday). Null turns the move off',
+  ),
   payeeId: recordId()
     .nullable()
     .optional()

@@ -1,4 +1,4 @@
-import { PAYMENT_TYPES, TRANSACTION_TRANSFER_NATURE, TRANSACTION_TYPES } from '@bt/shared/types';
+import { ACCOUNT_TYPES, PAYMENT_TYPES, TRANSACTION_TRANSFER_NATURE, TRANSACTION_TYPES } from '@bt/shared/types';
 import { Money } from '@common/types/money';
 import { ValidationError } from '@js/errors';
 import Currencies from '@models/currencies.model';
@@ -10,7 +10,6 @@ import { updatePortfolioBalance } from '@services/investments/portfolios/balance
 import { roundPositiveAmount } from '@services/transactions/round-positive-amount';
 
 import {
-  assertAccountNotBankLinked,
   computeRefAmount,
   findAccountOrThrow,
   findCurrencyOrThrow,
@@ -41,7 +40,6 @@ const accountToPortfolioTransferImpl = async ({
   validatePositiveAmount({ amount });
 
   const account = await findAccountOrThrow({ accountId, userId, role: 'source' });
-  assertAccountNotBankLinked({ account });
   const currencyCode = account.currencyCode;
 
   const portfolio = await findPortfolioOrThrow({ portfolioId, userId, role: 'destination' });
@@ -70,7 +68,7 @@ const accountToPortfolioTransferImpl = async ({
     transactionType: TRANSACTION_TYPES.expense,
     paymentType: PAYMENT_TYPES.bankTransfer,
     accountId,
-    accountType: account.type,
+    accountType: ACCOUNT_TYPES.system,
     currencyCode,
     refCurrencyCode,
     transferNature: TRANSACTION_TRANSFER_NATURE.transfer_to_portfolio,

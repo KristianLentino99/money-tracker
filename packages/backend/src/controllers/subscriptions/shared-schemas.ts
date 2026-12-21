@@ -6,13 +6,18 @@ import {
   SUBSCRIPTION_INTERVAL_LIMITS,
   SUBSCRIPTION_INTERVAL_UNITS,
   SUBSCRIPTION_TYPES,
+  SUBSCRIPTION_WEEKEND_SHIFTS,
   type SubscriptionRecurrence,
   TRANSACTION_TYPES,
 } from '@bt/shared/types';
 import { currencyCode, dateBound, recordId, withDateOrder } from '@common/lib/zod/custom-types';
-import { logoFieldsShape, refineLogoFields } from '@controllers/common/logo-fields.schema';
+import { logoFieldsShape, logoImageSchema, refineLogoFields } from '@controllers/common/logo-fields.schema';
 import { t } from '@i18n/index';
-import { findRecurrenceProblem } from '@services/subscriptions/helpers';
+import {
+  findRecurrenceProblem,
+  findSemiMonthlyDaysProblem,
+  type SemiMonthlyDays,
+} from '@services/subscriptions/helpers';
 import { z } from 'zod';
 
 const matchingRuleSchema = z.discriminatedUnion('field', [
@@ -96,17 +101,28 @@ const recurrenceStepShape = {
   intervalCount: z.number().int().min(SUBSCRIPTION_INTERVAL_LIMITS.min).nullable().optional(),
 };
 
+/** The payment days (31 = last day), the second one for `semi_monthly` only, and the weekend move. */
+const scheduleDaysShape = {
+  anchorDay: z.number().int().min(1).max(31).nullable().optional(),
+  secondAnchorDay: z.number().int().min(1).max(31).nullable().optional(),
+  weekendShift: z
+    .enum(Object.values(SUBSCRIPTION_WEEKEND_SHIFTS) as [SUBSCRIPTION_WEEKEND_SHIFTS, ...SUBSCRIPTION_WEEKEND_SHIFTS[]])
+    .nullable()
+    .optional(),
+};
+
 /**
  * Payload-level recurrence rules. A create states the whole schedule, so every rule
  * applies. An update may send part of it (only the count, say), so a missing step on
- * `custom` is left to the service, which checks the merged state.
+ * `custom` or missing days on `semi_monthly` are left to the service, which checks the
+ * merged state.
  */
 const refineRecurrence = ({
   data,
   ctx,
   partial,
 }: {
-  data: Partial<SubscriptionRecurrence>;
+  data: Partial<SubscriptionRecurrence> & Partial<SemiMonthlyDays>;
   ctx: z.RefinementCtx;
   partial: boolean;
 }) => {
@@ -115,12 +131,26 @@ const refineRecurrence = ({
     intervalUnit: data.intervalUnit,
     intervalCount: data.intervalCount,
   });
-  if (!problem) return;
-  ctx.addIssue({
-    code: 'custom',
-    message: t({ key: problem.key, variables: problem.variables }),
-    path: [problem.field],
+  if (problem) {
+    ctx.addIssue({
+      code: 'custom',
+      message: t({ key: problem.key, variables: problem.variables }),
+      path: [problem.field],
+    });
+  }
+
+  const daysProblem = findSemiMonthlyDaysProblem({
+    frequency: partial && data.frequency === SUBSCRIPTION_FREQUENCIES.semiMonthly ? undefined : data.frequency,
+    anchorDay: data.anchorDay,
+    secondAnchorDay: data.secondAnchorDay,
   });
+  if (daysProblem) {
+    ctx.addIssue({
+      code: 'custom',
+      message: t({ key: daysProblem.key, variables: daysProblem.variables }),
+      path: [daysProblem.field],
+    });
+  }
 };
 
 const remindBeforePresetValues = Object.values(REMIND_BEFORE_PRESETS) as [RemindBeforePreset, ...RemindBeforePreset[]];
@@ -141,6 +171,7 @@ export const createSubscriptionBodyShape = {
     Object.values(SUBSCRIPTION_FREQUENCIES) as [SUBSCRIPTION_FREQUENCIES, ...SUBSCRIPTION_FREQUENCIES[]],
   ),
   ...recurrenceStepShape,
+  ...scheduleDaysShape,
   startDate: dateBound(),
   endDate: dateBound().nullable().optional(),
   accountId: recordId().nullable().optional(),
@@ -160,7 +191,7 @@ export const createSubscriptionBodyShape = {
 };
 
 export const createSubscriptionBodySchema = withDateOrder(
-  z.object(createSubscriptionBodyShape).superRefine((data, ctx) => {
+  z.object({ ...createSubscriptionBodyShape, logoImage: logoImageSchema }).superRefine((data, ctx) => {
     refineLogoFields({ data, ctx });
     refineRecurrence({ data, ctx, partial: false });
 
@@ -241,6 +272,7 @@ export const updateSubscriptionBodyShape = {
     .enum(Object.values(SUBSCRIPTION_FREQUENCIES) as [SUBSCRIPTION_FREQUENCIES, ...SUBSCRIPTION_FREQUENCIES[]])
     .optional(),
   ...recurrenceStepShape,
+  ...scheduleDaysShape,
   startDate: dateBound().optional(),
   endDate: dateBound().nullable().optional(),
   accountId: recordId().nullable().optional(),
@@ -261,7 +293,7 @@ export const updateSubscriptionBodyShape = {
 };
 
 export const updateSubscriptionBodySchema = withDateOrder(
-  z.object(updateSubscriptionBodyShape).superRefine((data, ctx) => {
+  z.object({ ...updateSubscriptionBodyShape, logoImage: logoImageSchema }).superRefine((data, ctx) => {
     refineLogoFields({ data, ctx });
     refineRecurrence({ data, ctx, partial: true });
 

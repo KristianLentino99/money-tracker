@@ -8,6 +8,7 @@
           ? 'grid-cols-[minmax(0,1fr)_max-content] items-end gap-3'
           : 'grid-cols-[minmax(0,1fr)_max-content] items-center gap-2',
       shouldShowGroupedTransfer && compact && '@container/tx-record',
+      columns && (showCheckbox ? TX_COLUMNS_GRID_WITH_CHECKBOX : TX_COLUMNS_GRID),
     ]"
     aria-haspopup="true"
     @click="transactionEmit"
@@ -25,6 +26,13 @@
       </ResponsiveTooltip>
       <div v-else class="size-4" />
     </label>
+
+    <div
+      v-if="columns"
+      class="text-muted-foreground hidden text-sm whitespace-nowrap tabular-nums @3xl/tx-columns:block"
+    >
+      {{ hideDate ? '' : formattedRowDate }}
+    </div>
 
     <div class="flex items-center gap-2 overflow-x-clip">
       <template v-if="!isTransferTransaction && !linkTarget && category">
@@ -51,7 +59,7 @@
           <!-- Loading skeleton: known leg renders on its side (source left, dest
                right); the still-loading opposite leg is a placeholder. -->
           <div class="mb-1 flex items-center gap-1.5">
-            <div v-if="ownLegIsIncome" class="h-4 w-20 animate-pulse rounded bg-white/10"></div>
+            <div v-if="ownLegIsIncome" class="bg-muted h-4 w-20 animate-pulse rounded"></div>
             <template v-else>
               <AccountLogo v-if="accountFrom" :account="accountFrom" class="size-5 shrink-0" />
               <span class="text-sm font-medium tracking-wide">
@@ -65,10 +73,10 @@
                 {{ accountFrom?.name }}
               </span>
             </template>
-            <div v-else class="h-4 w-20 animate-pulse rounded bg-white/10"></div>
+            <div v-else class="bg-muted h-4 w-20 animate-pulse rounded"></div>
           </div>
           <div class="flex items-center gap-3 text-sm">
-            <div v-if="ownLegIsIncome" class="h-4 w-16 animate-pulse rounded bg-white/10"></div>
+            <div v-if="ownLegIsIncome" class="bg-muted h-4 w-16 animate-pulse rounded"></div>
             <span v-else class="text-amount text-app-expense-color"
               ><CurrencyAmount v-if="transferSourceLeg" :amount="-transferSourceLeg.amount" :owner="transferSourceLeg"
             /></span>
@@ -79,7 +87,7 @@
                 :amount="transferDestinationLeg.amount"
                 :owner="transferDestinationLeg"
             /></span>
-            <div v-else class="h-4 w-16 animate-pulse rounded bg-white/10"></div>
+            <div v-else class="bg-muted h-4 w-16 animate-pulse rounded"></div>
           </div>
         </template>
         <div v-else-if="shouldShowGroupedTransfer && compact" class="min-w-0">
@@ -92,7 +100,7 @@
             <span class="truncate">{{ transferToAccount?.name }}</span>
           </div>
           <!-- Too narrow for one line: amounts drop under the accounts. -->
-          <div class="mt-1 flex items-center gap-3 text-sm @lg/tx-record:hidden">
+          <div class="mt-1 flex flex-wrap items-center gap-x-3 text-sm @lg/tx-record:hidden">
             <span class="text-amount text-muted-foreground whitespace-nowrap"
               ><CurrencyAmount v-if="transferSourceLeg" :amount="-transferSourceLeg.amount" :owner="transferSourceLeg"
             /></span>
@@ -103,6 +111,12 @@
                 :amount="transferDestinationLeg.amount"
                 :owner="transferDestinationLeg"
             /></span>
+            <span
+              v-if="!hideDate"
+              :class="cn('text-muted-foreground ml-auto text-xs whitespace-nowrap', columnsDateClass)"
+            >
+              {{ formattedRowDate }}
+            </span>
           </div>
         </div>
         <template v-else-if="shouldShowGroupedTransfer">
@@ -151,7 +165,7 @@
               class="size-5 shrink-0"
             />
             <component :is="linkTarget.icon" v-else :size="14" class="text-app-transfer-color shrink-0" />
-            <div v-if="linkTarget.isLoading" class="h-4 w-16 animate-pulse rounded bg-white/10" />
+            <div v-if="linkTarget.isLoading" class="bg-muted h-4 w-16 animate-pulse rounded" />
             <template v-else>
               <span
                 class="line-clamp-1 text-sm tracking-wider"
@@ -230,7 +244,7 @@
             <SplitIndicator :transaction="transaction" />
             <PaymentIndicator :transaction="transaction" />
             <RefundIndicator v-if="!hideRefundMarker" :transaction="transaction" />
-            <TagsIndicator :tags="transaction.tags ?? []" :variant="tagsVariant" />
+            <TagsIndicator :tags="getTransactionTags({ transaction })" :variant="tagsVariant" />
             <AttachmentIndicator :transaction="transaction" />
             <ResponsiveTooltip
               v-if="externalLinkHref && !compact"
@@ -280,11 +294,18 @@
         </span>
       </div>
     </div>
+    <div v-if="columns" class="text-muted-foreground hidden min-w-0 items-center gap-1.5 text-sm @3xl/tx-columns:flex">
+      <AccountLogo v-if="accountFrom" :account="accountFrom" class="size-4 shrink-0" />
+      <span class="truncate">{{ transferFromLabel }}</span>
+    </div>
     <div
       v-if="shouldShowGroupedTransfer && compact"
       class="flex items-center justify-end gap-2 self-end @lg/tx-record:self-center"
     >
-      <div v-if="!hideDate" class="text-muted-foreground text-xs whitespace-nowrap">
+      <div
+        v-if="!hideDate"
+        :class="cn('text-muted-foreground hidden text-xs whitespace-nowrap @lg/tx-record:block', columnsDateClass)"
+      >
         {{ formattedRowDate }}
       </div>
       <div class="hidden items-center gap-1.5 text-sm whitespace-nowrap @lg/tx-record:flex">
@@ -301,12 +322,15 @@
       </div>
     </div>
     <div v-else-if="shouldShowGroupedTransfer || isLoadingGroupedTransfer" class="flex items-start pt-0.5">
-      <div v-if="!hideDate" class="text-muted-foreground text-right text-xs whitespace-nowrap tabular-nums">
+      <div
+        v-if="!hideDate"
+        :class="cn('text-muted-foreground text-right text-xs whitespace-nowrap tabular-nums', columnsDateClass)"
+      >
         {{ formattedRowDate }}
       </div>
     </div>
     <div v-else-if="compact" class="flex items-baseline justify-end gap-2">
-      <div v-if="!hideDate" class="text-muted-foreground text-xs whitespace-nowrap">
+      <div v-if="!hideDate" :class="cn('text-muted-foreground text-xs whitespace-nowrap', columnsDateClass)">
         {{ formattedRowDate }}
       </div>
       <div :class="['text-amount text-right text-sm whitespace-nowrap', amountColorClass]">
@@ -320,7 +344,7 @@
       <div v-if="formattedPaymentShare" class="text-muted-foreground text-amount text-right text-xs">
         ≈ {{ formattedPaymentShare }}
       </div>
-      <div v-if="!hideDate" class="text-muted-foreground text-right text-xs">
+      <div v-if="!hideDate" :class="cn('text-muted-foreground text-right text-xs', columnsDateClass)">
         {{ formattedRowDate }}
       </div>
     </div>
@@ -337,6 +361,7 @@ import CurrencyAmount from '@/components/common/currency-amount.vue';
 import LinkifiedText from '@/components/common/linkified-text.vue';
 import ResponsiveTooltip from '@/components/common/responsive-tooltip.vue';
 import { Checkbox } from '@/components/lib/ui/checkbox';
+import { cn } from '@/lib/utils';
 import { isHttpUrl } from '@/common/utils/external-url';
 import { getTransactionRowDate, isValuation } from '@/common/utils/valuation-dates';
 import { buildMapUrl } from '@/common/utils/map-url';
@@ -378,12 +403,14 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import ExcludeFromStatsIndicator from './indicators/exclude-from-stats-indicator.vue';
+import { TX_COLUMNS_GRID, TX_COLUMNS_GRID_WITH_CHECKBOX } from './transaction-columns';
 import PlannedIndicator from './indicators/planned-indicator.vue';
 import AttachmentIndicator from './indicators/attachment-indicator.vue';
 import PaymentIndicator from './indicators/payment-indicator.vue';
 import RefundIndicator from './indicators/refund-indicator.vue';
 import SplitIndicator from './indicators/split-indicator.vue';
 import TagsIndicator, { type TagsIndicatorVariant } from '@/components/common/tags-indicator.vue';
+import { getTransactionTags } from '@/common/utils/transaction-legs';
 
 const { t } = useI18n();
 
@@ -406,6 +433,10 @@ const props = withDefaults(
     compact?: boolean;
     /** Set where a parent already shows the date, e.g. a single-day group. */
     hideDate?: boolean;
+    /** Set when every row in the list falls in one year. */
+    hideYear?: boolean;
+    /** Date, account and amount get their own columns once the nearest `tx-columns` container is wide enough. */
+    columns?: boolean;
     /** Set where planned rows already sit under their own collapsible header. */
     hidePlannedMarker?: boolean;
     hideRefundMarker?: boolean;
@@ -567,7 +598,10 @@ const transferToLabel = computed(() => {
   return accountTo.value?.name ?? t('common.transactions.record.hiddenAccount');
 });
 
-const formattedRowDate = computed(() => format(getTransactionRowDate({ transaction: transaction.value }), 'd MMM y'));
+const formattedRowDate = computed(() =>
+  format(getTransactionRowDate({ transaction: transaction.value }), props.hideYear ? 'd MMM' : 'd MMM y'),
+);
+const columnsDateClass = computed(() => (props.columns ? '@3xl/tx-columns:hidden' : undefined));
 
 const transactionEmit = () => {
   emit('record-click', [transaction.value, oppositeTransferTransaction.value ?? undefined]);

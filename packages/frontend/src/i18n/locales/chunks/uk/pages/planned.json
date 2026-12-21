@@ -1,5 +1,8 @@
 {
   "planned": {
+    "budgets": {
+      "backToList": "Назад до трекерів"
+    },
     "subscriptions": {
       "notFound": "Регулярний платіж не знайдено",
       "notFoundDescription": "Не вдалося знайти цей регулярний платіж. Можливо, його було видалено, або у вас немає до нього доступу.",
@@ -26,7 +29,6 @@
       "linkedTransactionsTitle": "Прив'язані транзакції",
       "noLinkedTransactions": "Ще немає прив'язаних транзакцій",
       "unlinkTransaction": "Відв'язати транзакцію",
-      "linkTransaction": "Прив'язати транзакцію",
       "suggestMatches": "Запропонувати збіги",
       "suggestMatchesTitle": "Запропоновані збіги",
       "suggestMatchesDescription": "Транзакції, що відповідають правилам вашого регулярного платежу",
@@ -57,6 +59,7 @@
       "frequency": {
         "weekly": "Щотижня",
         "biweekly": "Раз на два тижні",
+        "semiMonthly": "Двічі на місяць",
         "monthly": "Щомісяця",
         "quarterly": "Щокварталу",
         "semiAnnual": "Раз на пів року",
@@ -102,6 +105,28 @@
         "intervalUnitLabel": "Одиниця",
         "intervalUnitPlaceholder": "Оберіть одиницю",
         "validationIntervalCount": "Введіть ціле число від 1 до {max}",
+        "semiMonthly": {
+          "firstDayLabel": "Перший день платежу",
+          "secondDayLabel": "Другий день платежу",
+          "dayPlaceholder": "Оберіть день",
+          "lastDay": "Останній день",
+          "validationTooClose": "Оберіть дні з різницею щонайменше {days} днів, навіть у лютому"
+        },
+        "weekendShift": {
+          "toggleLabel": "Переносити платежі з вихідних на будній день",
+          "directionLabel": "Перенести на",
+          "directionPlaceholder": "Оберіть будній день",
+          "before": "П’ятниця перед",
+          "after": "Понеділок після",
+          "hint": "Дата платежу в суботу або неділю переноситься на обраний будній день."
+        },
+        "lastDay": {
+          "toggleLabel": "Платити в останній день кожного місяця",
+          "hint": "Враховує тривалість кожного місяця. Вимкніть, щоб завжди платити {day}-го числа."
+        },
+        "schedulePreview": {
+          "label": "Найближчі дати платежів"
+        },
         "startDateLabel": "Дата початку",
         "endDateLabel": "Дата завершення",
         "accountLabel": "Рахунок",
@@ -169,9 +194,8 @@
           "amount": "Сума",
           "transactionType": "Тип транзакції",
           "account": "Рахунок",
-          "payee": "Отримувач платежу"
+          "payee": "Отримувач"
         },
-        "payeePlaceholder": "Виберіть отримувача платежу",
         "transactionTypeOptions": {
           "income": "Дохід",
           "expense": "Витрата"
@@ -279,17 +303,20 @@
         "noPaymentPeriods": "Ще немає платіжних періодів.",
         "dueOn": "Термін оплати {date}",
         "paidAt": "Сплачено {date}",
+        "movedFrom": "Перенесено з {date}",
         "viewTransaction": "Переглянути транзакцію",
         "paymentInTrash": "Платіж у смітнику",
         "actions": {
           "markPaid": "Позначити як сплачено",
-          "skip": "Пропустити"
+          "skip": "Пропустити",
+          "move": "Перенести дату"
         },
         "tooltips": {
           "markAsPaid": "Позначити як сплачено",
           "skip": "Пропустити",
           "unlinkTransaction": "Відв'язати транзакцію",
-          "revert": "Скинути"
+          "revert": "Скинути",
+          "move": "Сплатити цей платіж в інший день"
         },
         "dialogs": {
           "revertTitle": "Скинути статус періоду",
@@ -298,6 +325,15 @@
           "revertDescriptionUnlinksTransaction": "Прив'язану транзакцію буде відв'язано, а цей період буде позначено як несплачений.",
           "revertDescriptionDeletesTransaction": "Згенеровану транзакцію буде видалено, а цей період буде позначено як несплачений."
         },
+        "moveDialog": {
+          "title": "Перенести цей платіж",
+          "description": "Переноситься лише цей платіж. Наступні залишаються за графіком.",
+          "thisPayment": "Цей платіж",
+          "nextPayment": "Наступний платіж без змін",
+          "hint": "Оберіть будь-який день від сьогодні до наступного платежу.",
+          "usePlanned": "Використати заплановану дату",
+          "submit": "Перенести платіж"
+        },
         "notifications": {
           "periodSkipped": "Період пропущено",
           "skipFailed": "Не вдалося пропустити період",
@@ -305,7 +341,9 @@
           "unlinkFailed": "Не вдалося відв'язати транзакцію",
           "periodReverted": "Статус періоду скинуто",
           "revertFailed": "Не вдалося скинути статус періоду",
-          "transactionLoadFailed": "Не вдалося завантажити транзакцію"
+          "transactionLoadFailed": "Не вдалося завантажити транзакцію",
+          "periodMoved": "Платіж перенесено на {date}",
+          "moveFailed": "Не вдалося перенести платіж. Спробуйте ще раз."
         }
       },
       "actions": {
@@ -370,15 +408,7 @@
           "notesEmpty": "Немає",
           "tagsMore": "+{count} ще"
         }
-      },
-      "markPaid": {
-        "overpayTitle": "Payment exceeds the balance",
-        "overpayDescription": "This payment exceeds the remaining balance by {amount}. Mark it as paid anyway?",
-        "overpayConfirmButton": "Mark as paid anyway"
       }
-    },
-    "budgets": {
-      "backToList": "Назад до трекерів"
     }
   }
 }

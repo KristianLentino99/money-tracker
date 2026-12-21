@@ -1,4 +1,3 @@
-import { isBankAccount } from '@/common/utils/bank-row-permissions';
 import { hasAccountWriteAccess } from '@/composable/use-account-access';
 import { type AccountModel, TRANSACTION_TRANSFER_NATURE } from '@bt/shared/types';
 
@@ -22,9 +21,9 @@ export const canDuplicateTransaction = ({
   destinationAccounts,
 }: {
   transferNature: TRANSACTION_TRANSFER_NATURE | undefined;
-  form: Pick<UI_FORM_STRUCT, 'type' | 'account' | 'toAccount' | 'isForecastOnly'>;
+  form: Pick<UI_FORM_STRUCT, 'type' | 'account' | 'toAccount' | 'isPlanned'>;
   transferDestinationType: TransferDestinationType;
-  /** A leg is bank-connected or linked to an existing transaction. */
+  /** A leg is a bank row or linked to an existing transaction. */
   hasLockedLeg: boolean;
   hasOppositeTransaction: boolean;
   sourceAccounts: Pick<AccountModel, 'id'>[];
@@ -37,8 +36,7 @@ export const canDuplicateTransaction = ({
 
   if (transferNature === TRANSACTION_TRANSFER_NATURE.not_transfer) {
     if (isTransferForm) return false;
-    const isForecastOnly = form.isForecastOnly || isBankAccount({ account });
-    return includesAccount({ accounts: isForecastOnly ? plannedAccounts : sourceAccounts, account });
+    return includesAccount({ accounts: form.isPlanned ? plannedAccounts : sourceAccounts, account });
   }
 
   const isOutOfWalletTransfer = transferNature === TRANSACTION_TRANSFER_NATURE.transfer_out_wallet;

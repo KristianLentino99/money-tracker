@@ -1,6 +1,5 @@
 import type { AccountApiResponse } from './accounts';
 import type { RecordId } from './record-id';
-import type { SUBSCRIPTION_FREQUENCIES } from './subscriptions';
 
 /**
  * Loan sub-type on `LoanDetails.loanType` — UI grouping/badges only, no impact
@@ -136,7 +135,7 @@ interface AmortizingLoanProjection extends LoanProjectionProgress {
    * stored — so this is derived, not measured.
    */
   estimatedInterestPaid: number | null;
-  /** plannedPayment − monthlyInterest. */
+  /** min(fixedPrincipal, balance) when set, else plannedPayment − monthlyInterest. */
   monthlyPrincipal: number;
 }
 
@@ -165,14 +164,34 @@ export interface LoanDetailsApiResponse {
   refMinPayment: number | null;
   plannedPayment: number | null;
   refPlannedPayment: number | null;
+  /** Straight-line amortization: the same principal every month. Wins over `plannedPayment` in the projection. */
+  fixedPrincipal: number | null;
   paymentDayOfMonth: number | null;
   lenderName: string | null;
   accountNumber: string | null;
   /** Account id (never a vehicle id) of the asset or vehicle that secures the loan. */
   securedByAccountId: RecordId | null;
+  /** Default of `countPrincipalAsSpending` for new payments to this loan in its own currency. */
+  countPrincipalAsSpending: boolean;
+  /** Category of new payments saved without one; null falls back to the user's default category. */
+  defaultCategoryId: RecordId | null;
+  /** Tags added to a transaction when it becomes a payment on this loan. */
+  paymentTagIds: RecordId[];
   events: LoanEventApi[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** Sums over the loan's payments, decimals in the loan's currency. */
+export interface LoanPaymentsSummary {
+  /** Cash paid: a payment's cash-leg amount when the cash leg is in the loan's currency, else its loan-leg amount. */
+  totalPaid: number;
+  /** Principal paid: the loan-leg amounts. */
+  principalPaid: number;
+  /** Interest entered on the payments `totalPaid` counts at the cash amount. */
+  interestPaid: number;
+  /** Cash minus principal of those payments that have no interest yet. Other charges are the rest of `totalPaid`. */
+  unsplitPaid: number;
 }
 
 /**
@@ -186,7 +205,14 @@ export type LoanApiResponse = AccountApiResponse & {
   projection: LoanProjection;
   /** Payment-leg count; the frontend warns that deletion is blocked before the user confirms. */
   paymentsCount: number;
-  loanInstallments: LoanInstallmentApiResponse[];
+  /** Time of the earliest payment `paymentsCount` counts; null without payments. */
+  firstPaymentAt: string | null;
+  /** Payments made in the loan currency: the ones `applyToExistingPayments` rewrites. */
+  sameCurrencyPaymentsCount: number;
+  /** Confirmed payments in the effective default category (`loanDetails.defaultCategoryId`, else the user's). `recategorizePastPayments` also moves planned and trashed ones. */
+  defaultCategoryPaymentsCount: number;
+  /** Over the payments `paymentsCount` counts; other charges are `totalPaid - principalPaid - interestPaid - unsplitPaid`. */
+  paymentsSummary: LoanPaymentsSummary;
 };
 
 /** One point in a loan's outstanding-balance series, in the loan's native currency. */
@@ -198,21 +224,6 @@ export interface LoanBalanceHistoryPoint {
    * negative while debt is outstanding, 0 once settled (never positive).
    */
   amount: number;
-}
-
-/** Installment schedules owned by a loan and applied only to future periods. */
-export interface LoanInstallmentApiResponse {
-  id: RecordId;
-  name: string;
-  expectedAmount: number | null;
-  expectedCurrencyCode: string | null;
-  frequency: SUBSCRIPTION_FREQUENCIES;
-  startDate: string;
-  dueDate: string | null;
-  maxOccurrences: number | null;
-  paidPeriodsCount: number;
-  isActive: boolean;
-  completedAt: string | null;
 }
 
 /**
@@ -249,6 +260,8 @@ export interface LoanDetailsModel {
   refMinPayment: number | null;
   plannedPayment: number | null;
   refPlannedPayment: number | null;
+  /** Straight-line amortization: the same principal every month. Wins over `plannedPayment` in the projection. */
+  fixedPrincipal: number | null;
   /** Day-of-month [1, 31]. Values 29/30/31 clamp to the last day of short months at display/schedule time. */
   paymentDayOfMonth: number | null;
   lenderName: string | null;
@@ -258,4 +271,30 @@ export interface LoanDetailsModel {
   events: LoanEvent[];
   createdAt: Date;
   updatedAt: Date;
+}
+
+/**
+ * How much of a payment's split is known. `missing_interest`: the principal is known but the rest
+ * isn't split into interest and fees. `not_split`: linked at the full amount with nothing split,
+ * so the principal isn't known either. `other_currency`: paid from another currency, which can't be
+ * split. On a 0% loan a payment with no interest counts as `split`.
+ */
+export type LoanPaymentSplitStatus = 'split' | 'missing_interest' | 'not_split' | 'other_currency';
+
+/** One payment of a loan, decimals in the loan's currency. */
+export interface LoanPaymentSplitApi {
+  /** Loan-leg transaction id. */
+  id: RecordId;
+  transferId: string | null;
+  /** ISO timestamp. */
+  time: string;
+  status: LoanPaymentSplitStatus;
+  /** Cash paid; the loan-leg amount for `other_currency`. */
+  total: number;
+  /** Loan-leg amount. */
+  principal: number;
+  /** Set only when `status` is `split`. */
+  interest: number | null;
+  /** Set only when `status` is `split`. */
+  fees: number | null;
 }

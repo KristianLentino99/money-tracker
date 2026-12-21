@@ -1,8 +1,6 @@
 {
   "navigation": {
     "dashboard": "Dashboard",
-    "home": "Home",
-    "more": "More",
     "accounts": "Accounts",
     "accountsList": "All accounts",
     "investments": "Investments",
@@ -15,7 +13,12 @@
     "optimizations": "Optimizations",
     "automations": "Automations",
     "accountDetails": "Account details",
+    "helpAndDocs": "Help & docs",
+    "community": "Community",
     "logout": "Logout",
+    "appVersion": "App version {version}",
+    "updateAvailable": "Update available",
+    "updateToVersion": "Update · {version}",
     "settings": "Settings",
     "planned": {
       "planned": "Planning",
@@ -24,23 +27,9 @@
       "goals": "Goals"
     },
     "venture": "Venture",
-    "helpAndDocs": "Help & docs",
-    "appVersion": "App version {version}",
     "budget": "Budget",
-    "updateAvailable": "Update available",
-    "updateToVersion": "Update · {version}",
-    "community": "Community"
-  },
-  "mobileHubs": {
-    "accounts": {
-      "title": "Accounts",
-      "description": "Manage accounts, loans, investments, and venture assets."
-    },
-    "more": {
-      "title": "More",
-      "description": "Explore insights, planning tools, imports, and settings."
-    },
-    "addTransaction": "Add transaction"
+    "home": "Home",
+    "more": "More"
   },
   "sidebar": {
     "collapse": "Collapse sidebar",
@@ -84,17 +73,23 @@
   "header": {
     "add": "Add",
     "importData": "Import data",
+    "moreActions": "More ways to add data",
+    "importDataHint": "CSV file or bank statement",
+    "attachInvoice": "Attach invoice",
+    "attachInvoiceHint": "We find the transaction it belongs to",
     "language": "Language",
     "newTransaction": "Add transaction",
     "settings": "Settings",
+    "feedback": "Send feedback",
+    "support": "Support",
     "sync": {
       "syncing": "Syncing",
       "synchronizing": "Synchronizing...",
       "syncedTime": "Synced {time}",
+      "connectBank": "Connect bank",
       "syncingAccounts": "Syncing {count} account | Syncing {count} accounts",
       "stuck": "Sync stuck",
-      "failed": "Sync failed, some accounts need attention",
-      "connectBank": "Connect bank"
+      "failed": "Sync failed, some accounts need attention"
     },
     "categorization": {
       "title": "AI categorization",
@@ -108,17 +103,46 @@
       "queued": "Waiting to start...",
       "transactions": "transactions"
     },
-    "moreActions": "More ways to add data",
-    "importDataHint": "CSV file or bank statement",
-    "attachInvoice": "Attach invoice",
-    "attachInvoiceHint": "We find the transaction it belongs to",
-    "feedback": "Send feedback",
-    "support": "Support"
+    "holidayMode": {
+      "toggle": "Holiday mode",
+      "playMusic": "Play music",
+      "pauseMusic": "Pause music"
+    }
   },
   "themeSelector": {
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "feedback": {
+    "dialog": {
+      "title": "Leave feedback",
+      "description": "Tell us what is working and what is not.",
+      "typeLabel": "Type",
+      "typePlaceholder": "Choose a type",
+      "types": {
+        "bug": "Something is broken",
+        "featureRequest": "I want a feature",
+        "other": "Something else"
+      },
+      "docsHint": "Not sure how something works? Check the {link} first.",
+      "docsHintLink": "docs",
+      "messageLabel": "Your feedback",
+      "messagePlaceholder": "What happened, or what would you like to see?",
+      "messageRequired": "Please write a message before sending.",
+      "submit": "Send",
+      "thanks": "Thanks, we read every message.",
+      "unavailable": "Sending is unavailable right now. Use the board below instead.",
+      "or": "or",
+      "reddit": {
+        "title": "Ask the community on Reddit",
+        "description": "Get help from other users, share how you set things up, and follow updates."
+      },
+      "board": {
+        "title": "Post it on the public board",
+        "description": "Vote on other people's ideas, see what is already planned, and get a reply on yours."
+      }
+    }
   },
   "syncStatusTooltip": {
     "title": "Banks connections sync status",
@@ -139,6 +163,7 @@
     "neverSynced": "Never synced",
     "syncNowButton": "Sync now",
     "noBankAccounts": "No bank accounts connected",
+    "connectButton": "Connect",
     "retrySyncButton": "Retry sync",
     "manageConnectionsButton": "Manage connections",
     "needsReauthTitle": "Connections need reconnecting",
@@ -154,8 +179,7 @@
       "weeksAgo": "{count} week ago | {count} weeks ago",
       "monthsAgo": "{count} month ago | {count} months ago",
       "yearsAgo": "{count} year ago | {count} years ago"
-    },
-    "connectButton": "Connect"
+    }
   },
   "banners": {
     "recoveryMethod": {
@@ -269,6 +293,10 @@
             "title": "Create a tag",
             "description": "Add tags to group related transactions"
           },
+          "create-budget": {
+            "title": "Set up a tracker",
+            "description": "Create spending limits for categories"
+          },
           "create-subscription": {
             "title": "Create a subscription",
             "description": "Set up recurring payments to track your subscriptions"
@@ -280,6 +308,10 @@
           "setup-tag-reminder": {
             "title": "Set up a tag reminder",
             "description": "Get notified about recurring expenses"
+          },
+          "connect-bank": {
+            "title": "Connect a bank account",
+            "description": "Sync transactions automatically"
           },
           "import-csv": {
             "title": "Import from any text source",
@@ -308,14 +340,6 @@
           "share-account": {
             "title": "Share an account",
             "description": "Open any account and use the Share action to grant a single user view or edit access."
-          },
-          "create-budget": {
-            "title": "Set up a tracker",
-            "description": "Create spending limits for categories"
-          },
-          "connect-bank": {
-            "title": "Connect a bank account",
-            "description": "Sync transactions automatically"
           }
         },
         "ui": {
@@ -330,36 +354,6 @@
           "progressText": "{completed} of {total} complete",
           "categoryProgress": "{completed} of {total} complete"
         }
-      }
-    }
-  },
-  "feedback": {
-    "dialog": {
-      "title": "Leave feedback",
-      "description": "Tell us what is working and what is not.",
-      "typeLabel": "Type",
-      "typePlaceholder": "Choose a type",
-      "types": {
-        "bug": "Something is broken",
-        "featureRequest": "I want a feature",
-        "other": "Something else"
-      },
-      "docsHint": "Not sure how something works? Check the {link} first.",
-      "docsHintLink": "docs",
-      "messageLabel": "Your feedback",
-      "messagePlaceholder": "What happened, or what would you like to see?",
-      "messageRequired": "Please write a message before sending.",
-      "submit": "Send",
-      "thanks": "Thanks, we read every message.",
-      "unavailable": "Sending is unavailable right now. Use the board below instead.",
-      "or": "or",
-      "reddit": {
-        "title": "Ask the community on Reddit",
-        "description": "Get help from other users, share how you set things up, and follow updates."
-      },
-      "board": {
-        "title": "Post it on the public board",
-        "description": "Vote on other people's ideas, see what is already planned, and get a reply on yours."
       }
     }
   }

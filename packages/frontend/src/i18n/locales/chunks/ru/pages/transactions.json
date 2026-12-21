@@ -24,12 +24,11 @@
         "allTypes": "Все типы"
       },
       "amountRange": {
-        "from": "Сумма от (≥)",
-        "to": "До (≤)",
-        "placeholderFrom": "≥",
-        "placeholderTo": "≤",
+        "label": "Amount",
         "compactFrom": "Мин. сумма",
-        "compactTo": "Макс. сумма"
+        "compactTo": "Макс. сумма",
+        "baseCurrencyTitle": "Base currency",
+        "baseCurrencyHint": "When enabled, amounts are filtered by their base currency equivalent."
       },
       "refundsFilter": {
         "label": "Возвраты"
@@ -49,13 +48,14 @@
         "only": "Только"
       },
       "search": {
-        "placeholder": "Search notes, payees and tags"
+        "placeholder": "Поиск по заметкам, получателям и тегам"
       },
       "tags": {
         "allTags": "Все теги",
         "tagSingular": "тег",
         "tagPlural": "теги",
         "selected": "выбрано",
+        "excluded": "excluded",
         "searchPlaceholder": "Поиск тегов...",
         "blankOption": "Без тегов"
       },
@@ -173,7 +173,7 @@
         "transactionCountLabel": "транзакций",
         "deleteError": "Не удалось удалить группу. Попробуйте снова.",
         "loadError": "Couldn't load transaction groups",
-        "description": "Bundle related transactions, like a trip or a transfer chain, and see them together.",
+        "description": "Список связанных транзакций, таких как путешествия и другие виды.",
         "noMatchTitle": "No groups match your search",
         "moreActions": "More actions for {name}",
         "columns": {
@@ -217,6 +217,9 @@
       "label": "Pending",
       "tooltip": "The bank hasn't booked this transaction yet. It doesn't affect the account balance."
     },
+    "manualMatch": {
+      "tooltip": "Merged with a bank transaction"
+    },
     "table": {
       "columns": {
         "date": "Дата",
@@ -232,6 +235,10 @@
         "group": "Группа",
         "refund": "Возврат",
         "split": "Разбиение"
+      },
+      "splitBreakdown": {
+        "label": "Show split breakdown",
+        "total": "Total"
       },
       "outOfWallet": "Вне кошелька",
       "hint": "Нажмите строку для просмотра. Выберите строки для массового редактирования.",
@@ -275,15 +282,11 @@
       "skippedMessage": "1 was skipped because it's linked to a payment, portfolio or venture. | {count} were skipped because they're linked to a payment, portfolio or venture.",
       "noneDeletedMessage": "Nothing moved to Trash: 1 transaction is linked to a payment, portfolio or venture. | Nothing moved to Trash: {count} transactions are linked to a payment, portfolio or venture."
     },
-    "bankSeamDateError": "This account has been synced with your bank since {date}. Pick an earlier date.",
     "inlineEdit": {
       "saveFailed": "Couldn't save {field}. Try again.",
       "bankTitle": "Set by your bank",
       "bankDescription": "Date, account and amount sync from your bank connection. Everything else on this transaction is yours to change.",
-      "bankAccountTitle": "Connected to a bank",
-      "bankAccountDescription": "This account is connected to a bank, so the transaction can't be moved to another account. Everything else on it is yours to change.",
-      "manualAfterLinkTitle": "Locked since the bank link",
-      "manualAfterLinkDescription": "This account has been synced with your bank since {date}, so this transaction can't be deleted and its date and amount can no longer change.",
+      "lockedAdjustmentDescription": "Your bank sets this account's balance, so the date, account and amount of this adjustment can't change. Everything else is yours to change.",
       "managedTitle": "Managed elsewhere",
       "managedDescription": "This transaction belongs to a portfolio, investment, vehicle or loan. Change it from its own page so balances stay correct.",
       "gotIt": "Got it",
@@ -303,12 +306,12 @@
     },
     "savedViews": {
       "trigger": "Views",
-      "empty": "No saved views yet. Set up filters, then save them as a view.",
+      "empty": "Пока нет сохраненных представлений. Настройте фильтры, затем сохраните их в виде представления.",
       "modified": "Filters changed",
       "update": "Update “{name}” with current filters",
       "updateShort": "Update view",
       "revert": "Revert",
-      "saveNew": "Save as new view",
+      "saveNew": "Сохранить как новое представление",
       "actions": "View actions",
       "rename": "Rename",
       "moveUp": "Move up",
@@ -335,7 +338,7 @@
       "loadError": "Couldn't load the Trash",
       "emptyTitle": "Trash is empty",
       "emptyDescription": "Deleted transactions stay here for {days} days before they're removed for good.",
-      "daysLeft": "1 day left | {count} days left",
+      "daysLeft": "остался 1 день | осталось {count} дней",
       "deletedOn": "deleted {date}",
       "transferTitle": "Transfer from {from} to {to}",
       "unknownAccount": "Unknown account",

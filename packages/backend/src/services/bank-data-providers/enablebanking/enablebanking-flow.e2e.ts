@@ -1,5 +1,6 @@
 import { ACCOUNT_STATUSES, BANK_PROVIDER_TYPE, DEACTIVATION_REASON } from '@bt/shared/types';
 import { generateRandomRecordId } from '@common/lib/record-id-helpers';
+import { toUtcDateString, toZonedDateString } from '@common/utils/date';
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import { ERROR_CODES } from '@js/errors';
 import BankDataProviderConnections from '@models/bank-data-provider-connections.model';
@@ -12,6 +13,8 @@ import {
   FixedTransaction,
   INVALID_ENABLE_BANKING_APP_ID,
   INVALID_ENABLE_BANKING_PRIVATE_KEY,
+  MOCK_ACCOUNT_UID_2,
+  MOCK_ACCOUNT_UID_3,
   MOCK_BANK_COUNTRY,
   MOCK_BANK_NAME,
   MOCK_IDENTIFICATION_HASH_1,
@@ -22,7 +25,7 @@ import {
 } from '@tests/mocks/enablebanking/data';
 import { AED_PER_USD, EUR_PER_USD, JPY_PER_USD } from '@tests/mocks/exchange-rates/data';
 import { format } from 'date-fns';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, delay, http } from 'msw';
 
 import { SyncStatus } from '../sync/sync-status-tracker';
 
@@ -706,133 +709,97 @@ describe('Enable Banking Data Provider E2E', () => {
   });
 
   describe('Step 5: List external accounts', () => {
-    it('should return 404 for non-existent connection', async () => {
-      const result = await helpers.bankDataProviders.listExternalAccounts({
+    it('returns 404 for an unknown connection, lists all accounts, and skips only the inaccessible ones', async () => {
+      const notFound = await helpers.bankDataProviders.listExternalAccounts({
         connectionId: generateRandomRecordId(),
       });
+      expect(notFound.status).toEqual(ERROR_CODES.NotFoundError);
 
-      expect(result.status).toEqual(ERROR_CODES.NotFoundError);
-    });
-
-    it('should list external accounts from Enable Banking', async () => {
-      const connectResult = await helpers.bankDataProviders.connectProvider({
+      const { connectionId } = await helpers.bankDataProviders.connectProvider({
         providerType: BANK_PROVIDER_TYPE.ENABLE_BANKING,
         credentials: helpers.enablebanking.mockCredentials(),
         raw: true,
       });
-
-      const state = await helpers.enablebanking.getConnectionState(connectResult.connectionId);
-
+      const state = await helpers.enablebanking.getConnectionState(connectionId);
       await helpers.makeRequest({
         method: 'post',
         url: '/bank-data-providers/enablebanking/oauth-callback',
-        payload: {
-          connectionId: connectResult.connectionId,
-          code: helpers.enablebanking.mockAuthCode,
-          state,
-        },
+        payload: { connectionId, code: helpers.enablebanking.mockAuthCode, state },
       });
 
-      const response = await helpers.bankDataProviders.listExternalAccounts({
-        connectionId: connectResult.connectionId,
-        raw: true,
-      });
-
-      const { accounts } = response;
+      const { accounts } = await helpers.bankDataProviders.listExternalAccounts({ connectionId, raw: true });
 
       expect(Array.isArray(accounts)).toBe(true);
-      expect(accounts.length).toBeGreaterThan(0);
-    });
+      expect(accounts.length).toBe(getAllMockAccountUIDs().length);
 
-    it('should return accounts with correct structure', async () => {
-      const connectResult = await helpers.bankDataProviders.connectProvider({
-        providerType: BANK_PROVIDER_TYPE.ENABLE_BANKING,
-        credentials: helpers.enablebanking.mockCredentials(),
-        raw: true,
-      });
-
-      const state = await helpers.enablebanking.getConnectionState(connectResult.connectionId);
-
-      await helpers.makeRequest({
-        method: 'post',
-        url: '/bank-data-providers/enablebanking/oauth-callback',
-        payload: {
-          connectionId: connectResult.connectionId,
-          code: helpers.enablebanking.mockAuthCode,
-          state,
-        },
-      });
-
-      const { accounts } = await helpers.bankDataProviders.listExternalAccounts({
-        connectionId: connectResult.connectionId,
-        raw: true,
-      });
-
-      const account = accounts[0];
+      const account = accounts[0]!;
       expect(account).toHaveProperty('externalId');
       expect(account).toHaveProperty('name');
       expect(account).toHaveProperty('type');
       expect(account).toHaveProperty('balance');
       expect(account).toHaveProperty('currency');
-      expect(typeof account!.balance).toBe('number');
-      expect(typeof account!.currency).toBe('string');
-    });
-
-    it('should return all mocked accounts', async () => {
-      const connectResult = await helpers.bankDataProviders.connectProvider({
-        providerType: BANK_PROVIDER_TYPE.ENABLE_BANKING,
-        credentials: helpers.enablebanking.mockCredentials(),
-        raw: true,
-      });
-
-      const state = await helpers.enablebanking.getConnectionState(connectResult.connectionId);
-
-      await helpers.makeRequest({
-        method: 'post',
-        url: '/bank-data-providers/enablebanking/oauth-callback',
-        payload: {
-          connectionId: connectResult.connectionId,
-          code: helpers.enablebanking.mockAuthCode,
-          state,
-        },
-      });
-
-      const { accounts } = await helpers.bankDataProviders.listExternalAccounts({
-        connectionId: connectResult.connectionId,
-        raw: true,
-      });
-
-      const mockAccountUIDs = getAllMockAccountUIDs();
-      expect(accounts.length).toBe(mockAccountUIDs.length);
-    });
-
-    it('should include account metadata (IBAN, product, etc.)', async () => {
-      const connectResult = await helpers.bankDataProviders.connectProvider({
-        providerType: BANK_PROVIDER_TYPE.ENABLE_BANKING,
-        credentials: helpers.enablebanking.mockCredentials(),
-        raw: true,
-      });
-
-      const state = await helpers.enablebanking.getConnectionState(connectResult.connectionId);
-
-      await helpers.makeRequest({
-        method: 'post',
-        url: '/bank-data-providers/enablebanking/oauth-callback',
-        payload: {
-          connectionId: connectResult.connectionId,
-          code: helpers.enablebanking.mockAuthCode,
-          state,
-        },
-      });
-
-      const { accounts } = await helpers.bankDataProviders.listExternalAccounts({
-        connectionId: connectResult.connectionId,
-        raw: true,
-      });
-
-      const account = accounts[0]!;
+      expect(typeof account.balance).toBe('number');
+      expect(typeof account.currency).toBe('string');
       expect(account.metadata).toBeDefined();
       expect(account.metadata).toHaveProperty('iban');
+
+      const detailsUrl = 'https://api.enablebanking.com/accounts/:accountId/details';
+      const balancesUrl = 'https://api.enablebanking.com/accounts/:accountId/balances';
+      const inaccessibleResponse = () =>
+        HttpResponse.json(
+          {
+            code: 400,
+            message: 'Account is not accessible',
+            detail: {
+              message: 'Account is not accessible',
+              error_name: 'AccountNotAccessibleException',
+              error_data: {},
+            },
+            error: 'ASPSP_ACCOUNT_NOT_ACCESSIBLE',
+          },
+          { status: 400 },
+        );
+
+      // Account 2: details are refused, after its balances already failed with another error.
+      // Account 3: only balances are refused.
+      global.mswMockServer.use(
+        http.get(detailsUrl, async ({ params }) => {
+          if (params.accountId !== MOCK_ACCOUNT_UID_2) return;
+          await delay(100);
+          return inaccessibleResponse();
+        }),
+        http.get(balancesUrl, ({ params }) => {
+          if (params.accountId === MOCK_ACCOUNT_UID_2) return new HttpResponse(null, { status: 500 });
+          if (params.accountId === MOCK_ACCOUNT_UID_3) return inaccessibleResponse();
+        }),
+      );
+      const partial = await helpers.bankDataProviders.listExternalAccounts({ connectionId, raw: true });
+      expect(partial.accounts.map(({ externalId }) => externalId)).toEqual([MOCK_IDENTIFICATION_HASH_1]);
+
+      // Any other 400 on a single account stays fatal.
+      global.mswMockServer.resetHandlers();
+      global.mswMockServer.use(
+        http.get(detailsUrl, ({ params }) => {
+          if (params.accountId !== MOCK_ACCOUNT_UID_2) return;
+          return HttpResponse.json(
+            {
+              error: 'ASPSP_ERROR',
+              message: 'Error interacting with ASPSP',
+              detail: { message: 'Invalid IBAN format', error_data: { code: '400 BAD REQUEST' } },
+            },
+            { status: 400 },
+          );
+        }),
+      );
+      const otherError = await helpers.bankDataProviders.listExternalAccounts({ connectionId });
+      expect(otherError.status).toEqual(ERROR_CODES.BadRequest);
+
+      global.mswMockServer.use(http.get(detailsUrl, inaccessibleResponse));
+      const allInaccessible = await helpers.bankDataProviders.listExternalAccounts({ connectionId });
+      expect(allInaccessible.status).toEqual(ERROR_CODES.BadRequest);
+
+      const { connection } = await helpers.bankDataProviders.getConnectionDetails({ connectionId, raw: true });
+      expect(connection.isActive).toBe(true);
     });
   });
 
@@ -994,7 +961,6 @@ describe('Enable Banking Data Provider E2E', () => {
       });
 
       expect(account.currentBalance).toBe(selectedExternal.balance);
-      expect(account.initialBalance).toBe(selectedExternal.balance);
       expect(account.currencyCode).toBe(selectedExternal.currency);
     });
 
@@ -2052,7 +2018,24 @@ describe('Enable Banking Data Provider E2E', () => {
         const { balances, storedTransactions } = await connectAccountWithLadder();
 
         expect(storedTransactions).toHaveLength(4);
-        expect(balances.map((balance) => balance.date)).toEqual([BOOKING_DATE]);
+        // The seam sits on the booking day, so it is the only row the bank's ladder writes. The days
+        // before it are derived backwards from -50.00 by display date: 5000 opens, then -1000.00,
+        // -2000.00, -2550.00 and +500.00.
+        const fromSeam = balances.filter((balance) => String(balance.date) >= BOOKING_DATE);
+        expect(fromSeam.map((balance) => balance.date)).toEqual([BOOKING_DATE]);
+        const derived = balances
+          .filter((balance) => String(balance.date) < BOOKING_DATE)
+          .toSorted((a, b) => String(a.date).localeCompare(String(b.date)));
+        expect(derived.map((balance) => balance.date)).toEqual([
+          utcDaysAgo(25),
+          utcDaysAgo(24),
+          utcDaysAgo(23),
+          utcDaysAgo(22),
+          utcDaysAgo(21),
+        ]);
+        for (const [index, nativeBalance] of [5000, 4000, 2000, -550, -50].entries()) {
+          expect(derived[index]!.amount).toEqualRefValue(nativeBalance * EUR_TO_AED);
+        }
       });
 
       it('stores the balance of the row that closes the day, converted to base currency', async () => {
@@ -2366,6 +2349,23 @@ describe('Enable Banking Data Provider E2E', () => {
         raw: true,
       });
       expect(txAfterThirdSync.length).toBe(1);
+    });
+  });
+
+  describe("Owner's timezone", () => {
+    it("dates a date-only row on the bank's day in the owner's timezone", async () => {
+      const timezone = 'Pacific/Auckland';
+      const bookingDate = utcDateDaysAgo(2);
+      await helpers.patchUserSettings({ raw: true, patch: { timezone } });
+      helpers.enablebanking.setFixedTransactions([
+        { entryReference: 'zoned_entry_ref', amount: '25.00', currency: 'EUR', isExpense: true, bookingDate },
+      ]);
+
+      const { accountId } = await setupActiveConnection();
+
+      const [synced] = await helpers.getTransactions({ accountIds: [accountId], raw: true });
+      expect(toZonedDateString({ date: new Date(synced!.time), timezone })).toBe(bookingDate);
+      expect(toUtcDateString(new Date(synced!.time))).toBe(bookingDate);
     });
   });
 
@@ -2958,7 +2958,7 @@ describe('Enable Banking Data Provider E2E', () => {
   });
 
   describe('Credit limit lifecycle', () => {
-    it('imports the bank limit, lets the owner edit it, and keeps stats in step', async () => {
+    it('imports the bank limit, lets the owner edit it, and never nets it off the total', async () => {
       const connectResult = await helpers.bankDataProviders.connectProvider({
         providerType: BANK_PROVIDER_TYPE.ENABLE_BANKING,
         credentials: helpers.enablebanking.mockCredentials(),
@@ -3008,8 +3008,9 @@ describe('Enable Banking Data Provider E2E', () => {
         helpers.patchUserSettings({ patch: { includeCreditLimitInStats: on }, raw: true });
       const rawTotal = await helpers.getTotalBalance({ date: today, raw: true });
 
+      // Enable Banking balances are booked ledger figures, so the setting never nets a limit off.
       await setIncludeLimit({ on: true });
-      expect(await helpers.getTotalBalance({ date: today, raw: true })).toEqualRefValue(rawTotal - 1500 * EUR_TO_AED);
+      expect(await helpers.getTotalBalance({ date: today, raw: true })).toBe(rawTotal);
 
       // Owner raises the imported limit; balances stay untouched.
       const raised = await helpers.updateAccount({ id: creditId, payload: { creditLimit: 2000 }, raw: true });
@@ -3026,14 +3027,13 @@ describe('Enable Banking Data Provider E2E', () => {
         raw: true,
       });
       expect(mismatchWithLimit.creditLimit).toBe(500);
-      expect(await helpers.getTotalBalance({ date: today, raw: true })).toEqualRefValue(rawTotal - 2500 * EUR_TO_AED);
+      expect(await helpers.getTotalBalance({ date: today, raw: true })).toBe(rawTotal);
 
-      // Back to zero drops the account out of the adjustment entirely.
       const zeroed = await helpers.updateAccount({ id: creditId, payload: { creditLimit: 0 }, raw: true });
       expect(zeroed.creditLimit).toBe(0);
       expect(zeroed.refCreditLimit).toBe(0);
       expect(zeroed.currentBalance).toBe(credit.currentBalance);
-      expect(await helpers.getTotalBalance({ date: today, raw: true })).toEqualRefValue(rawTotal - 500 * EUR_TO_AED);
+      expect(await helpers.getTotalBalance({ date: today, raw: true })).toBe(rawTotal);
 
       // Balance itself stays bank-owned.
       const res = await helpers.updateAccount({ id: creditId, payload: { currentBalance: 1 } });

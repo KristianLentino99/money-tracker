@@ -3,34 +3,44 @@
     <DemoBanner />
     <TrialBanner />
     <div
+      ref="headerBarRef"
       class="shadow-header border-border @container/header-bar flex items-center justify-between border-b px-4 py-2 sm:px-6"
     >
-      <div class="flex items-center gap-4">
-        <ManageTransactionDialog
-          v-if="isMobileView"
-          v-model:open="isCreateTransactionDialogOpen"
-          :prefill="createTransactionPrefill"
-        >
-          <Button
-            data-testid="mobile-add-transaction"
-            variant="default"
-            size="icon"
-            class="max-md:min-h-11 max-md:min-w-11"
-            :aria-label="$t('header.newTransaction')"
-          >
-            <PlusIcon class="size-4" aria-hidden="true" />
-          </Button>
-        </ManageTransactionDialog>
+      <div :class="cn('flex min-w-0 items-center', isMobileView ? 'gap-2' : 'gap-4')">
+        <template v-if="isMobileView">
+          <Sheet.Sheet :open="isMobileSheetOpen" @update:open="isMobileSheetOpen = $event">
+            <Sheet.SheetTrigger as-child>
+              <Button size="icon-sm" variant="secondary" class="shrink-0">
+                <MenuIcon class="size-4" />
+              </Button>
+            </Sheet.SheetTrigger>
+            <Sheet.SheetContent
+              side="left"
+              :class="[
+                'xs:w-3/4 w-full overflow-y-auto px-0',
+                'data-[state=closed]:duration-200 data-[state=open]:duration-300',
+              ]"
+            >
+              <Sheet.SheetTitle></Sheet.SheetTitle>
+              <Sheet.SheetDescription></Sheet.SheetDescription>
 
-        <div class="flex items-center gap-px">
-          <ManageTransactionDialog
-            v-if="!isMobileView"
-            v-model:open="isCreateTransactionDialogOpen"
-            :prefill="createTransactionPrefill"
-          >
-            <Button variant="default" size="sm" class="rounded-r-none">
-              <PlusIcon class="size-4" />
-              {{ isMobileView ? $t('header.add') : $t('header.newTransaction') }}
+              <Sidebar mobile-view />
+            </Sheet.SheetContent>
+          </Sheet.Sheet>
+        </template>
+
+        <div class="flex min-w-0 items-center gap-px">
+          <ManageTransactionDialog v-model:open="isCreateTransactionDialogOpen" :prefill="createTransactionPrefill">
+            <Button
+              variant="default"
+              size="sm"
+              :class="cn('min-w-0 rounded-r-none', isHolidayModeCompact && 'px-2')"
+              :aria-label="$t('header.newTransaction')"
+            >
+              <PlusIcon class="size-4 shrink-0" />
+              <span v-if="holidayModeLayout !== 'tight'" class="truncate">
+                {{ isMobileView || isHolidayModeCompact ? $t('header.add') : $t('header.newTransaction') }}
+              </span>
             </Button>
           </ManageTransactionDialog>
 
@@ -38,8 +48,8 @@
             <Popover.PopoverTrigger as-child>
               <Button
                 variant="default"
-                size="icon"
-                :class="isMobileView ? 'min-h-11 min-w-11' : 'h-8 rounded-l-none px-2'"
+                size="sm"
+                :class="cn('shrink-0 rounded-l-none', isHolidayModeCompact ? 'px-1.5' : 'px-2')"
                 :aria-label="$t('header.moreActions')"
               >
                 <ChevronDownIcon class="size-4" />
@@ -87,7 +97,44 @@
         <AttachInvoiceDialog v-if="isAttachInvoiceMounted" v-model:open="isAttachInvoiceOpen" />
       </div>
 
-      <div class="ml-auto flex items-center gap-2">
+      <div :class="cn('ml-auto flex shrink-0 items-center', isMobileView ? 'gap-1' : 'gap-2')">
+        <HolidayMode v-if="holidayModeLayout !== 'hidden'" :compact="isHolidayModeCompact" />
+
+        <DesktopOnlyTooltip v-if="!isMobileView" :content="$t('header.feedback')" :disabled="!isHeaderBarCompact">
+          <span class="inline-flex">
+            <FeedbackDialog>
+              <Button
+                variant="secondary"
+                :size="isHeaderBarCompact ? 'icon' : 'sm'"
+                :class="['flex items-center gap-1.5', { 'feedback-pulse': isFeedbackPulsing }]"
+                :aria-label="$t('header.feedback')"
+                @mouseenter="onFeedbackEnter"
+                @click="onFeedbackClick"
+              >
+                <FeedbackIcon class="text-primary-text size-4" />
+                <span class="hidden @[890px]/header-bar:inline">{{ $t('header.feedback') }}</span>
+              </Button>
+            </FeedbackDialog>
+          </span>
+        </DesktopOnlyTooltip>
+
+        <DesktopOnlyTooltip
+          v-if="isSupportButtonVisible && !isMobileView"
+          :content="$t('header.support')"
+          :disabled="!isHeaderBarCompact"
+        >
+          <Button
+            variant="secondary"
+            :size="isHeaderBarCompact ? 'icon' : 'sm'"
+            class="flex items-center gap-1.5"
+            :aria-label="$t('header.support')"
+            @click="openSupport"
+          >
+            <HeartIcon class="text-heart size-4 fill-current" />
+            <span class="hidden @[890px]/header-bar:inline">{{ $t('header.support') }}</span>
+          </Button>
+        </DesktopOnlyTooltip>
+
         <template v-if="accountsNeedingRelink.length > 0">
           <AccountsRelinkWarning />
         </template>
@@ -96,12 +143,7 @@
         >
           <Popover.Popover v-model:open="isPopoverOpen">
             <Popover.PopoverTrigger as-child>
-              <Button
-                variant="secondary"
-                size="icon"
-                class="max-md:min-h-11 max-md:min-w-11"
-                :aria-label="syncButtonLabel"
-              >
+              <Button variant="secondary" size="icon" :aria-label="syncButtonLabel">
                 <RefreshCcw v-if="syncStatus.isSyncing.value" class="animate-spin" :size="16" />
                 <AlertTriangleIcon v-else-if="syncStatus.syncStuck.value" class="text-destructive-text" :size="16" />
                 <CloudAlertIcon v-else-if="syncStatus.hasSyncIssue.value" class="text-destructive-text size-4" />
@@ -143,7 +185,7 @@
         <NotificationsPopover />
 
         <DesktopOnlyTooltip :content="$t('header.settings')">
-          <Button as-child variant="secondary" size="icon" class="max-md:hidden" :aria-label="$t('header.settings')">
+          <Button as-child variant="secondary" size="icon" :aria-label="$t('header.settings')">
             <RouterLink :to="{ name: ROUTES_NAMES.settings }">
               <SettingsIcon class="size-4" />
             </RouterLink>
@@ -158,24 +200,34 @@
 import { config } from '@/common/config';
 import AccountsRelinkWarning from '@/components/accounts-relink-warning.vue';
 import TrialBanner from '@/components/billing/trial-banner.vue';
+import FeedbackIcon from '@/components/common/icons/feedback-icon.vue';
+import FeedbackDialog from '@/components/dialogs/feedback-dialog.vue';
 import DemoBanner from '@/components/demo/demo-banner.vue';
 import ManageTransactionDialog from '@/components/dialogs/manage-transaction/index.vue';
+import { getHeaderLayout } from '@/components/holiday-mode/get-header-layout';
 import Button from '@/components/lib/ui/button/Button.vue';
 import * as Popover from '@/components/lib/ui/popover';
+import * as Sheet from '@/components/lib/ui/sheet';
 import { DesktopOnlyTooltip } from '@/components/lib/ui/tooltip';
 import NotificationsPopover from '@/components/notifications-popover/index.vue';
+import Sidebar from '@/components/sidebar/index.vue';
 import SyncConfirmationDialog from '@/components/sync-confirmation-dialog.vue';
 import SyncStatusTooltip from '@/components/sync-status-tooltip.vue';
 import {
   createTransactionPrefill,
   isCreateTransactionDialogOpen,
 } from '@/composable/global-state/create-transaction-dialog';
+import { isHolidayModeAvailable } from '@/composable/global-state/holiday-mode';
+import { isMobileSheetOpen } from '@/composable/global-state/mobile-sheet';
 import { useCategorizationStatus } from '@/composable/use-categorization-status';
 import { useCssVarFromElementSize } from '@/composable/use-css-var-from-element-size';
 import { useDateLocale } from '@/composable/use-date-locale';
+import { useFeedbackAttention } from '@/composable/use-feedback-attention';
 import { useIdleEnabled } from '@/composable/use-idle-enabled';
+import { useSupportButton } from '@/composable/use-support-button';
 import { useSyncStatus } from '@/composable/use-sync-status';
 import { CUSTOM_BREAKPOINTS, useWindowBreakpoints } from '@/composable/window-breakpoints';
+import { cn } from '@/lib/utils';
 import { ROUTES_NAMES } from '@/routes/constants';
 import { useAccountsStore, useUserStore } from '@/stores';
 import {
@@ -183,19 +235,24 @@ import {
   ChevronDownIcon,
   CloudAlertIcon,
   CloudCheckIcon,
+  HeartIcon,
   ImportIcon,
+  MenuIcon,
   PlusIcon,
   ReceiptTextIcon,
   RefreshCcw,
   SettingsIcon,
   SparklesIcon,
 } from '@lucide/vue';
+import { useElementSize } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 
 const AttachInvoiceDialog = defineAsyncComponent(() => import('@/components/dialogs/attach-invoice/index.vue'));
+
+const HolidayMode = defineAsyncComponent(() => import('@/components/holiday-mode/index.vue'));
 
 const userStore = useUserStore();
 const isAddMenuOpen = ref(false);
@@ -216,9 +273,27 @@ const { elementRef: headerRef } = useCssVarFromElementSize({
 });
 
 const { t } = useI18n();
-const isMobileView = useWindowBreakpoints(CUSTOM_BREAKPOINTS.uiMobile, { wait: 50 });
+const route = useRoute();
+const isMobileView = useWindowBreakpoints(CUSTOM_BREAKPOINTS.uiMobile);
 const showConfirmDialog = ref(false);
 const isPopoverOpen = ref(false);
+
+const { isPulsing: isFeedbackPulsing, onEnter: onFeedbackEnter, onClick: onFeedbackClick } = useFeedbackAttention();
+
+// Mirror the `@[890px]/header-bar` container query that toggles the feedback
+// button's label — tooltip is only useful in the icon-only state.
+const headerBarRef = ref<HTMLElement | null>(null);
+const { width: headerBarWidth } = useElementSize(headerBarRef);
+const isHeaderBarCompact = computed(() => headerBarWidth.value < 890);
+
+const holidayModeLayout = computed(() =>
+  isHolidayModeAvailable
+    ? getHeaderLayout({ barWidth: headerBarWidth.value, isMobileView: isMobileView.value })
+    : 'hidden',
+);
+const isHolidayModeCompact = computed(() => ['compact', 'tight'].includes(holidayModeLayout.value));
+
+const { isSupportButtonVisible, openSupport } = useSupportButton();
 
 const syncStatus = useSyncStatus();
 
@@ -246,7 +321,7 @@ const syncButtonLabel = computed(() => {
       ? t('header.sync.syncedTime', { time: lastSyncRelativeTime.value })
       : t('header.sync.synchronizing');
   }
-  return t('header.sync.synchronizing');
+  return t('header.sync.connectBank');
 });
 
 // Auto-check sync once accounts have loaded and no connection needs re-linking.
@@ -289,4 +364,8 @@ const confirmSync = async () => {
   // Reopen popover to show sync progress
   isPopoverOpen.value = true;
 };
+
+watch(route, () => {
+  isMobileSheetOpen.value = false;
+});
 </script>

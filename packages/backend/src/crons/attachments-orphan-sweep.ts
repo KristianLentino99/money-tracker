@@ -2,16 +2,18 @@ import { FEATURES, STORED_BACKUP_MAX_AGE_DAYS } from '@bt/shared/types';
 import AccountGroups from '@models/accounts-groups/account-groups.model';
 import Accounts from '@models/accounts.model';
 import Goals from '@models/goals.model';
+import Portfolios from '@models/investments/portfolios.model';
 import Payees from '@models/payees.model';
 import Subscriptions from '@models/subscriptions.model';
 import Trackers from '@models/trackers.model';
 import TransactionAttachments from '@models/transaction-attachments.model';
 import UsersCurrencies from '@models/users-currencies.model';
 import Users from '@models/users.model';
+import VentureDeals from '@models/venture/venture-deals.model';
 import { STORAGE_KEY_PATTERN, deleteObject, listObjects, storageKey } from '@services/attachments/storage';
 import { STORED_BACKUP_KEY_PATTERN, parseStoredBackupKey } from '@services/backup/stored-backup-keys';
 import { hasFeature } from '@services/entitlements/feature-trial.service';
-import { resolveEntitlements } from '@services/entitlements/resolve-entitlements.service';
+import { ENTITLEMENT_USER_ATTRIBUTES, resolveEntitlements } from '@services/entitlements/resolve-entitlements.service';
 import { LOGO_IMAGE_KEY_PATTERN } from '@services/logo-images/logo-images.service';
 import { subDays } from 'date-fns';
 import { type Model, type ModelStatic, Op } from 'sequelize';
@@ -31,6 +33,8 @@ const LOGO_OWNER_MODELS: ModelStatic<Model>[] = [
   Subscriptions,
   Goals,
   UsersCurrencies,
+  Portfolios,
+  VentureDeals,
 ];
 
 const findOrphanAttachmentKeys = async ({ keys }: { keys: string[] }): Promise<string[]> => {
@@ -62,6 +66,8 @@ const findOrphanLogoKeys = async ({ keys }: { keys: string[] }): Promise<string[
       const rows = (await model.findAll({
         where: { logoImageId: { [Op.in]: ids } },
         attributes: ['logoImageId'],
+        // A trashed portfolio or venture deal can still be restored with its logo.
+        paranoid: false,
         raw: true,
       })) as unknown as { logoImageId: string }[];
       for (const row of rows) referenced.add(row.logoImageId);
@@ -100,7 +106,7 @@ const findExpiredBackupKeys = async ({ keys, now }: { keys: string[]; now: Date 
 
   const users = await Users.findAll({
     where: { id: { [Op.in]: [...new Set(old.map(backupUserIdOf))] } },
-    attributes: ['id', 'role', 'plan', 'trialEndsAt', 'firstBudgetPlanAt'],
+    attributes: [...ENTITLEMENT_USER_ATTRIBUTES],
   });
   const lapsed = new Set<number>();
   for (const user of users) {

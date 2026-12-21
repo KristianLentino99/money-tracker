@@ -1,11 +1,11 @@
 /** Brand names and amounts the tour illustrations show; categories resolve from the user's own seeded ones by key. */
 
-interface SampleBrand {
+export interface SampleBrand {
   name: string;
   domain: string | null;
 }
 
-export interface SampleRecord extends SampleBrand {
+interface SampleRecord extends SampleBrand {
   categoryKey: string;
   amount: number;
   tag?: keyof typeof SAMPLE_TAGS;

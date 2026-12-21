@@ -7,14 +7,16 @@ import TrackerLines from '@models/tracker-lines.model';
 import Trackers from '@models/trackers.model';
 import { findTransactions } from '@models/transactions-query';
 import type * as Transactions from '@models/transactions.model';
+import { applyLoanPrincipalSpending } from '@services/loans/principal-spending';
 import { excludeFromStatsWhere, moneyMovementWhere } from '@services/stats/stats-transactions';
 import { includeLines } from '@services/trackers/get-trackers';
 import { Op } from 'sequelize';
 
 import { withTransaction } from '../common/with-transaction';
 import { authorizeTrackerRead } from './authorize-tracker-access';
-import { fetchTrackerRefundPairs } from './utils/refund-pairs';
+import { type TrackerRefundPair, fetchTrackerRefundPairs } from './utils/refund-pairs';
 import { buildSharedTrackerMergeMap } from './utils/shared-category-merge-map';
+import { loadTrackerLegs } from './utils/tracker-legs';
 
 /** Sums in integer minor units at the tracker owner's base currency decimals. */
 export interface StatsResponse {
@@ -44,7 +46,7 @@ const setUtilizationRate = ({ result, limit }: { result: StatsResponse; limit: T
 };
 
 interface ExpenseEntry {
-  categoryId: string;
+  categoryId: string | null;
   minor: number;
 }
 
@@ -83,7 +85,7 @@ const splitExpensesByLines = ({
 
   let otherSpent = 0;
   for (const { categoryId, minor } of expenses) {
-    const index = lineIndexByCategory.get(categoryId);
+    const index = categoryId === null ? undefined : lineIndexByCategory.get(categoryId);
     if (index === undefined) otherSpent += minor;
     else totals[index]!.spent += minor;
   }
@@ -140,28 +142,48 @@ const getLinkedTransactionsStats = async ({
   const transactions: Pick<
     Transactions.default,
     'id' | 'time' | 'amount' | 'refAmount' | 'transactionType' | 'refundLinked' | 'categoryId' | 'userId'
-  >[] = await findTransactions({
-    where: { [Op.and]: [moneyMovementWhere, excludeFromStatsWhere] },
-    access: { trackerScoped: [trackerId as RecordId] },
-    completeness: 'all',
-    planned: { visibleTo: callerUserId },
-    balanceAdjustments: 'include',
-    attributes: ['id', 'time', 'amount', 'refAmount', 'transactionType', 'refundLinked', 'categoryId', 'userId'],
+  >[] = await applyLoanPrincipalSpending({
+    rows: await findTransactions({
+      where: { [Op.and]: [moneyMovementWhere, excludeFromStatsWhere] },
+      access: { trackerScoped: [trackerId as RecordId] },
+      completeness: 'all',
+      planned: { visibleTo: callerUserId },
+      balanceAdjustments: 'include',
+      attributes: ['id', 'time', 'amount', 'refAmount', 'transactionType', 'refundLinked', 'categoryId', 'userId'],
+    }),
+    decimals,
   });
 
   const limit: TrackerLimit = trackerDetails.limitAmount
     ? { minor: trackerDetails.limitAmount.toMinorUnits({ decimals }), kind: trackerDetails.limitKind }
     : null;
-  const result = aggregateTransactionStats({ transactions, limit, decimals });
-  await applyRefundAdjustments({ countedTransactions: transactions, result, limit, decimals });
+  const { legsByTxId, resolveRefundTarget } = await loadTrackerLegs({
+    tracker: trackerDetails,
+    transactions,
+    decimals,
+  });
+  const result = aggregateTransactionStats({
+    transactions: transactions.map((tx) => ({
+      time: tx.time,
+      transactionType: tx.transactionType,
+      minor: legsByTxId.get(tx.id)!.reduce((sum, leg) => sum + leg.minor, 0),
+    })),
+    limit,
+  });
+  await applyRefundAdjustments({
+    countedTransactions: transactions,
+    result,
+    limit,
+    decimals,
+    isOriginalSideCounted: ({ pair }) => resolveRefundTarget({ pair }).counted,
+  });
 
   const canonicalize = await buildCategoryCanonicalizer({ ownerUserId: trackerDetails.userId, transactions });
 
-  // ponytail: matches on the primary categoryId, so a split transaction lands whole in one line.
-  // Read the transaction's splits here if trackers need per-split line totals.
   const expenses = transactions
     .filter((tx) => tx.transactionType === TRANSACTION_TYPES.expense)
-    .map((tx) => ({ categoryId: canonicalize(tx.categoryId), minor: tx.refAmount.toMinorUnits({ decimals }) }));
+    .flatMap((tx) => legsByTxId.get(tx.id)!)
+    .map((leg) => ({ categoryId: leg.categoryId && canonicalize(leg.categoryId), minor: leg.minor }));
   return { ...result, ...splitExpensesByLines({ lines, expenses }) };
 };
 
@@ -189,11 +211,13 @@ const applyRefundAdjustments = async ({
   result,
   limit,
   decimals,
+  isOriginalSideCounted,
 }: {
   countedTransactions: { id: string; refundLinked: boolean }[];
   result: StatsResponse;
   limit: TrackerLimit;
   decimals: number;
+  isOriginalSideCounted: ({ pair }: { pair: TrackerRefundPair }) => boolean;
 }): Promise<void> => {
   const pairs = await fetchTrackerRefundPairs({ countedTransactions, decimals });
   if (pairs.length === 0) return;
@@ -201,7 +225,7 @@ const applyRefundAdjustments = async ({
   for (const pair of pairs) {
     const adjustment = pair.shareRefAmount.toMinorUnits({ decimals });
 
-    if (pair.originalInScope) {
+    if (pair.originalInScope && isOriginalSideCounted({ pair })) {
       if (pair.originalTx.transactionType === TRANSACTION_TYPES.expense) {
         result.summary.actualExpense -= adjustment;
       } else {
@@ -228,22 +252,20 @@ const applyRefundAdjustments = async ({
 const aggregateTransactionStats = ({
   transactions,
   limit,
-  decimals,
 }: {
-  transactions: Pick<Transactions.default, 'time' | 'refAmount' | 'transactionType'>[];
+  /** `minor` is the transaction's counted share in minor units of the base currency. */
+  transactions: (Pick<Transactions.default, 'time' | 'transactionType'> & { minor: number })[];
   limit: TrackerLimit;
-  decimals: number;
 }): StatsResponse => {
   const result = transactions.reduce((acc, curr) => {
     const isExpense = curr.transactionType === TRANSACTION_TYPES.expense;
-    const refAmount = curr.refAmount.toMinorUnits({ decimals });
 
     if (isExpense) {
-      acc.summary.actualExpense += refAmount;
-      acc.summary.balance -= refAmount;
+      acc.summary.actualExpense += curr.minor;
+      acc.summary.balance -= curr.minor;
     } else {
-      acc.summary.actualIncome += refAmount;
-      acc.summary.balance += refAmount;
+      acc.summary.actualIncome += curr.minor;
+      acc.summary.balance += curr.minor;
     }
 
     updateDateRange(acc, curr.time);

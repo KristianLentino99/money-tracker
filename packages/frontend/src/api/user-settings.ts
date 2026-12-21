@@ -3,6 +3,7 @@ import type { SupportedLocale } from '@bt/shared/i18n/locales';
 import type {
   CategoryMappingPreset,
   CategoryOrder,
+  ColorThemeSettings,
   DashboardDensity,
   FireSettings,
   FireSettingsSnapshot,
@@ -177,6 +178,8 @@ export interface UserSettingsSchema {
    * expense. Subcategories inherit from their parent. Empty or unset leaves cash flow unchanged.
    */
   savingsCategoryIds?: string[];
+  /** Dashboard widgets (except Spending pace) include planned transactions and recurring payments. Off when unset. */
+  forceIncludeScheduled?: boolean;
   /**
    * Categories whose spending is a tax. The money-flow chart shows it as its own branch instead
    * of as an expense. Subcategories inherit from their parent.
@@ -191,6 +194,9 @@ export interface UserSettingsSchema {
   /** Custom category order: parent id (or `CATEGORY_ORDER_ROOT_KEY`) → child ids in display order. */
   categoryOrder?: CategoryOrder;
   currencyDisplay?: CurrencyDisplayPreference;
+  colorTheme?: ColorThemeSettings;
+  /** The user's IANA zone: decides which day transactions, reminders and analytics fall on. */
+  timezone?: string;
   fire?: FireSettings;
   /** Server-written monthly FIRE settings snapshots, read by the pace comparison. */
   fireHistory?: FireSettingsSnapshot[];

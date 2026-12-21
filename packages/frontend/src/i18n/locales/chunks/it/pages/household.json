@@ -1,15 +1,13 @@
 {
   "pages": {
     "household": {
-      "title": "Famiglia",
-      "description": "Invitare persone di fiducia a condividere l'accesso a tutti i conti posseduti. I membri vedono i conti e, se possono modificare, possono registrarvi transazioni.",
       "myHousehold": {
         "title": "Il mio Nucleo Familiare",
         "description": "Le persone qui elencate hanno accesso a tutti i conti posseduti. Le condivisioni dei singoli conti hanno sempre la priorità sull'accesso del nucleo familiare."
       },
       "youOwner": "Tu — proprietario",
       "noMembers": "Nessuno fa ancora parte del nucleo familiare.",
-      "loadMembersError": "Impossibile caricare i membri della famiglia. Prova ad aggiornare.",
+      "loadMembersError": "Impossibile caricare il nucleo",
       "permissions": {
         "read": "Solo visualizzazione",
         "write": "Può modificare",
@@ -23,15 +21,15 @@
         "emailLabel": "Email",
         "emailPlaceholder": "persona{'@'}esempio.com",
         "permissionLabel": "Permesso",
-        "writeScopeLabel": "Ambito di scrittura",
+        "writeScopeLabel": "Livello di scrittura",
         "submit": "Invia invito al nucleo familiare",
         "sent": "Invito inviato.",
         "error": "Impossibile inviare l'invito.",
-        "emailDeliveryFailed": "Invito creato, ma non è stato possibile consegnare l'email. Puoi inviarlo di nuovo dal pannello degli inviti."
+        "emailDeliveryFailed": "Invito creato, ma l'email non può essere consegnata. È possibile inviarlo nuovamente dal pannello inviti."
       },
       "revoke": {
         "action": "Rimuovi",
-        "title": "Rimuovere il membro della famiglia?",
+        "title": "Rimuovere membro del nucleo familiare?",
         "description": "{handle} perderà l'accesso a tutti i conti del nucleo familiare. Le condivisioni dei singoli conti (se presenti) non sono influenzate.",
         "confirm": "Rimuovi",
         "success": "Membro rimosso.",
@@ -39,15 +37,15 @@
       },
       "permissionChange": {
         "setRead": "Imposta solo visualizzazione",
-        "setWrite": "Consenti la scrittura",
-        "success": "Permesso aggiornato.",
-        "error": "Impossibile aggiornare il permesso."
+        "setWrite": "Consenti modifica",
+        "success": "Autorizzazioni aggiornate.",
+        "error": "Impossibile aggiornare i permessi."
       },
       "imIn": {
         "title": "Nuclei Familiari di appartenenza",
         "description": "Nuclei familiari di altre persone a cui si è aderito. Abbandonando un nucleo familiare si perde l'accesso a tutti i conti condivisi in questo modo.",
         "empty": "Nessuna adesione ad altri nuclei familiari.",
-        "unnamedHousehold": "Famiglia di {'@'}{handle}",
+        "unnamedHousehold": "Nucleo familiare di {'@'}{handle}",
         "loadError": "Impossibile caricare i nuclei familiari di appartenenza. Riprovare più tardi."
       },
       "leave": {
@@ -59,18 +57,24 @@
         "error": "Impossibile abbandonare il nucleo familiare."
       },
       "pending": {
-        "badge": "In sospeso",
+        "badge": "In attesa",
         "resend": "Invia di nuovo",
         "cancel": "Annulla",
         "cancelTitle": "Annullare l'invito?",
-        "cancelDescription": "Annullare l'invito in sospeso inviato a {email}? Non potranno più accettarlo.",
+        "cancelDescription": "Annullare l'invito in sospeso inviato a {email}? Non sarà più in grado di accettarlo.",
         "cancelConfirm": "Annulla invito",
         "cancelSuccess": "Invito annullato",
         "cancelError": "Impossibile annullare l'invito.",
-        "resendSuccess": "Invito inviato di nuovo.",
-        "resendError": "Impossibile inviare di nuovo l'invito.",
-        "resendDeliveryFailed": "Invito aggiornato, ma non è stato possibile inviare l'email. Riprova più tardi."
+        "resendSuccess": "Invito reinviato",
+        "resendError": "Impossibile inviare l'invito.",
+        "resendDeliveryFailed": "Invito aggiornato, ma l'email non può essere inviata. Riprova più tardi."
       }
+    }
+  },
+  "settings": {
+    "sharing": {
+      "title": "Condivisione",
+      "description": "Chi può vedere le finanze e cosa viene condiviso da altri utenti."
     }
   }
 }

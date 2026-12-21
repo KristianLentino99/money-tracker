@@ -44,8 +44,6 @@
         "namePlaceholder": "My investment portfolio",
         "typeLabel": "Portfolio type",
         "typePlaceholder": "Select portfolio type",
-        "manualTrackingLabel": "Track value manually",
-        "manualTrackingDescription": "Use dated reported values instead of holdings and market prices. The display currency becomes locked after your first record.",
         "portfolioTypes": {
           "investment": "Investment",
           "retirement": "Retirement",
@@ -57,7 +55,9 @@
         "externalUrlLabel": "External URL (optional)",
         "externalUrlPlaceholder": "https://broker.example.com",
         "submitButton": "Create portfolio",
-        "submitButtonLoading": "Creating..."
+        "submitButtonLoading": "Creating...",
+        "manualTrackingLabel": "Track value manually",
+        "manualTrackingDescription": "Use dated reported values instead of holdings and market prices. The display currency becomes locked after your first record."
       },
       "notifications": {
         "success": "Portfolio created successfully.",
@@ -106,8 +106,6 @@
       "recordList": {},
       "form": {
         "payeeLabel": "Payee",
-        "recurringPaymentLabel": "Recurring payment (optional)",
-        "recurringPaymentPlaceholder": "Select a recurring payment",
         "outOfWalletDocsLink": "What is out of wallet?",
         "destinationGroupLabel": "Where the money goes",
         "paymentTypeLabel": "Payment type",
@@ -167,9 +165,9 @@
         "excludeFromStatsTooltip": "Keeps this transaction out of the analytics reports, dashboard widgets, budget plans and trackers. It still counts toward your balance and stays in the transaction list.",
         "plannedUnavailableNotification": "Planned transactions aren't available here, so the option was turned off.",
         "plannedTooltip": "Record an upcoming transaction. Your balance stays unchanged until it goes through.",
-        "plannedConnectedAccountTooltip": "Only planned transactions can sit on a bank-connected account. Switching this off clears the account and the date.",
         "plannedConfirmTooltip": "Turn off once the money has moved — saving records it in your balance.",
-        "plannedAccountsUnlockedHint": "Bank-connected accounts are now selectable",
+        "bankOwnsBalanceHint": "Your bank sets this account's balance, so this transaction won't change it. If your bank reports it later, the two are merged.",
+        "bankOwnsBalanceNoMergeHint": "Your bank sets this account's balance, so this transaction won't change it.",
         "plannedDatesUnlockedHint": "Future dates unlocked",
         "datetimeLabel": "Datetime",
         "splitInfo": "Split into {count} categories",
@@ -206,10 +204,6 @@
         "portfolioCashAlreadyReflectedHint": "Records the transfer for contribution history without adding cash to the portfolio. Use this for old transactions when the portfolio was set up with its current balance.",
         "selectPortfolioPlaceholder": "Select portfolio",
         "noPortfoliosExist": "No portfolios exist",
-        "destinationTypeLoan": "Loan",
-        "toLoanLabel": "To loan",
-        "selectLoanPlaceholder": "Select loan",
-        "noLoansExist": "No loans exist",
         "validation": {
           "required": "This field is required",
           "minValue": "Amount must be 0 or greater",
@@ -220,7 +214,6 @@
           "maxLength": "Must not exceed {max} characters",
           "httpUrl": "Enter a valid http(s) URL"
         },
-        "outOfWalletDocsLink": "What is Out of Wallet?",
         "attachments": {
           "label": "Attachments",
           "loading": "Loading attachments…",
@@ -299,35 +292,13 @@
           }
         }
       },
-      "investmentContribution": {
-        "title": "Investment purchases",
-        "hint": "Record one or more securities bought with this expense. Any unused amount stays as portfolio cash.",
-        "toggleLabel": "Record linked investment purchases",
-        "toggleHint": "The expense will fund the selected portfolio and group the purchases below.",
-        "portfolioLabel": "Portfolio",
-        "portfolioPlaceholder": "Select a portfolio",
-        "purchaseNumber": "Purchase {number}",
-        "removePurchase": "Remove purchase",
-        "securityPlaceholder": "Select a security",
-        "securitySearchPlaceholder": "Search securities",
-        "securitySearchHint": "Type a symbol or name to search.",
-        "securityNoResults": "No securities found.",
-        "quantityLabel": "Quantity",
-        "priceLabel": "Unit price",
-        "feesLabel": "Fees",
-        "dateLabel": "Purchase date",
-        "rowTotal": "Purchase total",
-        "useSettlement": "Different cash currency",
-        "settlementCurrencyLabel": "Cash currency",
-        "settlementAmountLabel": "Cash paid",
-        "settlementFeesLabel": "Cash fees",
-        "noteLabel": "Purchase note",
-        "notePlaceholder": "Optional note",
-        "changeSecurity": "Change security",
-        "addPurchase": "Add another purchase",
-        "totalLabel": "Purchases total",
-        "residualLabel": "Cash remaining",
-        "validationError": "Choose a portfolio and complete every purchase before saving."
+      "manualMatch": {
+        "description": "Your bank reported this transaction, so it was merged with the one you added.",
+        "unmatch": "Unmatch",
+        "confirmTitle": "Unmatch this transaction?",
+        "confirmDescription": "You'll get your transaction back as you entered it, and the bank's one will appear separately. These two won't be merged again.",
+        "success": "The two transactions are separate again.",
+        "error": "Couldn't unmatch this transaction. Try again."
       },
       "refundRecordsList": {
         "filtersDialogTitle": "Select filters",
@@ -369,8 +340,7 @@
         "saveSplitsButton": "Save splits",
         "errors": {
           "amountMustBePositive": "Amount must be positive",
-          "duplicateCategory": "Duplicate category",
-          "cannotUseMainCategory": "Cannot use main category in splits"
+          "duplicateCategory": "Duplicate category"
         }
       },
       "markAsRefund": {
@@ -558,6 +528,51 @@
           "update": "Couldn't update the template. Please try again.",
           "delete": "Couldn't delete the template. Please try again."
         }
+      },
+      "loanPayment": {
+        "pill": "Loan payment",
+        "dialogTitle": "Loan payment",
+        "loanLabel": "Loan",
+        "fromThisExpense": "From this expense",
+        "amountAppliedToLoan": "Amount applied to loan",
+        "apply": "Apply",
+        "cardLabel": "Loan payment",
+        "removeLabel": "Remove loan payment",
+        "removedText": "Removed. Saving makes this a plain expense again.",
+        "undo": "Undo",
+        "loadLegError": "Couldn't open this loan payment. Try again.",
+        "loanUnavailable": "This payment's loan isn't available to you, so it can't be edited here.",
+        "unlinkedEditFailed": "The loan link was removed, but your other changes weren't saved.",
+        "loanPlaceholder": "Select a loan",
+        "amountAppliedPlaceholder": "Amount in the loan's currency",
+        "amountRequired": "Enter the expense amount in the form first, then come back to split the payment."
+      },
+      "investmentContribution": {
+        "title": "Investment purchases",
+        "hint": "Record one or more securities bought with this expense. Any unused amount stays as portfolio cash.",
+        "portfolioLabel": "Portfolio",
+        "portfolioPlaceholder": "Select a portfolio",
+        "purchaseNumber": "Purchase {number}",
+        "removePurchase": "Remove purchase",
+        "securityPlaceholder": "Select a security",
+        "securitySearchPlaceholder": "Search securities",
+        "securitySearchHint": "Type a symbol or name to search.",
+        "securityNoResults": "No securities found.",
+        "quantityLabel": "Quantity",
+        "priceLabel": "Unit price",
+        "feesLabel": "Fees",
+        "dateLabel": "Purchase date",
+        "rowTotal": "Purchase total",
+        "useSettlement": "Different cash currency",
+        "settlementCurrencyLabel": "Cash currency",
+        "settlementAmountLabel": "Cash paid",
+        "settlementFeesLabel": "Cash fees",
+        "noteLabel": "Purchase note",
+        "notePlaceholder": "Optional note",
+        "changeSecurity": "Change security",
+        "addPurchase": "Add another purchase",
+        "totalLabel": "Purchases total",
+        "residualLabel": "Cash remaining"
       }
     },
     "portfolioTransfer": {
@@ -592,6 +607,12 @@
         "stocks": "Stocks",
         "crypto": "Crypto"
       },
+      "marketCapRank": "#{rank}",
+      "notifications": {
+        "success": "Holding added.",
+        "error": "Failed to add holding."
+      },
+      "cryptoProviderNotConfigured": "Crypto search is unavailable. Set COINGECKO_API_KEY in your environment to enable it.",
       "providers": {
         "heading": "Provider",
         "yahoo": "Yahoo Finance",
@@ -600,13 +621,7 @@
         "alphavantage": "Alpha Vantage",
         "kraken": "Kraken",
         "coingecko": "CoinGecko"
-      },
-      "marketCapRank": "#{rank}",
-      "notifications": {
-        "success": "Holding added.",
-        "error": "Failed to add holding."
-      },
-      "cryptoProviderNotConfigured": "Crypto search is unavailable. Configure Kraken or COINGECKO_API_KEY to enable crypto support."
+      }
     },
     "deleteInvestmentTransaction": {
       "title": "Delete transaction",
@@ -640,6 +655,7 @@
       "defaultTagsHint": "Added to a transaction when you pick this category.",
       "applyTagsOnAiLabel": "Also apply when AI categorizes a transaction",
       "applyTagsOnAiHint": "Tags stay on the transaction if you change its category later.",
+      "applyTagsToExisting": "Apply to existing transactions",
       "settingsDivider": "Settings",
       "saveButton": "Save",
       "createButton": "Create",
@@ -647,6 +663,7 @@
         "updated": "Category updated",
         "created": "Category created",
         "saveFailed": "Failed to save category",
+        "tagsAppliedToExisting": "Tags applied to {count} transaction | Tags applied to {count} transactions",
         "unexpectedError": "Unexpected error"
       }
     },
@@ -679,167 +696,6 @@
     "pickTransaction": {
       "title": "Select transaction",
       "empty": "No transactions match these filters."
-    },
-    "exchangeCurrency": {
-      "title": "Exchange Currency",
-      "description": "Exchange cash between different currencies within your portfolio"
-    },
-    "shareAccountDialog": {
-      "title": "Share account",
-      "description": "Invite someone to access {name}.",
-      "emailLabel": "Recipient email",
-      "emailPlaceholder": "name{'@'}example.com",
-      "permissionLabel": "Permission",
-      "permissions": {
-        "read": "Read-only",
-        "write": "Read & add transactions",
-        "manage": "Full access"
-      },
-      "writeScopeLabel": "Transaction edit scope",
-      "writeScope": {
-        "all": "All transactions on the account",
-        "own": "Only transactions they created"
-      },
-      "householdOverrideHint": "{invitee} is already in your household with {permission} access. This share will override the household grant for this specific account.",
-      "householdLookupFailed": "Couldn't check household membership – proceeding without the override hint.",
-      "cancel": "Cancel",
-      "send": "Send invitation",
-      "success": "Invitation request submitted. If a user with that address is registered, they'll receive an invitation.",
-      "error": "Could not send invitation. Please try again.",
-      "emailSendFailedWarning": "Invitation saved, but the email could not be sent. The recipient may not have received a notification – try again later."
-    },
-    "shareInvitationDialog": {
-      "titlePending": "{owner} wants to share with you",
-      "titleAccepted": "Invitation accepted",
-      "titleDeclined": "Invitation declined",
-      "titleCurrencyMismatch": "Base currency doesn't match",
-      "titleLoading": "Loading invitation…",
-      "titleLoadError": "Couldn't load invitation",
-      "titleNotFound": "Invitation not available",
-      "loadErrorBody": "Something went wrong while fetching this invitation. Check your connection and try again.",
-      "retry": "Try again",
-      "pendingMessage": "You've been invited to access {resource}. Review the details below and choose how to respond.",
-      "acceptedBody": "You now have access to this shared resource. Open it to start working together.",
-      "declinedBody": "We've let the sender know.",
-      "currencyMismatch": "Your base currency must be {currency} to accept this invitation. Update your base currency, then try again.",
-      "currencyMismatchUnknown": "Your base currency must match the inviter's to accept this invitation.",
-      "acceptDataRefreshFailed": "Invitation accepted, but refreshing your accounts failed. Reload the page if anything looks stale.",
-      "notFoundBody": "This invitation may have expired, been revoked, or already been actioned. Ask the sender for a new one if you still need access.",
-      "unexpectedError": "Something went wrong. Try again in a moment.",
-      "loading": "Fetching invitation…",
-      "householdResourceLabel": "all your accounts and shared transactions",
-      "permissionLabel": "Access level",
-      "expiresLabel": "Expires",
-      "permissions": {
-        "read": "Read-only",
-        "write": "Read + write",
-        "manage": "Manage"
-      },
-      "unknownOwner": "A MoneyMatter user",
-      "unknownResource": "a shared resource",
-      "accept": "Accept",
-      "decline": "Decline",
-      "close": "Close",
-      "goToAccount": "Go to account",
-      "updateBaseCurrency": "Update base currency",
-      "acceptSuccess": "You're now part of this shared resource.",
-      "acceptError": "Couldn't accept the invitation. Try again.",
-      "declineSuccess": "Invitation declined.",
-      "declineError": "Couldn't decline the invitation. Try again.",
-      "backInvite": {
-        "prompt": "Want to share your household with {owner} as well? They'll be able to see and act on your accounts.",
-        "permissionLabel": "Their permission",
-        "writeScopeLabel": "Write scope",
-        "permissions": {
-          "read": "Read only",
-          "write": "Write"
-        },
-        "writeScope": {
-          "all": "Any account",
-          "own": "Only transactions they create"
-        },
-        "send": "Share back",
-        "notNow": "Not now",
-        "done": "Done",
-        "sentTitle": "Invitation sent",
-        "sentBody": "We sent an invitation to {owner}. They'll get access once they accept.",
-        "success": "Invitation sent.",
-        "deliveryFailed": "Invitation created, but the email could not be sent. Try again later.",
-        "emailNotConfigured": "Invitation created, but this server has no email sending configured. Ask them to check their invitations in the app.",
-        "error": "Failed to send the invitation."
-      }
-    },
-    "categoryExclusions": {
-      "title": "Exclude categories",
-      "description": "Hidden from this widget's chart and totals",
-      "menuItem": "Exclude categories",
-      "nothingExcluded": "Nothing excluded. Every category counts toward this widget.",
-      "excludedTag": "Excluded",
-      "stopExcluding": "Stop excluding {name}",
-      "badgeTooltip": "1 category excluded from this widget | {count} categories excluded from this widget",
-      "andMore": "and {count} more",
-      "clearAll": "Clear all",
-      "countExcluded": "1 category excluded | {count} categories excluded"
-    },
-    "subscriptionMarkPaid": {
-      "title": "Mark Payment",
-      "description": "Record a payment for {name}",
-      "chooseDescription": "How do you want to record this payment for {name}?",
-      "amountLabel": "Amount",
-      "amountPlaceholder": "0.00",
-      "estimateLoading": "Loading estimate…",
-      "crossCurrencyEstimate": "~{sourceAmount} {sourceCurrency} → {accountCurrency} (estimated)",
-      "dateLabel": "Payment date",
-      "accountLabel": "Account",
-      "accountPlaceholder": "Select an account",
-      "confirm": "Confirm",
-      "confirmMarkOnly": "Mark as paid",
-      "recordModeMarkTitle": "Just mark as paid",
-      "recordModeMarkDescription": "Updates the schedule only — no transaction is created.",
-      "recordModeLinkTitle": "Link transaction",
-      "recordModeLinkDescription": "Use an existing transaction recorded on the expected payment date.",
-      "recordModeTransactionTitle": "Create a transaction",
-      "recordModeTransactionDescription": "Book a real expense in an account. It's linked for future payments too.",
-      "notifications": {
-        "markedAsPaid": "Payment recorded",
-        "markAsPaidFailed": "Failed to record payment",
-        "linkTransactionDateMismatch": "Choose a transaction recorded on the expected payment date."
-      }
-    },
-    "loanPayment": {
-      "title": "Loan payment",
-      "description": "Record or edit a payment against this loan.",
-      "createTitle": "Record Payment",
-      "editTitle": "Edit Loan Payment",
-      "payingTo": "Paying to",
-      "fromAccountLabel": "From account",
-      "fromAccountPlaceholder": "Select account",
-      "amountLabel": "Amount",
-      "amountPlaceholder": "0.00",
-      "targetAmountLabel": "Amount applied to loan",
-      "targetAmountPlaceholder": "0.00",
-      "targetAmountTooltip": "Source account is in {source}, loan is in {loan}. We pre-fill the converted amount using the current exchange rate – adjust if your bank applied a different rate.",
-      "saveButton": "Save",
-      "recordButton": "Record",
-      "overdrawWarning": "This is more than {account}'s balance and will overdraw the account.",
-      "preAnchorWarning": "This payment is dated before the loan's balance anchor ({date}), so it will be saved as history and won't reduce the outstanding balance.",
-      "overpayError": "Payment exceeds the remaining loan balance ({max}).",
-      "deleteConfirmTitle": "Delete this payment?",
-      "deleteConfirmDescription": "Both sides of the transfer will be removed and the loan balance will be restored. This cannot be undone.",
-      "preAnchorHint": "This date is before the loan's balance snapshot, so this payment won't change the outstanding balance – it's already included in the opening balance.",
-      "unlinkButton": "Unlink",
-      "unlinkConfirmTitle": "Unlink this payment?",
-      "unlinkConfirmDescription": "The transaction will be kept as a regular expense but removed from this loan. The loan balance will be recalculated.",
-      "unlinkSuccess": "Payment unlinked",
-      "unlinkError": "Couldn't unlink the payment. Please try again.",
-      "syncedAccountHint": "Paying from a synced account? Use Link payments to attach the imported expense instead.",
-      "sourceInfo": {
-        "trigger": "More details",
-        "title": "Why only these accounts?",
-        "manualOnly": "This picker lists only your manually-managed accounts.",
-        "whySynced": "Transactions on bank-synced accounts are imported directly from your bank. Recording a loan payment from one here would create a duplicate of the transaction your bank will send.",
-        "howToLink": "Instead, once the bank transaction appears, open it and choose Link payments to attach it to this loan. That keeps a single source of truth and updates the loan balance correctly."
-      }
     },
     "attachInvoice": {
       "title": "Attach invoice",
@@ -1041,7 +897,8 @@
       "badgeTooltip": "1 category excluded from this widget | {count} categories excluded from this widget",
       "andMore": "and {count} more",
       "clearAll": "Clear all",
-      "countExcluded": "1 category excluded | {count} categories excluded"
+      "countExcluded": "1 category excluded | {count} categories excluded",
+      "saveError": "Couldn't save excluded categories"
     },
     "subscriptionMarkPaid": {
       "title": "Mark payment",
@@ -1084,6 +941,22 @@
       "targetAmountLabel": "Amount applied to loan",
       "targetAmountPlaceholder": "0.00",
       "targetAmountTooltip": "Source account is in {source}, loan is in {loan}. We pre-fill the converted amount using the current exchange rate – adjust if your bank applied a different rate.",
+      "principalPlaceholder": "Enter the part that lowers the loan",
+      "principalHint": "The part of this payment that lowers the loan balance. The rest counts as interest and other charges.",
+      "principalAboveAmountError": "Principal can't be more than the amount",
+      "interestAboveRemainderError": "Principal and interest can't add up to more than the amount.",
+      "countPrincipalAsSpendingLabel": "Count principal as spending",
+      "countPrincipalAsSpendingHint": "When off, only the part above the principal (interest and other charges) counts as spending.",
+      "breakdown": {
+        "title": "Where this payment went",
+        "principal": "Principal",
+        "interest": "Interest",
+        "other": "Other",
+        "otherHint": "escrow, insurance, fees",
+        "estimate": "Estimate",
+        "interestPlaceholder": "Interest part of the payment",
+        "crossCurrency": "All {amount} lowers the loan. A payment in another currency can't be split into principal, interest and charges; pay from a {currency} account to split it."
+      },
       "saveButton": "Save",
       "recordButton": "Record",
       "overdrawWarning": "This is more than {account}'s balance and will overdraw the account.",

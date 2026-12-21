@@ -1,5 +1,8 @@
 {
   "planned": {
+    "budgets": {
+      "backToList": "Volver a presupuestos"
+    },
     "subscriptions": {
       "notFound": "Suscripción no encontrada",
       "notFoundDescription": "No pudimos encontrar esta suscripción. Es posible que haya sido eliminada o que no tenga acceso a ella.",
@@ -26,7 +29,6 @@
       "linkedTransactionsTitle": "Transacciones vinculadas",
       "noLinkedTransactions": "Aún no hay transacciones vinculadas",
       "unlinkTransaction": "Desvincular transacción",
-      "linkTransaction": "Vincular transacción",
       "suggestMatches": "Sugerir coincidencias",
       "suggestMatchesTitle": "Coincidencias sugeridas",
       "suggestMatchesDescription": "Transacciones que coinciden con sus reglas de suscripción",
@@ -57,6 +59,7 @@
       "frequency": {
         "weekly": "Semanal",
         "biweekly": "Quincenal",
+        "semiMonthly": "Twice a month",
         "monthly": "Mensual",
         "quarterly": "Trimestral",
         "semiAnnual": "Semestral",
@@ -102,6 +105,21 @@
         "intervalUnitLabel": "Unidad",
         "intervalUnitPlaceholder": "Seleccionar una unidad",
         "validationIntervalCount": "Introduce un número entero del 1 al {max}",
+        "semiMonthly": {
+          "firstDayLabel": "First payment day",
+          "secondDayLabel": "Second payment day",
+          "dayPlaceholder": "Select a day",
+          "lastDay": "Last day",
+          "validationTooClose": "Pick days at least {days} days apart, even in February"
+        },
+        "weekendShift": {
+          "toggleLabel": "Move weekend payments to a weekday",
+          "directionLabel": "Move to",
+          "directionPlaceholder": "Select a weekday",
+          "before": "Friday before",
+          "after": "Monday after",
+          "hint": "A due date on Saturday or Sunday moves to the weekday you pick."
+        },
         "startDateLabel": "Fecha de inicio",
         "endDateLabel": "Fecha de fin",
         "accountLabel": "Cuenta",
@@ -145,8 +163,7 @@
           "1_week": "1 semana antes",
           "2_weeks": "2 semanas antes",
           "1_month": "1 mes antes"
-        },
-        "maxOccurrencesInstallmentPlaceholder": "e.g. 12"
+        }
       },
       "progress": {
         "title": "Progreso de cuotas",
@@ -170,9 +187,8 @@
           "amount": "Importe",
           "transactionType": "Tipo de transacción",
           "account": "Cuenta",
-          "payee": "Beneficiario"
+          "payee": "Payee"
         },
-        "payeePlaceholder": "Seleccionar un beneficiario",
         "transactionTypeOptions": {
           "income": "Ingreso",
           "expense": "Gasto"
@@ -361,8 +377,7 @@
           "summaryManual": "Usted marca los pagos como pagados",
           "selectTransactionType": "Seleccionar un tipo",
           "removeRule": "Eliminar regla",
-          "removeKeyword": "Eliminar palabra clave",
-          "recordNeedsManualAccount": "Auto-record can't book onto a bank-connected account – its transactions come from the bank sync. Pick a manual account or use matching instead."
+          "removeKeyword": "Eliminar palabra clave"
         },
         "organize": {
           "title": "Organización",
@@ -372,11 +387,6 @@
           "notesEmpty": "Ninguna",
           "tagsMore": "+{count} más"
         }
-      },
-      "markPaid": {
-        "overpayTitle": "Payment exceeds the balance",
-        "overpayDescription": "This payment exceeds the remaining balance by {amount}. Mark it as paid anyway?",
-        "overpayConfirmButton": "Mark as paid anyway"
       }
     }
   }

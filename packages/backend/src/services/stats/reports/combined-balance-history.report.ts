@@ -1,4 +1,4 @@
-import { getReportBaseCurrencyDecimals } from '@common/lib/currency-precision';
+import { getReportBaseCurrencyPrecision } from '@common/lib/currency-precision';
 import { serializeCombinedBalanceHistory } from '@root/serializers/stats.serializer';
 import { getUserSettings } from '@services/user-settings/get-user-settings';
 
@@ -9,22 +9,26 @@ export const getCombinedBalanceHistoryReport = async ({
   userId,
   from,
   to,
+  timezone,
 }: {
   userId: number;
   from?: string;
   to?: string;
+  timezone?: string;
 }) => {
-  const [settings, decimals] = await Promise.all([
+  const [settings, { code: baseCurrencyCode, decimals }] = await Promise.all([
     getUserSettings({ userId }),
-    getReportBaseCurrencyDecimals({ userId }),
+    getReportBaseCurrencyPrecision({ userId }),
   ]);
 
   const items = await getCombinedBalanceHistory({
     userId,
     from,
     to,
+    timezone,
     includeCreditLimit: settings.includeCreditLimitInStats,
     decimals,
+    baseCurrencyCode,
   });
 
   return serializeCombinedBalanceHistory({ items, decimals });

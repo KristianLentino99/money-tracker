@@ -13,6 +13,14 @@
         "resetToast": "Logo odstránené",
         "error": "Aktualizácia loga účtu zlyhala"
       },
+      "rebuildBalanceHistory": {
+        "title": "Prepočítať históriu zostatku",
+        "description": "Prepočítajte minulé zostatky z transakcií tohto účtu, aby grafy zostatku a čistého majetku zahŕňali aj históriu, ktorú pridáte sami.",
+        "confirmTitle": "Prepočítať históriu zostatku?",
+        "confirmText": "Zostatky pred prvým zostatkom nahláseným bankou sa prepočítajú z transakcií tohto účtu. Zostatky nahlásené bankou vrátane dnešného sa nezmenia. Túto akciu nie je možné vrátiť späť.",
+        "success": "História zostatku bola prepočítaná",
+        "error": "Históriu zostatku sa nepodarilo prepočítať. Skúste to znova, prosím."
+      },
       "valueChart": {
         "title": "Hodnota v čase",
         "ariaLabel": "Graf hodnoty účtu v čase",
@@ -117,7 +125,20 @@
         "connectionHistorySaved": "História pripojenia sa uloží pre prípadné opätovné pripojenie v budúcnosti",
         "confirmAccountName": "Na potvrdenie zadajte názov účtu:",
         "collapsedDescription": "Zmení sa na systémový účet — automatická synchronizácia sa zastaví, všetky údaje zostanú zachované.",
-        "collapsedNote": "Neskôr sa môžete znova pripojiť z tejto karty."
+        "collapsedNote": "Neskôr sa môžete znova pripojiť z tejto karty.",
+        "residual": {
+          "loadFailed": "Zostatok sa nepodarilo overiť.",
+          "differenceLine": "Súčet vašich transakcií nezodpovedá zostatku v banke. Rozdiel: {amount}.",
+          "manualRowsTitle": "Transakcie pridané počas prepojenia s bankou",
+          "manualRowsSummary": "Počas prepojenia s bankou ste pridali alebo importovali {count} transakciu. | Počas prepojenia s bankou ste pridali alebo importovali {count} transakcie. | Počas prepojenia s bankou ste pridali alebo importovali {count} transakcií.",
+          "viewManualRows": "Zobraziť všetky",
+          "andMore": "a ešte {count}",
+          "question": "Ako to chcete opraviť?",
+          "adjustmentLabel": "Pridať úpravu zostatku",
+          "adjustmentHint": "Pridáme jednu transakciu úpravy zostatku, aby dnešný zostatok zodpovedal skutočnému. Transakcie, ktoré ste pridali počas prepojenia s bankou, zostatok nezmenili, pretože ho určovala banka.",
+          "openingLabel": "Zmeniť počiatočný zostatok",
+          "openingHint": "Zmeníme počiatočný zostatok. Všetky minulé zostatky sa posunú, aby dnešný zostatok zodpovedal skutočnému."
+        }
       },
       "deletion": {
         "success": "Účet {accountName} bol úspešne odstránený",
@@ -162,7 +183,7 @@
           "totalCost": "Celkové náklady",
           "bought": "Kúpené",
           "boughtValue": "{date}, {relative}",
-          "empty": "Zadajte, koľko ste zaplatili, a uvidíte zisk. Nemení to hodnotu ani vaše zostatky.",
+          "empty": "Zadajte, koľko ste zaplatili, a uvidíte zisk. Ak zadáte skorší dátum nákupu, história hodnoty začne nákupnou cenou.",
           "addDetails": "Pridať údaje o kúpe",
           "dialogTitle": "Upraviť kúpu",
           "saveSuccess": "Údaje o kúpe sú uložené",
@@ -352,6 +373,20 @@
         "title": "Načítať transakcie za vybrané obdobie",
         "notLinked": "Tento účet nie je prepojený s bankovým pripojením",
         "dateRangeExceeds": "Rozsah dátumov nesmie presiahnuť 1 rok",
+        "allAvailable": "Všetky dostupné",
+        "longPeriodConfirm": {
+          "title": "Načítať údaje za viac ako 1 rok?",
+          "allHistoryTitle": "Načítať celú históriu z Monobank?",
+          "estimateUpTo": "Trvá najviac {minutes} min, často oveľa menej",
+          "estimateAbout": "Trvá približne {minutes} min",
+          "points": {
+            "rateLimit": "Monobank povoľuje 1 požiadavku za minútu a každá pokrýva najviac 1 mesiac.",
+            "backwards": "Postupuje dozadu po mesiacoch od vašej najstaršej transakcie.",
+            "stops": "Zastaví sa po {emptyMonths} po sebe idúcich mesiacoch bez transakcií, pretože nie je možné zistiť, kedy prebehla vaša prvá transakcia.",
+            "background": "Beží na pozadí, takže môžete aplikáciu ďalej používať."
+          },
+          "confirm": "Spustiť načítanie"
+        },
         "loading": "Načítavanie...",
         "selectPeriod": "Vyberte obdobie",
         "loadButton": "Načítať transakcie",

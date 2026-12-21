@@ -1,4 +1,5 @@
 import { BUDGET_ASSIGNMENT_SCOPES, BUDGET_PLAN_CARRY_POLICIES, FEATURES, USER_ROLES } from '@bt/shared/types';
+import { t } from '@i18n/index';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { NotFoundError, ValidationError } from '@js/errors';
 import { lineGoalSchema } from '@services/budget-plans/line-goal-schema';
@@ -10,6 +11,7 @@ import { captureTools, makeExtra, parseToolResult } from '@tests/helpers/mcp-too
 
 // Block the real services, whose import chains build queues at module scope and would open
 // Redis connections in a unit test.
+jest.mock('@services/user-settings/get-user-timezone', () => ({ getUserTimezone: async () => 'UTC' }));
 jest.mock('@services/budget-plans/line-goals', () => ({
   setLineGoal: jest.fn(),
   deleteLineGoal: jest.fn(),
@@ -524,7 +526,7 @@ describe.each(GOAL_TOOLS)('$name write guards', ({ register, name, args, service
   it('is refused while the base-currency lock is set, with the service not called', async () => {
     lockCheck.mockResolvedValueOnce(true);
 
-    await expect(tool.handler(args, ok)).rejects.toThrow(/currencies.baseCurrencyChangeInProgress/);
+    await expect(tool.handler(args, ok)).rejects.toThrow(t({ key: 'currencies.baseCurrencyChangeInProgress' }));
     expect(service).not.toHaveBeenCalled();
   });
 

@@ -2,8 +2,10 @@ import { OUT_OF_WALLET_ACCOUNT_MOCK, VERBOSE_PAYMENT_TYPES } from '@/common/cons
 import type { FormattedCategory } from '@/common/types';
 import { getBankRowPermissions } from '@/common/utils/bank-row-permissions';
 import { buildDescendantMap } from '@/components/common/category-exclusions/helpers';
+import { findFirstFormattedCategory } from '@/stores/categories/helpers';
 import {
   isTwoLegTransfer,
+  ACCOUNT_CATEGORIES,
   AccountModel,
   CategoryModel,
   CurrencyModel,
@@ -12,8 +14,7 @@ import {
   TransactionModel,
 } from '@bt/shared/types';
 
-import type { TransferDestinationType } from './composables/transfer-form';
-import { FORM_TYPES, type FormSplit, UI_FORM_STRUCT } from './types';
+import { FORM_TYPES, type FormLoanPayment, type FormSplit, UI_FORM_STRUCT } from './types';
 import { hasPaymentParts, paymentPartsToFormLegs } from './utils/payment-legs';
 
 export const getDestinationAccount = ({
@@ -81,19 +82,6 @@ export const getOppositeTxType = (type: TRANSACTION_TYPES): TRANSACTION_TYPES =>
 
 export const isOutOfWalletAccount = (account: typeof OUT_OF_WALLET_ACCOUNT_MOCK) => account._isOutOfWallet;
 
-/**
- * Transfer destinations for a given base transaction type. A loan payment is an
- * outflow (backend rejects transfer_to_loan on an income base), so income can
- * only target account/portfolio, never a loan.
- */
-export const getAvailableTransferDestinationTypes = (transactionType: TRANSACTION_TYPES): TransferDestinationType[] => {
-  const types: TransferDestinationType[] = ['account', 'portfolio'];
-  if (transactionType !== TRANSACTION_TYPES.income) {
-    types.push('loan');
-  }
-  return types;
-};
-
 // A planned row is user-entered data the bank hasn't confirmed yet, so amount and date
 // stay editable even on a provider-linked account.
 export const isTxEditableAsManual = ({
@@ -102,20 +90,12 @@ export const isTxEditableAsManual = ({
 }: {
   transaction: TransactionModel | undefined | null;
   isRecordBankLocked: boolean;
-}): boolean => !isRecordBankLocked || !!transaction?.isForecastOnly;
+}): boolean => !isRecordBankLocked || !!transaction?.isPlanned;
 
 // Transfers can't be planned, so a flag left over from a type switch must never reach
 // the payload.
 export const resolveFormIsPlanned = ({ form }: { form: UI_FORM_STRUCT }): boolean =>
-  form.type !== FORM_TYPES.transfer && !!form.isForecastOnly;
-
-export const resolveInitialTransactionAccount = ({
-  currentAccount,
-  defaultAccount,
-}: {
-  currentAccount?: AccountModel | null;
-  defaultAccount?: AccountModel | null;
-}): AccountModel | null => currentAccount ?? defaultAccount ?? null;
+  form.type !== FORM_TYPES.transfer && !!form.isPlanned;
 
 type OriginalCurrencyPairResolution =
   | { state: 'untouched' }
@@ -159,14 +139,81 @@ export const canDeleteTransaction = ({
   canMutate: boolean;
 }): boolean => {
   if (!transaction || !canMutate || isPaymentTransaction({ transaction })) return false;
-  // A planned row is never a transfer leg and stays `accountType: system` until it
-  // merges, so the backend deletes it whatever account it sits on.
-  if (transaction.isForecastOnly) return true;
+  // A planned row is never a transfer leg, so the backend deletes it whatever account it sits on.
+  if (transaction.isPlanned) return true;
   return [transaction, oppositeTransaction].every((leg) => {
     if (!leg) return true;
     const account = accounts[leg.accountId];
     return !!account && getBankRowPermissions({ transaction: leg, account }).canDelete;
   });
+};
+
+export const isLoanLinkRemoved = ({ form }: { form: UI_FORM_STRUCT }): boolean => form.loan?.kind === 'removed';
+
+export const getFormLoanPayment = ({ form }: { form: UI_FORM_STRUCT }): FormLoanPayment | null =>
+  form.type === FORM_TYPES.expense && form.loan && form.loan.kind !== 'removed' ? form.loan : null;
+
+export const getTransferLoanPayment = ({
+  form,
+}: {
+  form: UI_FORM_STRUCT;
+}): Extract<FormLoanPayment, { kind: 'same-currency' }> | null =>
+  form.type === FORM_TYPES.transfer &&
+  form.loan?.kind === 'same-currency' &&
+  form.loan.account.id === form.toAccount?.id
+    ? form.loan
+    : null;
+
+export const isLoanCrossCurrency = ({
+  account,
+  loanAccount,
+}: {
+  account: AccountModel | null | undefined;
+  loanAccount: AccountModel;
+}): boolean => !!account && account.currencyCode !== loanAccount.currencyCode;
+
+/** Rebuilds the payment as the other kind, values pending, when the source currency crossed the loan's. */
+export const realignLoanPayment = ({
+  loan,
+  account,
+}: {
+  loan: FormLoanPayment;
+  account: AccountModel | null | undefined;
+}): FormLoanPayment => {
+  if (!account) return loan;
+  const isCross = isLoanCrossCurrency({ account, loanAccount: loan.account });
+  if (isCross === (loan.kind === 'cross-currency')) return loan;
+  return isCross
+    ? { kind: 'cross-currency', account: loan.account, amountApplied: null }
+    : { kind: 'same-currency', account: loan.account, principal: null, interest: null };
+};
+
+export const isLoanLinkRemoval = ({
+  form,
+  transaction,
+}: {
+  form: UI_FORM_STRUCT;
+  transaction: TransactionModel | undefined | null;
+}): boolean =>
+  isLoanLinkRemoved({ form }) && transaction?.transferNature === TRANSACTION_TRANSFER_NATURE.transfer_to_loan;
+
+/** Both legs of a loan payment whose loan leg sits on a loan account the caller has, in either order. */
+export const getLoanPaymentLegs = ({
+  transaction,
+  oppositeTransaction,
+  accounts,
+}: {
+  transaction: TransactionModel | undefined | null;
+  oppositeTransaction: TransactionModel | undefined | null;
+  accounts: Record<string, AccountModel>;
+}): { cashLeg: TransactionModel; loanLeg: TransactionModel; loanAccount: AccountModel } | null => {
+  if (transaction?.transferNature !== TRANSACTION_TRANSFER_NATURE.transfer_to_loan || !oppositeTransaction) return null;
+  const isCashLeg = transaction.transactionType === TRANSACTION_TYPES.expense;
+  const cashLeg = isCashLeg ? transaction : oppositeTransaction;
+  const loanLeg = isCashLeg ? oppositeTransaction : transaction;
+  const loanAccount = accounts[loanLeg.accountId];
+  if (loanAccount?.accountCategory !== ACCOUNT_CATEGORIES.loan) return null;
+  return { cashLeg, loanLeg, loanAccount };
 };
 
 /**
@@ -185,14 +232,7 @@ export const buildFormattedCategoriesMap = (
   return map;
 };
 
-export const prepopulateForm = ({
-  transaction,
-  oppositeTransaction,
-  categories,
-  accounts,
-  formattedCategories,
-  systemCurrencies,
-}: {
+export const prepopulateForm = (params: {
   transaction: TransactionModel | undefined;
   oppositeTransaction: TransactionModel | undefined;
   categories: Record<string, CategoryModel>;
@@ -200,17 +240,29 @@ export const prepopulateForm = ({
   formattedCategories: FormattedCategory[];
   /** Resolves `originalCurrencyCode` to the picker's option. Loads async, so it can be empty. */
   systemCurrencies: CurrencyModel[];
-}) => {
+  /** Candidate categories, first found wins, for a loan payment saved without one: the loan's default, then the user's. */
+  getLoanDefaultCategoryIds?: (params: { loanAccountId: string }) => (string | null | undefined)[];
+}): UI_FORM_STRUCT | undefined => {
+  const {
+    transaction,
+    oppositeTransaction,
+    categories,
+    accounts,
+    formattedCategories,
+    systemCurrencies,
+    getLoanDefaultCategoryIds,
+  } = params;
+  // A loan payment is an expense filled from its cash leg, whichever leg the form was opened on.
+  const loanPayment = getLoanPaymentLegs({ transaction, oppositeTransaction, accounts });
+  if (loanPayment && transaction !== loanPayment.cashLeg) {
+    return prepopulateForm({ ...params, transaction: loanPayment.cashLeg, oppositeTransaction: loanPayment.loanLeg });
+  }
+
   if (transaction) {
     // Build a flat map from formattedCategories for split conversion
     const formattedCategoriesMap = buildFormattedCategoriesMap(formattedCategories);
 
-    // Transfers are created without a category (see `prepare-tx-creation-params.ts`), so the
-    // source/opposite rows persist with `categoryId === null`. When the user later toggles a
-    // transfer back to a regular expense/income, the form needs *some* selected category or
-    // `prepareTxUpdationParams` would dereference a null. Fall back to the first available
-    // formatted category so the picker starts with a sensible default — same shape any
-    // freshly-created expense begins with.
+    // Plain transfers have no category; toggling one to expense/income starts from the first category.
     const resolvedCategory =
       formattedCategoriesMap[transaction.categoryId] ??
       categories[transaction.categoryId] ??
@@ -232,11 +284,10 @@ export const prepopulateForm = ({
       // Extract tag IDs from transaction tags if present
       tagIds: transaction.tags?.map((tag) => tag.id as string) ?? [],
       payeeId: transaction.payeeId ?? null,
-      recurringPaymentId: null,
       // Existing tx has a categoryId already, so treat the picker as user-touched
       // to prevent later Payee selections from silently overwriting it.
       categoryUserTouched: transaction.categoryId !== null && transaction.categoryId !== undefined,
-      isForecastOnly: Boolean(transaction.isForecastOnly),
+      isPlanned: Boolean(transaction.isPlanned),
       excludeFromStats: Boolean(transaction.excludeFromStats),
       linkedAssetId: transaction.linkedAssetId ?? null,
       originalAmount: transaction.originalAmount ?? null,
@@ -253,6 +304,7 @@ export const prepopulateForm = ({
           category: formattedCategoriesMap[split.categoryId] ?? null,
           amount: split.amount,
           note: split.note,
+          tagIds: split.tags?.map((tag) => tag.id),
         }),
       );
     }
@@ -265,7 +317,28 @@ export const prepopulateForm = ({
       });
     }
 
-    if (transaction.transferNature === TRANSACTION_TRANSFER_NATURE.transfer_out_wallet) {
+    if (loanPayment) {
+      const { loanLeg, loanAccount } = loanPayment;
+      initialFormValues.type = FORM_TYPES.expense;
+      if (transaction.categoryId == null) {
+        initialFormValues.category = findFirstFormattedCategory({
+          categories: formattedCategories,
+          ids: getLoanDefaultCategoryIds?.({ loanAccountId: loanAccount.id }) ?? [],
+        });
+      }
+      initialFormValues.amount = transaction.amount;
+      initialFormValues.account = accounts[transaction.accountId]!;
+      initialFormValues.loan =
+        transaction.currencyCode === loanLeg.currencyCode
+          ? {
+              kind: 'same-currency',
+              account: loanAccount,
+              principal: loanLeg.amount,
+              interest: loanLeg.interestAmount ?? null,
+              countPrincipalAsSpending: transaction.countPrincipalAsSpending,
+            }
+          : { kind: 'cross-currency', account: loanAccount, amountApplied: loanLeg.amount };
+    } else if (transaction.transferNature === TRANSACTION_TRANSFER_NATURE.transfer_out_wallet) {
       if (transaction.transactionType === TRANSACTION_TYPES.income) {
         initialFormValues.account = OUT_OF_WALLET_ACCOUNT_MOCK;
         initialFormValues.targetAmount = transaction.amount;

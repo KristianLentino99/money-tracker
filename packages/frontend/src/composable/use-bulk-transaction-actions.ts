@@ -261,6 +261,7 @@ export function useBulkTransactionActions({
     bulkDeleteMutation,
     linkRecurringPaymentMutation,
     isBulkLoading,
+    getBulkTarget,
     handleBulkApply,
     handleBulkDelete,
     handleLinkToRecurringPayment,

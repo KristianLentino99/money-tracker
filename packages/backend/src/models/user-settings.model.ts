@@ -5,8 +5,13 @@ import {
   AI_FEATURE,
   AI_PROVIDER,
   CATEGORY_ORDER_ROOT_KEY,
+  COLOR_THEME_BACKGROUNDS,
+  COLOR_THEME_HEX_PATTERN,
+  COLOR_THEME_IDS,
+  COLOR_THEME_STRENGTHS,
   CURRENCY_DISPLAY_PREFERENCES,
   type CategoryMappingPreset,
+  type ColorThemeSettings,
   DASHBOARD_DENSITIES,
   DASHBOARD_GRID_COLS,
   DASHBOARD_WIDGET_MAX_H,
@@ -51,8 +56,23 @@ import {
   baseUrlField,
   modelField,
   nameField,
+  reasoningEffortField,
 } from '@controllers/user-settings/ai-connections/connection-field-schemas';
-import { Table, Column, Model, ForeignKey, DataType, BelongsTo, Index } from 'sequelize-typescript';
+import { userSettingsCache } from '@services/user-settings/user-settings-cache';
+import {
+  Table,
+  Column,
+  Model,
+  ForeignKey,
+  DataType,
+  BelongsTo,
+  Index,
+  AfterSave,
+  AfterDestroy,
+  AfterBulkCreate,
+  AfterBulkUpdate,
+  AfterBulkDestroy,
+} from 'sequelize-typescript';
 import { z } from 'zod';
 
 import Users from './users.model';
@@ -71,6 +91,7 @@ const ZodAiConnectionSchema = z
     provider: z.enum(AI_PROVIDER),
     name: nameField,
     baseUrl: baseUrlField.optional(),
+    reasoningEffort: reasoningEffortField.optional(),
     keyEncrypted: z.string().optional(),
     model: modelField,
     createdAt: z.iso.datetime(),
@@ -86,6 +107,13 @@ const ZodAiConnectionSchema = z
         code: 'custom',
         path: ['baseUrl'],
         message: 'baseUrl must be set exactly when provider is custom',
+      });
+    }
+    if (connection.provider !== AI_PROVIDER.custom && connection.reasoningEffort !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['reasoningEffort'],
+        message: 'reasoningEffort is only allowed when provider is custom',
       });
     }
   });
@@ -106,13 +134,30 @@ const optionalFlag = z.boolean().optional();
 // not rejected; the PATCH schema adds `.strict()` so a misspelled category fails instead of saving nothing.
 const ZodNotificationPreferencesSchema = z.object({
   watchlistAlerts: z
-    .strictObject({ enabled: optionalFlag, inApp: optionalFlag, push: optionalFlag, email: optionalFlag })
+    .strictObject({
+      enabled: optionalFlag,
+      inApp: optionalFlag,
+      push: optionalFlag,
+      browser: optionalFlag,
+      email: optionalFlag,
+    })
     .optional(),
-  unrealizedLoss: z.strictObject({ inApp: optionalFlag, push: optionalFlag, email: optionalFlag }).optional(),
+  unrealizedLoss: z
+    .strictObject({ inApp: optionalFlag, push: optionalFlag, browser: optionalFlag, email: optionalFlag })
+    .optional(),
   subscriptionReminders: z
-    .strictObject({ enabled: optionalFlag, inApp: optionalFlag, push: optionalFlag, email: optionalFlag })
+    .strictObject({
+      enabled: optionalFlag,
+      inApp: optionalFlag,
+      push: optionalFlag,
+      browser: optionalFlag,
+      email: optionalFlag,
+    })
     .optional(),
-  invitations: z.strictObject({ enabled: optionalFlag, inApp: optionalFlag, push: optionalFlag }).optional(),
+  invitations: z
+    .strictObject({ enabled: optionalFlag, inApp: optionalFlag, push: optionalFlag, browser: optionalFlag })
+    .optional(),
+  appUpdates: z.strictObject({ enabled: optionalFlag }).optional(),
 });
 
 const uniqueList = <T extends z.ZodType>(item: T) =>
@@ -231,6 +276,23 @@ const ZodSidebarSectionsSchema = z.object({
   vehicles: z.boolean().default(true),
   loans: z.boolean().default(true),
   assets: z.boolean().default(true),
+});
+
+const ZodColorThemeHexSchema = z.string().regex(COLOR_THEME_HEX_PATTERN);
+
+const ZodCustomColorThemeSchema = z.object({
+  accent: ZodColorThemeHexSchema,
+  darkAccent: ZodColorThemeHexSchema.nullable(),
+  background: z.enum(COLOR_THEME_BACKGROUNDS),
+  strength: z.enum(COLOR_THEME_STRENGTHS),
+});
+
+// No `.default()`: the PATCH deep merge would write defaults over stored values.
+const ZodColorThemeSchema = z.object({
+  light: z.enum(COLOR_THEME_IDS).optional(),
+  dark: z.enum(COLOR_THEME_IDS).optional(),
+  separateDark: z.boolean().optional(),
+  custom: ZodCustomColorThemeSchema.optional(),
 });
 
 // Optional links under the sidebar's Accounts nav group; each is visible when unset.
@@ -409,6 +471,8 @@ const ZodFireSettingsSnapshotSchema = z.object({
   fire: ZodFireSettingsSchema,
 });
 
+const ZodTimezoneSchema = z.string().min(1).max(64);
+
 // Day of month a pay period starts on; 1 (calendar month) when unset. Capped at 28 so every month has it.
 const ZodPaydaySchema = z.number().int().min(1).max(28);
 
@@ -476,6 +540,9 @@ export const ZodSettingsSchema = z.object({
   // savings rather than spend. Descendants are expanded server-side. Plain z.uuid(), not
   // recordId(): the branded RecordId output breaks the SettingsPatchSchemaIsInSync assertion below.
   savingsCategoryIds: z.array(z.uuid()).optional(),
+  // Dashboard widgets count planned transactions and recurring payments whatever their own toggle
+  // says. Stored only: the frontend sends the stats flags.
+  forceIncludeScheduled: z.boolean().optional(),
   // Categories whose spend is a tax. Stored only: the frontend analytics decide how to present it.
   taxCategoryIds: z.array(z.uuid()).optional(),
   // Categories offered for income transactions; every other category is offered for expenses.
@@ -485,11 +552,18 @@ export const ZodSettingsSchema = z.object({
   // Stored only: the frontend sorts by it, falling back to alphabetical for unlisted categories.
   categoryOrder: z.record(ZodCategoryOrderKeySchema, z.array(z.uuid())).optional(),
   currencyDisplay: z.enum(CURRENCY_DISPLAY_PREFERENCES).optional(),
+  colorTheme: ZodColorThemeSchema.refine(
+    (theme) => !!theme.custom || (theme.light !== 'custom' && theme.dark !== 'custom'),
+    { message: 'A custom color theme needs its custom colors' },
+  ).optional(),
   fire: ZodFireSettingsSchema.optional(),
   // Server-owned, oldest first: written by the PATCH that changes `fire`.
   fireHistory: z.array(ZodFireSettingsSnapshotSchema).max(FIRE_HISTORY_MAX_ENTRIES).optional(),
   payday: ZodPaydaySchema.optional(),
   unrealizedLossAlerts: ZodUnrealizedLossAlertsSchema.optional(),
+  // The user's IANA zone: decides which day transactions, reminders and analytics fall on.
+  // While unset, a request's valid `X-Timezone` header is used and stored (shipped iOS builds send it).
+  timezone: ZodTimezoneSchema.optional(),
 });
 
 // Stored settings predate the distance preference. Keep the persisted TypeScript contract
@@ -583,13 +657,16 @@ export const ZodSettingsPatchSchema = z.object({
   importPendingBankTransactions: z.boolean().optional(),
   bankSyncHoursUtc: z.array(z.number().int().min(0).max(23)).length(2).optional(),
   savingsCategoryIds: z.array(z.uuid()).optional(),
+  forceIncludeScheduled: z.boolean().optional(),
   taxCategoryIds: z.array(z.uuid()).optional(),
   incomeCategoryIds: z.array(z.uuid()).optional(),
   categoryOrder: z.record(ZodCategoryOrderKeySchema, z.array(z.uuid()).optional()).optional(),
   currencyDisplay: z.enum(CURRENCY_DISPLAY_PREFERENCES).optional(),
+  colorTheme: ZodColorThemeSchema.extend({ custom: ZodCustomColorThemeSchema.partial().optional() }).optional(),
   fire: ZodFireSettingsSchema.optional(),
   payday: ZodPaydaySchema.optional(),
   unrealizedLossAlerts: ZodUnrealizedLossAlertsSchema.optional(),
+  timezone: ZodTimezoneSchema.optional(),
 });
 
 export type SettingsPatchSchema = z.infer<typeof ZodSettingsPatchSchema>;
@@ -672,6 +749,9 @@ export type SidebarSectionsSchemaIsInSync = Expect<
 >;
 
 /** @public exported only so the assertion isn't flagged as unused. */
+export type ColorThemeSchemaIsInSync = Expect<Equals<z.infer<typeof ZodColorThemeSchema>, ColorThemeSettings>>;
+
+/** @public exported only so the assertion isn't flagged as unused. */
 export type SetupAnswersSchemaIsInSync = Expect<Equals<z.infer<typeof ZodSetupAnswersSchema>, SetupAnswers>>;
 
 /**
@@ -738,4 +818,21 @@ export default class UserSettings extends Model {
     defaultValue: DataType.NOW,
   })
   declare updatedAt: Date;
+
+  @AfterSave
+  @AfterDestroy
+  static invalidateCacheForRow(instance: UserSettings) {
+    return userSettingsCache.invalidate({ userId: instance.userId });
+  }
+
+  @AfterBulkCreate
+  static invalidateCacheForBulkCreate(instances: UserSettings[]) {
+    return userSettingsCache.invalidateMany({ userIds: instances.map((i) => i.userId) });
+  }
+
+  @AfterBulkUpdate
+  @AfterBulkDestroy
+  static invalidateCacheForBulk(options?: { where?: unknown }) {
+    return userSettingsCache.invalidateForBulkOptions({ options });
+  }
 }

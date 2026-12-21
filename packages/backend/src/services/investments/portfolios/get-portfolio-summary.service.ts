@@ -5,19 +5,16 @@ import { logger } from '@js/utils';
 import PortfolioBalances from '@models/investments/portfolio-balances.model';
 import Portfolios from '@models/investments/portfolios.model';
 import * as UsersCurrencies from '@models/users-currencies.model';
-import { calculateRefAmount, calculateRefAmountFromParams } from '@services/calculate-ref-amount.service';
+import { calculateRefAmountFromParams } from '@services/calculate-ref-amount.service';
 import { INVESTMENT_CONVERSION_DECIMALS } from '@services/calculate-ref-amount.utils';
 import { withTransaction } from '@services/common/with-transaction';
 import { addUserCurrencies } from '@services/currencies/add-user-currency';
 import { getHoldingValues } from '@services/investments/holdings/get-holding-values.service';
 import * as userExchangeRateService from '@services/user-exchange-rate';
 
-import { getManualPortfolioOverview } from './manual-values.service';
-
 interface GetPortfolioSummaryParams {
   userId: number;
   portfolioId: string;
-  date?: Date;
 }
 
 interface PortfolioSummaryResult {
@@ -85,7 +82,6 @@ const resolveDisplayCurrency = async ({
 const getPortfolioSummaryImpl = async ({
   userId,
   portfolioId,
-  date,
 }: GetPortfolioSummaryParams): Promise<PortfolioSummaryResult> => {
   // Verify portfolio exists and belongs to user
   const portfolio = await findOrThrowNotFound({
@@ -106,60 +102,7 @@ const getPortfolioSummaryImpl = async ({
 
   const baseCurrencyCode = userCurrency.currency.code;
 
-  // Manual portfolios are valued from their dated reports, never from holdings
-  // or portfolio cash. Their locked currency is deliberately the summary
-  // currency so every caller (cards, sidebar and net worth) sees one coherent
-  // amount rather than a market-price estimate.
-  if (portfolio.isManualTracking) {
-    const manual = await getManualPortfolioOverview({ userId, portfolioId });
-    // The detail API deliberately exposes this state as null. The legacy
-    // summary contract is string-only, so an unvalued manual portfolio is
-    // excluded from aggregate/net-worth arithmetic until it has a report.
-    if (manual.currentValue === null) {
-      return {
-        portfolioId,
-        portfolioName: portfolio.name,
-        totalCurrentValue: '0.00',
-        totalCostBasis: manual.totals.contribution,
-        unrealizedGainValue: '0.00',
-        unrealizedGainPercent: '0.00',
-        realizedGainValue: '0.00',
-        realizedGainPercent: '0.00',
-        currencyCode: manual.currencyCode,
-        totalCashInBaseCurrency: '0.00',
-        availableCashInBaseCurrency: '0.00',
-        totalPortfolioValue: '0.00',
-        baseCurrencyCode,
-        totalPortfolioValueInBaseCurrency: '0.00',
-      };
-    }
-    const currentInBase = await calculateRefAmount({
-      amount: Money.fromDecimal(manual.currentValue),
-      userId,
-      date: date || new Date(),
-      definitionOwnerUserId: userId,
-      baseCode: manual.currencyCode,
-      quoteCode: baseCurrencyCode,
-    });
-    return {
-      portfolioId,
-      portfolioName: portfolio.name,
-      totalCurrentValue: manual.currentValue,
-      totalCostBasis: manual.totals.contribution,
-      unrealizedGainValue: manual.gain || '0.00',
-      unrealizedGainPercent: manual.gainPercent || '0.00',
-      realizedGainValue: '0.00',
-      realizedGainPercent: '0.00',
-      currencyCode: manual.currencyCode,
-      totalCashInBaseCurrency: '0.00',
-      availableCashInBaseCurrency: '0.00',
-      totalPortfolioValue: manual.currentValue,
-      baseCurrencyCode,
-      totalPortfolioValueInBaseCurrency: currentInBase.toNumber().toFixed(2),
-    };
-  }
-
-  const conversionDate = date || new Date();
+  const conversionDate = new Date();
   const display = await resolveDisplayCurrency({ userId, portfolio, baseCurrencyCode, date: conversionDate });
   const toDisplay = (amount: Money): string =>
     calculateRefAmountFromParams({ amount, rate: display.rate, ...INVESTMENT_CONVERSION_DECIMALS })
@@ -180,7 +123,7 @@ const getPortfolioSummaryImpl = async ({
   }
 
   // Get all holdings with their gain/loss calculations
-  const holdings = await getHoldingValues({ portfolioId, date, userId });
+  const holdings = await getHoldingValues({ portfolioId, userId });
 
   if (holdings.length === 0) {
     // Return zero values for holdings but include cash

@@ -89,6 +89,7 @@ import type { LoanApi } from '@/api/loans';
 import LoanLogo from '@/components/common/loan-logo.vue';
 import { DesktopOnlyTooltip } from '@/components/lib/ui/tooltip';
 import { useFormatCurrency } from '@/composable/formatters';
+import { getNextMonthlyPayment } from '@/common/utils/loan-payment';
 import { cn } from '@/lib/utils';
 import { ROUTES_NAMES } from '@/routes';
 import { ChevronRightIcon, TriangleAlertIcon } from '@lucide/vue';
@@ -97,7 +98,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 
 import { useLoanProjectionDisplay } from '../composables/use-loan-projection-display';
-import { outstandingAmount } from '../utils/outstanding-amount';
+import { outstandingAmount } from '@/common/utils/loan-outstanding-amount';
 import { LOAN_LIST_GRID_COLS } from './loan-list-grid';
 
 const props = defineProps<{ loan: LoanApi }>();
@@ -122,7 +123,7 @@ const originalPrincipalDisplay = computed(() =>
 const aprDisplay = computed(() => `${props.loan.loanDetails.interestRate.toFixed(2)}%`);
 
 const monthlyDisplay = computed(() => {
-  const planned = props.loan.loanDetails.plannedPayment;
+  const planned = getNextMonthlyPayment(props.loan);
   if (planned === null) return '—';
   return formatAmountByCurrencyCode({ amount: planned, currencyCode: props.loan.currencyCode });
 });

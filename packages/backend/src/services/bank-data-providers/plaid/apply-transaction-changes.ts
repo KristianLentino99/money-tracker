@@ -1,6 +1,7 @@
 import { ACCOUNT_TYPES, TRANSACTION_TRANSFER_NATURE, TRANSACTION_TYPES } from '@bt/shared/types';
 import { roundToCurrency } from '@common/lib/currency-precision';
 import { Money } from '@common/types/money';
+import { toUtcDateString } from '@common/utils/date';
 import type Accounts from '@models/accounts.model';
 import RefundTransactions from '@models/refund-transactions.model';
 import SubscriptionPeriods from '@models/subscription-periods.model';
@@ -10,7 +11,9 @@ import { reconciliationRemovedWhere } from '@models/transactions-query/deletion-
 import type Transactions from '@models/transactions.model';
 import { getLinkDayStart } from '@services/accounts/seam';
 import { calculateRefAmount } from '@services/calculate-ref-amount.service';
+import { restoreMatchedRow } from '@services/transactions/planned-matching/manual-match';
 import { findNonTrashableIds } from '@services/transactions/trash/find-non-trashable-ids';
+import { getUserTimezone } from '@services/user-settings/get-user-timezone';
 import { Op } from 'sequelize';
 
 import type { SyncedTransactionRow } from '../types';
@@ -49,22 +52,20 @@ const applyModification = async ({ row, update }: { row: Transactions; update: S
     mode: 'half-up',
   });
   const transactionType = signedAmount.isNegative() ? TRANSACTION_TYPES.expense : TRANSACTION_TYPES.income;
-  if (
-    row.amount.equals(amount) &&
-    row.time.getTime() === update.time.getTime() &&
-    row.transactionType === transactionType
-  )
+  // Plaid dates are days: a row still on the same UTC day keeps its stored time.
+  const time = toUtcDateString(row.time) === toUtcDateString(update.time) ? row.time : update.time;
+  if (row.amount.equals(amount) && row.time.getTime() === time.getTime() && row.transactionType === transactionType)
     return;
   const refAmount = await calculateRefAmount({
     amount,
     userId: row.userId,
     definitionOwnerUserId: row.userId,
-    date: update.time,
+    date: time,
     baseCode: row.currencyCode,
     quoteCode: row.refCurrencyCode,
   });
   // Note, category, payee and other user annotations are not owned by the feed.
-  await row.update({ amount, refAmount, time: update.time, transactionType });
+  await row.update({ amount, refAmount, time, transactionType });
 };
 
 export const applyPlaidChanges = async ({
@@ -82,6 +83,7 @@ export const applyPlaidChanges = async ({
 }): Promise<string[]> => {
   const userId = account.userId;
   const linkDayStart = getLinkDayStart({ externalData: account.externalData });
+  const timezone = await getUserTimezone({ userId });
   const removed = new Set<string>();
   for (const row of changes.removed) {
     // Item-wide removals may omit the account id; the scoped lookup below is authoritative.
@@ -96,7 +98,7 @@ export const applyPlaidChanges = async ({
   ] as const) {
     for (const transaction of transactions) {
       if (transaction.account_id !== externalId || removed.has(transaction.transaction_id)) continue;
-      const normalized = normalizePlaidTransaction({ transaction, accountCurrency: account.currencyCode });
+      const normalized = normalizePlaidTransaction({ transaction, accountCurrency: account.currencyCode, timezone });
       if (normalized) target.set(normalized.originalId, normalized);
     }
   }
@@ -116,6 +118,11 @@ export const applyPlaidChanges = async ({
     for (const row of existing) {
       // Existing rows, including tombstones and manually reconciled rows, are never re-created.
       inserts.delete(row.originalId);
+      // A withdrawn merged row hands the payment back to the row the user typed, links and all.
+      if (!row.deletedAt && removed.has(row.originalId) && row.externalData?.manualMatch) {
+        await restoreMatchedRow({ row });
+        continue;
+      }
       if (
         !row.deletedAt &&
         row.accountType === ACCOUNT_TYPES.plaid &&

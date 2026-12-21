@@ -45,11 +45,13 @@ import WatchlistAlertsModel from './investments/watchlist-alerts.model';
 import WatchlistItemsModel from './investments/watchlist-items.model';
 import WatchlistSectionsModel from './investments/watchlist-sections.model';
 import LoanDetailsModel from './loan-details.model';
+import LoanPaymentTagsModel from './loan-payment-tags.model';
 import NotificationsModel from './notifications.model';
 import PayeeAliasesModel from './payee-aliases.model';
 import PayeeIgnoredNamesModel from './payee-ignored-names.model';
 import PayeeTagsModel from './payee-tags.model';
 import PayeesModel from './payees.model';
+import PushSubscriptionsModel from './push-subscriptions.model';
 import RefundTransactionsModel from './refund-transactions.model';
 import ResourceSharesModel from './resource-shares.model';
 import ShareInvitationsModel from './share-invitations.model';
@@ -73,13 +75,16 @@ import TransactionAttachmentsModel from './transaction-attachments.model';
 import TransactionAutomationsModel from './transaction-automations.model';
 import TransactionGroupItemsModel from './transaction-group-items.model';
 import TransactionGroupsModel from './transaction-groups.model';
+import TransactionSplitTagsModel from './transaction-split-tags.model';
 import TransactionSplitsModel from './transaction-splits.model';
 import TransactionTagsModel from './transaction-tags.model';
 import TransactionTemplateTagsModel from './transaction-template-tags.model';
 import TransactionTemplatesModel from './transaction-templates.model';
 import TransactionsModel from './transactions.model';
 import TransferSuggestionDismissalsModel from './transfer-suggestion-dismissals.model';
+import UserActiveDaysModel from './user-active-days.model';
 import UserExchangeRatesModel from './user-exchange-rates.model';
+import UserFeedbackEmailsModel from './user-feedback-emails.model';
 import UserSettingsModel from './user-settings.model';
 import UsersCurrenciesModel from './users-currencies.model';
 import UsersModel from './users.model';
@@ -141,6 +146,7 @@ const models = [
   TagRemindersModel,
   TransactionTagsModel,
   TransactionSplitsModel,
+  TransactionSplitTagsModel,
   TransactionGroupsModel,
   TransactionGroupItemsModel,
   TransactionTemplatesModel,
@@ -185,6 +191,7 @@ const models = [
   VehicleMaintenanceVisitsModel,
   VehicleMaintenanceVisitActivitiesModel,
   LoanDetailsModel,
+  LoanPaymentTagsModel,
   TransactionAutomationsModel,
   TransactionAttachmentsModel,
   ImportBatchesModel,
@@ -202,6 +209,9 @@ const models = [
   GoalAccountsModel,
   DeviceTokensModel,
   GiftsModel,
+  UserActiveDaysModel,
+  UserFeedbackEmailsModel,
+  PushSubscriptionsModel,
 ];
 
 const sequelize = new Sequelize({

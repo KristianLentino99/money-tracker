@@ -44,8 +44,6 @@
         "namePlaceholder": "Portofolio Investasi Saya",
         "typeLabel": "Jenis Portofolio",
         "typePlaceholder": "Pilih jenis portofolio",
-        "manualTrackingLabel": "Lacak nilai secara manual",
-        "manualTrackingDescription": "Gunakan nilai yang dilaporkan berdasarkan tanggal, bukan kepemilikan dan harga pasar. Mata uang tampilan akan dikunci setelah pencatatan pertama.",
         "portfolioTypes": {
           "investment": "Investasi",
           "retirement": "Pensiun",
@@ -57,7 +55,9 @@
         "externalUrlLabel": "External URL (optional)",
         "externalUrlPlaceholder": "https://broker.example.com",
         "submitButton": "Buat Portofolio",
-        "submitButtonLoading": "Membuat..."
+        "submitButtonLoading": "Membuat...",
+        "manualTrackingLabel": "Lacak nilai secara manual",
+        "manualTrackingDescription": "Gunakan nilai yang dilaporkan berdasarkan tanggal, bukan kepemilikan dan harga pasar. Mata uang tampilan akan dikunci setelah pencatatan pertama."
       },
       "notifications": {
         "success": "Portofolio berhasil dibuat.",
@@ -106,90 +106,18 @@
       "recordList": {},
       "form": {
         "payeeLabel": "Penerima",
-        "recurringPaymentLabel": "Pembayaran berulang (opsional)",
-        "recurringPaymentPlaceholder": "Pilih pembayaran berulang",
+        "outOfWalletDocsLink": "What is out of wallet?",
         "destinationGroupLabel": "Tujuan uang",
         "paymentTypeLabel": "Jenis Pembayaran",
         "noteLabel": "Catatan (opsional)",
         "notePlaceholder": "Catatan",
-        "tagsLabel": "Tag (opsional)",
-        "originalAmountLabel": "Jumlah asli",
-        "originalAmountPlaceholder": "Jumlah dalam mata uang asing",
-        "originalAmountTooltip": "Saat transaksi dilakukan dalam mata uang yang berbeda dari akun, ini adalah jumlah sebenarnya yang dibayarkan dalam mata uang tersebut. Jumlah utama tetap dalam mata uang akun. Tidak memengaruhi statistik.",
-        "originalCurrencyLabel": "Mata uang asli",
-        "originalCurrencyTriggerEmpty": "Mata uang",
-        "originalCurrencyNone": "Tanpa mata uang",
-        "originalAmountSuggestHint": "{amount} — kurs untuk {date}",
-        "originalAmountSuggestApply": "Terapkan",
-        "amountLabel": "Jumlah",
-        "amountPlaceholder": "Jumlah",
-        "categoryLabel": "Kategori",
-        "selectCategoryPlaceholder": "Pilih kategori",
-        "targetAmountLabel": "Jumlah target",
-        "targetAmountPlaceholder": "Jumlah target",
-        "plannedLabel": "Transaksi terencana",
-        "excludeFromStatsChipLabel": "Exclude from stats",
-        "excludeFromStatsLabel": "Exclude from stats",
-        "excludeFromStatsTooltip": "Keeps this transaction out of the analytics reports, dashboard widgets, budget plans and trackers. It still counts toward your balance and stays in the transaction list.",
-        "plannedUnavailableNotification": "Transaksi terencana tidak tersedia di sini, jadi opsinya dinonaktifkan.",
-        "plannedTooltip": "Catat sebelum transaksinya terjadi. Saldo Anda tetap seperti semula sampai transaksi tersebut benar-benar masuk.",
-        "plannedConnectedAccountTooltip": "Hanya transaksi terencana yang dapat berada di akun yang terhubung ke bank. Menonaktifkan ini akan mengosongkan akun dan tanggalnya.",
-        "plannedConfirmTooltip": "Nonaktifkan setelah uang berpindah — menyimpan akan mencatatnya ke saldo Anda.",
-        "plannedAccountsUnlockedHint": "Akun yang terhubung ke bank kini dapat dipilih",
-        "plannedDatesUnlockedHint": "Tanggal mendatang telah dibuka",
-        "datetimeLabel": "Tanggal Waktu",
-        "splitInfo": "Bagi ke dalam {count} kategori",
-        "editSplit": "Sunting",
-        "splitPillLabel": "Terbagi",
-        "moreOptionsButton": "Opsi lainnya",
-        "closeButton": "Tutup",
-        "deleteButton": "Hapus",
-        "deleteAriaLabel": "Hapus transaksi",
-        "deleteConfirmTitle": "Hapus transaksi ini?",
-        "deleteConfirmDescription": "Tindakan ini tidak dapat dibatalkan. Pembagian dan tautan pengembalian dana yang melekat padanya juga akan dihapus.",
-        "createAriaLabel": "Buat transaksi",
-        "editAriaLabel": "Sunting transaksi",
-        "loadingButton": "Memuat...",
-        "createButton": "Buat",
-        "editButton": "Sunting",
-        "duplicateButton": "Duplicate",
-        "createMore": {
-          "label": "Create more",
-          "createdToast": "Transaction created"
-        },
-        "fromAccountLabel": "Dari akun",
-        "toAccountLabel": "Ke akun",
-        "accountLabel": "Akun",
-        "selectAccountPlaceholder": "Pilih akun",
-        "noAccountExists": "Tidak ada akun",
-        "addNewAccountButton": "Tambah akun baru",
-        "createAccountLink": "Buat akun",
-        "destinationTypeAccount": "Akun",
-        "destinationTypePortfolio": "Portofolio",
-        "toPortfolioLabel": "Ke portofolio",
-        "portfolioCashAlreadyReflectedLabel": "Saldo portofolio sudah mencakup uang ini",
-        "portfolioCashAlreadyReflectedHint": "Mencatat transfer untuk riwayat kontribusi tanpa menambahkan kas ke portofolio. Gunakan ini untuk transaksi lama saat portofolio disiapkan dengan saldo yang berlaku saat ini.",
-        "selectPortfolioPlaceholder": "Pilih portofolio",
-        "noPortfoliosExist": "Tidak ada portofolio",
-        "destinationTypeLoan": "Pinjaman",
-        "toLoanLabel": "Ke pinjaman",
-        "selectLoanPlaceholder": "Pilih pinjaman",
-        "noLoansExist": "Tidak ada pinjaman",
-        "validation": {
-          "required": "Bidang ini wajib diisi",
-          "minValue": "Jumlah harus lebih besar dari nol",
-          "futureDate": "Tanggal harus hari ini atau sebelumnya.",
-          "latitudeRange": "Latitude must be between -90 and 90",
-          "longitudeRange": "Longitude must be between -180 and 180",
-          "locationPair": "Enter both latitude and longitude",
-          "maxLength": "Must not exceed {max} characters",
-          "httpUrl": "Enter a valid http(s) URL"
-        },
-        "outOfWalletDocsLink": "What is out of wallet?",
+        "addFieldsLabel": "Add",
         "externalUrlLabel": "External URL",
         "externalUrlPlaceholder": "Link to the order, booking or receipt page",
         "externalReferenceLabel": "External reference",
         "externalReferencePlaceholder": "Order number, invoice number, booking reference",
+        "linkedAssetLabel": "Asset or vehicle",
+        "linkedAssetPlaceholder": "Select what this transaction is about",
         "location": {
           "label": "Location",
           "useCurrent": "Use my location",
@@ -215,6 +143,76 @@
               "failed": "Could not save the setting. Try again"
             }
           }
+        },
+        "tagsLabel": "Tag (opsional)",
+        "originalAmountLabel": "Jumlah asli",
+        "originalAmountPlaceholder": "Jumlah dalam mata uang asing",
+        "originalAmountTooltip": "Saat transaksi dilakukan dalam mata uang yang berbeda dari akun, ini adalah jumlah sebenarnya yang dibayarkan dalam mata uang tersebut. Jumlah utama tetap dalam mata uang akun. Tidak memengaruhi statistik.",
+        "originalCurrencyLabel": "Mata uang asli",
+        "originalCurrencyTriggerEmpty": "Mata uang",
+        "originalCurrencyNone": "Tanpa mata uang",
+        "originalAmountSuggestHint": "{amount} — kurs untuk {date}",
+        "originalAmountSuggestApply": "Terapkan",
+        "amountLabel": "Jumlah",
+        "amountPlaceholder": "Jumlah",
+        "categoryLabel": "Kategori",
+        "selectCategoryPlaceholder": "Pilih kategori",
+        "targetAmountLabel": "Jumlah target",
+        "targetAmountPlaceholder": "Jumlah target",
+        "plannedLabel": "Transaksi terencana",
+        "excludeFromStatsChipLabel": "Exclude from stats",
+        "excludeFromStatsLabel": "Exclude from stats",
+        "excludeFromStatsTooltip": "Keeps this transaction out of the analytics reports, dashboard widgets, budget plans and trackers. It still counts toward your balance and stays in the transaction list.",
+        "plannedUnavailableNotification": "Transaksi terencana tidak tersedia di sini, jadi opsinya dinonaktifkan.",
+        "plannedTooltip": "Catat sebelum transaksinya terjadi. Saldo Anda tetap seperti semula sampai transaksi tersebut benar-benar masuk.",
+        "plannedConfirmTooltip": "Nonaktifkan setelah uang berpindah — menyimpan akan mencatatnya ke saldo Anda.",
+        "bankOwnsBalanceHint": "Your bank sets this account's balance, so this transaction won't change it. If your bank reports it later, the two are merged.",
+        "bankOwnsBalanceNoMergeHint": "Your bank sets this account's balance, so this transaction won't change it.",
+        "plannedDatesUnlockedHint": "Tanggal mendatang telah dibuka",
+        "datetimeLabel": "Tanggal Waktu",
+        "splitInfo": "Bagi ke dalam {count} kategori",
+        "editSplit": "Sunting",
+        "splitPillLabel": "Terbagi",
+        "moreOptionsButton": "Opsi lainnya",
+        "closeButton": "Tutup",
+        "deleteButton": "Hapus",
+        "deleteAriaLabel": "Hapus transaksi",
+        "deleteConfirmTitle": "Hapus transaksi ini?",
+        "deleteConfirmDescription": "Tindakan ini tidak dapat dibatalkan. Pembagian dan tautan pengembalian dana yang melekat padanya juga akan dihapus.",
+        "deleteBlockedByPayment": "Remove it from the payment first to delete it",
+        "createAriaLabel": "Buat transaksi",
+        "editAriaLabel": "Sunting transaksi",
+        "loadingButton": "Memuat...",
+        "createButton": "Buat",
+        "editButton": "Sunting",
+        "duplicateButton": "Duplicate",
+        "createMore": {
+          "label": "Create more",
+          "createdToast": "Transaction created"
+        },
+        "fromAccountLabel": "Dari akun",
+        "toAccountLabel": "Ke akun",
+        "accountLabel": "Akun",
+        "selectAccountPlaceholder": "Pilih akun",
+        "noAccountExists": "Tidak ada akun",
+        "addNewAccountButton": "Tambah akun baru",
+        "createAccountLink": "Buat akun",
+        "destinationTypeAccount": "Akun",
+        "destinationTypePortfolio": "Portofolio",
+        "toPortfolioLabel": "Ke portofolio",
+        "portfolioCashAlreadyReflectedLabel": "Saldo portofolio sudah mencakup uang ini",
+        "portfolioCashAlreadyReflectedHint": "Mencatat transfer untuk riwayat kontribusi tanpa menambahkan kas ke portofolio. Gunakan ini untuk transaksi lama saat portofolio disiapkan dengan saldo yang berlaku saat ini.",
+        "selectPortfolioPlaceholder": "Pilih portofolio",
+        "noPortfoliosExist": "Tidak ada portofolio",
+        "validation": {
+          "required": "Bidang ini wajib diisi",
+          "minValue": "Jumlah harus lebih besar dari nol",
+          "futureDate": "Tanggal harus hari ini atau sebelumnya.",
+          "latitudeRange": "Latitude must be between -90 and 90",
+          "longitudeRange": "Longitude must be between -180 and 180",
+          "locationPair": "Enter both latitude and longitude",
+          "maxLength": "Must not exceed {max} characters",
+          "httpUrl": "Enter a valid http(s) URL"
         },
         "attachments": {
           "label": "Attachments",
@@ -252,7 +250,6 @@
             "download": "Download"
           }
         },
-        "addFieldsLabel": "Add",
         "paymentLegs": {
           "severalAccountsPill": "Several accounts",
           "paidFromLabel": "Paid from",
@@ -263,11 +260,6 @@
           "editHint": "Removing an account deletes only its part. With one account left, this becomes a regular transaction.",
           "syncedHint": "Only accounts you manage by hand can be added here.",
           "splitUnavailableHint": "Splitting by category isn't available when paying from several accounts.",
-          "deleteTitle": "Hapus transaksi ini?",
-          "deleteDescription": "It's split across {count} accounts. All parts will be deleted and their balances updated.",
-          "deleteSinglePartHint": "To remove just one part, use × next to it in the edit form.",
-          "deleteBoth": "Delete both",
-          "deleteAll": "Delete all parts",
           "linkExisting": "Link existing",
           "linkedChangesTitle": "Changes on save",
           "linkedChangesTakes": "Takes this transaction's category, payee, note and tags.",
@@ -281,9 +273,6 @@
           "rateValue": "1 {from} = {rate} {to}",
           "convertedHint": "Prefilled from the market rate. Change the {currency} amount to match what you actually paid.",
           "noMarketRate": "No market rate for {currency} – enter the amount manually.",
-          "deleteLinkedDescription": "Parts you added here are deleted. Parts you linked are only unlinked and stay as their own transactions.",
-          "partDeleted": "Dihapus",
-          "partKept": "Kept",
           "linkPicker": {
             "title": "Link existing transactions",
             "windowHint": "Within {days} days of {date}",
@@ -301,40 +290,15 @@
             "differentType": "Different type from this transaction",
             "submit": "Link {count} transaction | Link {count} transactions"
           }
-        },
-        "deleteBlockedByPayment": "Remove it from the payment first to delete it",
-        "linkedAssetLabel": "Asset or vehicle",
-        "linkedAssetPlaceholder": "Select what this transaction is about"
+        }
       },
-      "investmentContribution": {
-        "title": "Pembelian investasi",
-        "hint": "Catat satu atau beberapa sekuritas yang dibeli dengan pengeluaran ini. Jumlah yang tidak terpakai akan tetap menjadi kas portofolio.",
-        "toggleLabel": "Catat pembelian investasi tertaut",
-        "toggleHint": "Pengeluaran ini akan mendanai portofolio yang dipilih dan mengelompokkan pembelian di bawah.",
-        "portfolioLabel": "Portofolio",
-        "portfolioPlaceholder": "Pilih portofolio",
-        "purchaseNumber": "Pembelian {number}",
-        "removePurchase": "Hapus pembelian",
-        "securityPlaceholder": "Pilih sekuritas",
-        "securitySearchPlaceholder": "Cari sekuritas",
-        "securitySearchHint": "Ketik simbol atau nama untuk mencari.",
-        "securityNoResults": "Sekuritas tidak ditemukan.",
-        "quantityLabel": "Jumlah",
-        "priceLabel": "Harga satuan",
-        "feesLabel": "Biaya",
-        "dateLabel": "Tanggal pembelian",
-        "rowTotal": "Total pembelian",
-        "useSettlement": "Mata uang kas berbeda",
-        "settlementCurrencyLabel": "Mata uang kas",
-        "settlementAmountLabel": "Kas yang dibayarkan",
-        "settlementFeesLabel": "Biaya kas",
-        "noteLabel": "Catatan pembelian",
-        "notePlaceholder": "Catatan opsional",
-        "changeSecurity": "Ubah sekuritas",
-        "addPurchase": "Tambah pembelian lain",
-        "totalLabel": "Total pembelian",
-        "residualLabel": "Cash remaining",
-        "validationError": "Pilih portofolio dan lengkapi setiap pembelian sebelum menyimpan."
+      "manualMatch": {
+        "description": "Your bank reported this transaction, so it was merged with the one you added.",
+        "unmatch": "Unmatch",
+        "confirmTitle": "Unmatch this transaction?",
+        "confirmDescription": "You'll get your transaction back as you entered it, and the bank's one will appear separately. These two won't be merged again.",
+        "success": "The two transactions are separate again.",
+        "error": "Couldn't unmatch this transaction. Try again."
       },
       "refundRecordsList": {
         "filtersDialogTitle": "Pilih filter",
@@ -376,8 +340,7 @@
         "saveSplitsButton": "Simpan pembagian",
         "errors": {
           "amountMustBePositive": "Jumlah harus positif",
-          "duplicateCategory": "Kategori duplikat",
-          "cannotUseMainCategory": "Tidak dapat menggunakan kategori utama dalam pembagian"
+          "duplicateCategory": "Kategori duplikat"
         }
       },
       "markAsRefund": {
@@ -463,7 +426,6 @@
         "applyButton": "Terapkan",
         "recommendedLabel": "Direkomendasikan",
         "allTransactionsLabel": "Semua transaksi",
-        "loadMoreButton": "Muat lebih banyak",
         "noMoreTransactions": "Tidak ada lagi transaksi",
         "noIncomeTransactions": "Tidak ada transaksi pemasukan ditemukan. Coba sesuaikan filter.",
         "noExpenseTransactions": "Tidak ada transaksi pengeluaran ditemukan. Coba sesuaikan filter.",
@@ -500,6 +462,12 @@
         "description": "Transaksi ini ditautkan ke acara venture.",
         "editHint": "Sunting atau lepas tautan dari linimasa acara deal venture terkait.",
         "openVenture": "Buka Venture"
+      },
+      "valuationLinked": {
+        "title": "Valuation",
+        "description": "This row sets the value of {name}. Its amount is the change from the previous value, worked out automatically.",
+        "editHint": "Change or delete it from the account page.",
+        "openAccount": "Open {name}"
       },
       "vehicleLinked": {
         "title": "Penyesuaian kendaraan",
@@ -561,11 +529,50 @@
           "delete": "Tidak dapat menghapus templat. Silakan coba lagi."
         }
       },
-      "valuationLinked": {
-        "title": "Valuation",
-        "description": "This row sets the value of {name}. Its amount is the change from the previous value, worked out automatically.",
-        "editHint": "Change or delete it from the account page.",
-        "openAccount": "Open {name}"
+      "loanPayment": {
+        "pill": "Loan payment",
+        "dialogTitle": "Loan payment",
+        "loanLabel": "Loan",
+        "fromThisExpense": "From this expense",
+        "amountAppliedToLoan": "Amount applied to loan",
+        "apply": "Apply",
+        "cardLabel": "Loan payment",
+        "removeLabel": "Remove loan payment",
+        "removedText": "Removed. Saving makes this a plain expense again.",
+        "undo": "Undo",
+        "loadLegError": "Couldn't open this loan payment. Try again.",
+        "loanUnavailable": "This payment's loan isn't available to you, so it can't be edited here.",
+        "unlinkedEditFailed": "The loan link was removed, but your other changes weren't saved.",
+        "loanPlaceholder": "Select a loan",
+        "amountAppliedPlaceholder": "Amount in the loan's currency",
+        "amountRequired": "Enter the expense amount in the form first, then come back to split the payment."
+      },
+      "investmentContribution": {
+        "title": "Pembelian investasi",
+        "hint": "Catat satu atau beberapa sekuritas yang dibeli dengan pengeluaran ini. Jumlah yang tidak terpakai akan tetap menjadi kas portofolio.",
+        "portfolioLabel": "Portofolio",
+        "portfolioPlaceholder": "Pilih portofolio",
+        "purchaseNumber": "Pembelian {number}",
+        "removePurchase": "Hapus pembelian",
+        "securityPlaceholder": "Pilih sekuritas",
+        "securitySearchPlaceholder": "Cari sekuritas",
+        "securitySearchHint": "Ketik simbol atau nama untuk mencari.",
+        "securityNoResults": "Sekuritas tidak ditemukan.",
+        "quantityLabel": "Jumlah",
+        "priceLabel": "Harga satuan",
+        "feesLabel": "Biaya",
+        "dateLabel": "Tanggal pembelian",
+        "rowTotal": "Total pembelian",
+        "useSettlement": "Mata uang kas berbeda",
+        "settlementCurrencyLabel": "Mata uang kas",
+        "settlementAmountLabel": "Kas yang dibayarkan",
+        "settlementFeesLabel": "Biaya kas",
+        "noteLabel": "Catatan pembelian",
+        "notePlaceholder": "Catatan opsional",
+        "changeSecurity": "Ubah sekuritas",
+        "addPurchase": "Tambah pembelian lain",
+        "totalLabel": "Total pembelian",
+        "residualLabel": "Cash remaining"
       }
     },
     "portfolioTransfer": {
@@ -688,6 +695,89 @@
       "title": "Pilih transaksi",
       "empty": "Tidak ada transaksi yang cocok dengan filter ini."
     },
+    "attachInvoice": {
+      "title": "Attach invoice",
+      "description": "Drop an invoice or receipt. We read the total, date and merchant, then find the transaction it belongs to.",
+      "resultsTitle": "Pick the transaction",
+      "resultsDescription": "No transactions match this invoice. | {count} transaction could belong to this invoice. | {count} transactions could belong to this invoice.",
+      "analyzing": "Reading the invoice and searching your transactions…",
+      "attaching": "Attaching the invoice to the transaction…",
+      "privacyNote": "The file goes to the AI provider for reading only. Nothing is saved until you link it to a transaction.",
+      "aiPausedHint": "Invoice reading is paused. Open the AI badge above to see your options.",
+      "direction": {
+        "paid": "I paid this",
+        "gotPaid": "I got paid",
+        "paidHint": "We search your expenses for the payment.",
+        "gotPaidHint": "We search your income for the payment."
+      },
+      "invoice": {
+        "number": "Invoice №",
+        "issued": "Issued",
+        "total": "Total"
+      },
+      "fixDetails": "Fix details",
+      "form": {
+        "vendor": "Merchant",
+        "vendorPlaceholder": "Enter the merchant name",
+        "customer": "Customer",
+        "customerPlaceholder": "Who the invoice is billed to",
+        "total": "Total",
+        "totalPlaceholder": "0.00",
+        "currency": "Currency",
+        "currencyPlaceholder": "EUR",
+        "issued": "Invoice date",
+        "submit": "Search again"
+      },
+      "signals": {
+        "amountExact": "Amount exact",
+        "amountClose": "{diff} off",
+        "amountConverted": "Matches after conversion",
+        "amountUnknown": "Amount not compared",
+        "sameDay": "Same day as invoice",
+        "daysAfter": "{count} day after invoice | {count} days after invoice",
+        "daysBefore": "{count} day before invoice | {count} days before invoice",
+        "merchant": {
+          "match": "Merchant matches",
+          "partial": "Merchant looks similar",
+          "none": "Different merchant",
+          "unknown": "No payee set"
+        },
+        "customer": {
+          "match": "Customer matches",
+          "partial": "Customer looks similar",
+          "none": "Different customer",
+          "unknown": "No payee set"
+        }
+      },
+      "alreadyHasFile": "Already has a file",
+      "bestMatch": "Best match · {score}%",
+      "empty": {
+        "title": "No matching transaction",
+        "description": "We looked for about {total} from 14 days before to 30 days after the invoice date, in all accounts. The payment may not be imported yet, or the invoice was read wrong."
+      },
+      "searchManually": "Search manually",
+      "createTransaction": "Create transaction",
+      "link": "Link invoice",
+      "linked": "Invoice linked to the transaction",
+      "created": "Transaction created and invoice attached",
+      "openTransaction": "Open transaction",
+      "confirm": {
+        "title": "Link invoice to this transaction?",
+        "description": "{filename} will be attached to the {amount} transaction from {date}. You can remove it from the transaction later."
+      },
+      "errors": {
+        "match": "Could not read the invoice. Try again or use a clearer file.",
+        "link": "Could not link the invoice. Try again.",
+        "detailsNotFilled": "Invoice attached, but its details couldn't be copied to the transaction. Add them manually if you need them.",
+        "createdNotAttached": "Transaction created, but the invoice wasn't attached. Pick it from the list to attach it.",
+        "rematch": "Could not search again. Check the details and retry.",
+        "openTransaction": "Couldn't open the transaction. Find it in your transactions list."
+      },
+      "trial": {
+        "left": "1 free try left of {limit} | {count} free tries left of {limit}",
+        "spent": "You've used all your free tries. Upgrade to Plus to keep attaching invoices with AI."
+      }
+    },
     "exchangeCurrency": {
       "title": "Tukar Mata Uang",
       "description": "Tukar uang tunai antar mata uang yang berbeda dalam portofolio Anda"
@@ -805,7 +895,8 @@
       "badgeTooltip": "1 kategori dikecualikan dari widget ini | {count} kategori dikecualikan dari widget ini",
       "andMore": "dan {count} lainnya",
       "clearAll": "Bersihkan semua",
-      "countExcluded": "1 kategori dikecualikan | {count} kategori dikecualikan"
+      "countExcluded": "1 kategori dikecualikan | {count} kategori dikecualikan",
+      "saveError": "Couldn't save excluded categories"
     },
     "subscriptionMarkPaid": {
       "title": "Tandai Pembayaran",
@@ -821,8 +912,6 @@
       "confirmMarkOnly": "Tandai sudah dibayar",
       "recordModeMarkTitle": "Tandai saja sudah dibayar",
       "recordModeMarkDescription": "Memperbarui jadwal saja — tidak ada transaksi yang dibuat.",
-      "recordModeLinkTitle": "Tautkan transaksi",
-      "recordModeLinkDescription": "Gunakan transaksi yang sudah tercatat pada tanggal pembayaran yang diharapkan.",
       "recordModeTransactionTitle": "Buat transaksi",
       "recordModeTransactionDescription": "Catat pengeluaran nyata di akun. Ini akan ditautkan untuk pembayaran mendatang juga.",
       "useExistingTitle": "Use the existing payment",
@@ -834,8 +923,7 @@
       "previewUnavailable": "Couldn't check for payments already recorded in this period. Review the details before recording a new one.",
       "notifications": {
         "markedAsPaid": "Pembayaran tercatat",
-        "markAsPaidFailed": "Gagal mencatat pembayaran",
-        "linkTransactionDateMismatch": "Pilih transaksi yang tercatat pada tanggal pembayaran yang diharapkan."
+        "markAsPaidFailed": "Gagal mencatat pembayaran"
       }
     },
     "loanPayment": {
@@ -851,6 +939,22 @@
       "targetAmountLabel": "Jumlah yang diterapkan ke pinjaman",
       "targetAmountPlaceholder": "0.00",
       "targetAmountTooltip": "Akun sumber dalam {source}, pinjaman dalam {loan}. Kami mengisi jumlah yang telah dikonversi menggunakan kurs saat ini — sesuaikan jika bank Anda menerapkan kurs yang berbeda.",
+      "principalPlaceholder": "Enter the part that lowers the loan",
+      "principalHint": "The part of this payment that lowers the loan balance. The rest counts as interest and other charges.",
+      "principalAboveAmountError": "Principal can't be more than the amount",
+      "interestAboveRemainderError": "Principal and interest can't add up to more than the amount.",
+      "countPrincipalAsSpendingLabel": "Count principal as spending",
+      "countPrincipalAsSpendingHint": "When off, only the part above the principal (interest and other charges) counts as spending.",
+      "breakdown": {
+        "title": "Where this payment went",
+        "principal": "Principal",
+        "interest": "Interest",
+        "other": "Other",
+        "otherHint": "escrow, insurance, fees",
+        "estimate": "Estimate",
+        "interestPlaceholder": "Interest part of the payment",
+        "crossCurrency": "All {amount} lowers the loan. A payment in another currency can't be split into principal, interest and charges; pay from a {currency} account to split it."
+      },
       "saveButton": "Simpan",
       "recordButton": "Catat",
       "overdrawWarning": "Ini lebih besar dari saldo {account} dan akan membuat akun menjadi minus.",
@@ -871,89 +975,6 @@
         "manualOnly": "Pemilih ini hanya menampilkan akun yang Anda kelola secara manual.",
         "whySynced": "Transaksi pada akun yang tersinkronisasi dengan bank diimpor langsung dari bank Anda. Mencatat pembayaran pinjaman dari akun ini akan membuat duplikat transaksi yang akan dikirim oleh bank Anda.",
         "howToLink": "Sebagai gantinya, setelah transaksi bank muncul, buka dan pilih Tautkan pembayaran untuk melampirkannya ke pinjaman ini. Ini menjaga satu sumber kebenaran dan memperbarui saldo pinjaman dengan benar."
-      }
-    },
-    "attachInvoice": {
-      "title": "Attach invoice",
-      "description": "Drop an invoice or receipt. We read the total, date and merchant, then find the transaction it belongs to.",
-      "resultsTitle": "Pick the transaction",
-      "resultsDescription": "No transactions match this invoice. | {count} transaction could belong to this invoice. | {count} transactions could belong to this invoice.",
-      "analyzing": "Reading the invoice and searching your transactions…",
-      "attaching": "Attaching the invoice to the transaction…",
-      "privacyNote": "The file goes to the AI provider for reading only. Nothing is saved until you link it to a transaction.",
-      "aiPausedHint": "Invoice reading is paused. Open the AI badge above to see your options.",
-      "direction": {
-        "paid": "I paid this",
-        "gotPaid": "I got paid",
-        "paidHint": "We search your expenses for the payment.",
-        "gotPaidHint": "We search your income for the payment."
-      },
-      "invoice": {
-        "number": "Invoice №",
-        "issued": "Issued",
-        "total": "Total"
-      },
-      "fixDetails": "Fix details",
-      "form": {
-        "vendor": "Merchant",
-        "vendorPlaceholder": "Enter the merchant name",
-        "customer": "Customer",
-        "customerPlaceholder": "Who the invoice is billed to",
-        "total": "Total",
-        "totalPlaceholder": "0.00",
-        "currency": "Currency",
-        "currencyPlaceholder": "EUR",
-        "issued": "Invoice date",
-        "submit": "Search again"
-      },
-      "signals": {
-        "amountExact": "Amount exact",
-        "amountClose": "{diff} off",
-        "amountConverted": "Matches after conversion",
-        "amountUnknown": "Amount not compared",
-        "sameDay": "Same day as invoice",
-        "daysAfter": "{count} day after invoice | {count} days after invoice",
-        "daysBefore": "{count} day before invoice | {count} days before invoice",
-        "merchant": {
-          "match": "Merchant matches",
-          "partial": "Merchant looks similar",
-          "none": "Different merchant",
-          "unknown": "No payee set"
-        },
-        "customer": {
-          "match": "Customer matches",
-          "partial": "Customer looks similar",
-          "none": "Different customer",
-          "unknown": "No payee set"
-        }
-      },
-      "alreadyHasFile": "Already has a file",
-      "bestMatch": "Best match · {score}%",
-      "empty": {
-        "title": "No matching transaction",
-        "description": "We looked for about {total} from 14 days before to 30 days after the invoice date, in all accounts. The payment may not be imported yet, or the invoice was read wrong."
-      },
-      "searchManually": "Search manually",
-      "createTransaction": "Create transaction",
-      "link": "Link invoice",
-      "linked": "Invoice linked to the transaction",
-      "created": "Transaction created and invoice attached",
-      "openTransaction": "Open transaction",
-      "confirm": {
-        "title": "Link invoice to this transaction?",
-        "description": "{filename} will be attached to the {amount} transaction from {date}. You can remove it from the transaction later."
-      },
-      "errors": {
-        "match": "Could not read the invoice. Try again or use a clearer file.",
-        "link": "Could not link the invoice. Try again.",
-        "detailsNotFilled": "Invoice attached, but its details couldn't be copied to the transaction. Add them manually if you need them.",
-        "createdNotAttached": "Transaction created, but the invoice wasn't attached. Pick it from the list to attach it.",
-        "rematch": "Could not search again. Check the details and retry.",
-        "openTransaction": "Couldn't open the transaction. Find it in your transactions list."
-      },
-      "trial": {
-        "left": "1 free try left of {limit} | {count} free tries left of {limit}",
-        "spent": "You've used all your free tries. Upgrade to Plus to keep attaching invoices with AI."
       }
     }
   }

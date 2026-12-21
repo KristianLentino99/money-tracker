@@ -3,8 +3,12 @@ import { IdColumn } from '@common/types/id-column';
 import { Money } from '@common/types/money';
 import { MoneyField } from '@common/types/money-column';
 import Accounts from '@models/accounts.model';
+import Categories from '@models/categories.model';
+import Tags from '@models/tags.model';
 import Users from '@models/users.model';
-import { BelongsTo, Column, DataType, ForeignKey, Model, Table } from 'sequelize-typescript';
+import { BelongsTo, BelongsToMany, Column, DataType, ForeignKey, Model, Table } from 'sequelize-typescript';
+
+import LoanPaymentTags from './loan-payment-tags.model';
 
 @Table({
   tableName: 'LoanDetails',
@@ -69,7 +73,7 @@ export default class LoanDetails extends Model {
   startDate!: string;
 
   // Date the outstanding balance (Account.initialBalance) is asserted as-of;
-  // distinct from startDate, the contractual origination date, which never moves.
+  // distinct from startDate, the contractual origination date.
   @Column({
     type: DataType.DATEONLY,
     allowNull: false,
@@ -87,6 +91,9 @@ export default class LoanDetails extends Model {
 
   @MoneyField({ allowNull: true })
   declare refPlannedPayment: Money | null;
+
+  @MoneyField({ allowNull: true })
+  declare fixedPrincipal: Money | null;
 
   @Column({
     type: DataType.SMALLINT,
@@ -113,6 +120,15 @@ export default class LoanDetails extends Model {
   })
   securedByAccountId!: RecordId | null;
 
+  /** Seeds `Transactions.countPrincipalAsSpending` on new payments to this loan. */
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true })
+  declare countPrincipalAsSpending: boolean;
+
+  /** Category of new payments to this loan saved without one; the owner's default category when null. */
+  @ForeignKey(() => Categories)
+  @Column({ type: DataType.UUID, allowNull: true })
+  declare defaultCategoryId: RecordId | null;
+
   @Column({
     type: DataType.JSONB,
     allowNull: false,
@@ -131,4 +147,16 @@ export default class LoanDetails extends Model {
 
   @BelongsTo(() => Users)
   user!: Users;
+
+  @BelongsTo(() => Categories, { as: 'defaultCategory', foreignKey: 'defaultCategoryId', onDelete: 'SET NULL' })
+  defaultCategory?: Categories | null;
+
+  /** Added to a transaction when it becomes a payment on this loan. */
+  @BelongsToMany(() => Tags, {
+    through: () => LoanPaymentTags,
+    foreignKey: 'loanDetailsId',
+    otherKey: 'tagId',
+    as: 'paymentTags',
+  })
+  paymentTags?: Tags[];
 }

@@ -59,6 +59,7 @@
       "frequency": {
         "weekly": "Týždenne",
         "biweekly": "Dvojtýždenne",
+        "semiMonthly": "Dvakrát mesačne",
         "monthly": "Mesačne",
         "quarterly": "Štvrťročne",
         "semiAnnual": "Polročne",
@@ -104,6 +105,21 @@
         "intervalUnitLabel": "Jednotka",
         "intervalUnitPlaceholder": "Vyberte jednotku",
         "validationIntervalCount": "Zadajte celé číslo od 1 do {max}",
+        "semiMonthly": {
+          "firstDayLabel": "Prvý deň platby",
+          "secondDayLabel": "Druhý deň platby",
+          "dayPlaceholder": "Vyberte deň",
+          "lastDay": "Posledný deň",
+          "validationTooClose": "Vyberte dni vzdialené od seba aspoň {days} dní, a to aj vo februári"
+        },
+        "weekendShift": {
+          "toggleLabel": "Presunúť platby z víkendu na pracovný deň",
+          "directionLabel": "Presunúť na",
+          "directionPlaceholder": "Vyberte pracovný deň",
+          "before": "Predchádzajúci piatok",
+          "after": "Nasledujúci pondelok",
+          "hint": "Ak termín splatnosti pripadne na sobotu alebo nedeľu, presunie sa na pracovný deň, ktorý vyberiete."
+        },
         "startDateLabel": "Dátum začiatku",
         "endDateLabel": "Dátum konca",
         "accountLabel": "Účet",
@@ -147,8 +163,7 @@
           "1_week": "1 týždeň vopred",
           "2_weeks": "2 týždne vopred",
           "1_month": "1 mesiac vopred"
-        },
-        "maxOccurrencesInstallmentPlaceholder": "e.g. 12"
+        }
       },
       "progress": {
         "title": "Priebeh splácania",
@@ -172,13 +187,12 @@
           "amount": "Suma",
           "transactionType": "Typ transakcie",
           "account": "Účet",
-          "payee": "Payee"
+          "payee": "Protistrana"
         },
         "transactionTypeOptions": {
           "income": "Príjem",
           "expense": "Výdavok"
-        },
-        "payeePlaceholder": "Select a payee"
+        }
       },
       "createSuccess": "Pravidelná platba bola úspešne vytvorená",
       "createError": "Pravidelnú platbu sa nepodarilo vytvoriť",
@@ -363,8 +377,7 @@
           "summaryManual": "Platby označujete ako zaplatené vy",
           "selectTransactionType": "Vyberte typ",
           "removeRule": "Odstrániť pravidlo",
-          "removeKeyword": "Odstrániť kľúčové slovo",
-          "recordNeedsManualAccount": "Auto-record can't book onto a bank-connected account – its transactions come from the bank sync. Pick a manual account or use matching instead."
+          "removeKeyword": "Odstrániť kľúčové slovo"
         },
         "organize": {
           "title": "Usporiadanie",
@@ -374,12 +387,6 @@
           "notesEmpty": "Žiadne",
           "tagsMore": "+{count} ďalších"
         }
-      },
-      "linkTransaction": "Link transaction",
-      "markPaid": {
-        "overpayTitle": "Payment exceeds the balance",
-        "overpayDescription": "This payment exceeds the remaining balance by {amount}. Mark it as paid anyway?",
-        "overpayConfirmButton": "Mark as paid anyway"
       }
     }
   }

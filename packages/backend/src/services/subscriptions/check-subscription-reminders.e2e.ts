@@ -5,6 +5,7 @@ import {
   SUBSCRIPTION_PERIOD_STATUSES,
 } from '@bt/shared/types';
 import { until } from '@common/helpers';
+import { toZonedDateString } from '@common/utils/date';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import Notifications from '@models/notifications.model';
 import SubscriptionPeriodNotifications from '@models/subscription-period-notifications.model';
@@ -207,6 +208,35 @@ describe('Subscriptions - Check Subscription Reminders (Cron Logic)', () => {
       expect(periodAfter!.status).toBe(SUBSCRIPTION_PERIOD_STATUSES.overdue);
     });
 
+    it("does not mark a period due on the owner's local today as overdue", async () => {
+      const timezone = 'Etc/GMT+12';
+      await helpers.patchUserSettings({ raw: true, patch: { timezone } });
+      const sub = await createSubscriptionWithReminder({
+        name: 'Due locally today',
+        dueDate: toZonedDateString({ date: new Date(), timezone }),
+      });
+
+      await checkSubscriptionReminders();
+
+      const period = await SubscriptionPeriods.findOne({ where: { subscriptionId: sub.id } });
+      expect(period!.status).toBe(SUBSCRIPTION_PERIOD_STATUSES.upcoming);
+    });
+
+    it("marks a period due on the owner's local yesterday as overdue in a zone ahead of UTC", async () => {
+      const timezone = 'Pacific/Kiritimati';
+      await helpers.patchUserSettings({ raw: true, patch: { timezone } });
+      const localToday = toZonedDateString({ date: new Date(), timezone });
+      const sub = await createSubscriptionWithReminder({
+        name: 'Due locally yesterday',
+        dueDate: format(subDays(new Date(`${localToday}T12:00:00`), 1), 'yyyy-MM-dd'),
+      });
+
+      await checkSubscriptionReminders();
+
+      const period = await SubscriptionPeriods.findOne({ where: { subscriptionId: sub.id } });
+      expect(period!.status).toBe(SUBSCRIPTION_PERIOD_STATUSES.overdue);
+    });
+
     it('does not mark a future period as overdue', async () => {
       const future = format(addDays(new Date(), 30), 'yyyy-MM-dd');
       const sub = await createSubscriptionWithReminder({
@@ -284,7 +314,9 @@ describe('Subscriptions - Check Subscription Reminders (Cron Logic)', () => {
     it('sends neither the in-app notification nor the email when the user turned them off', async () => {
       await helpers.patchUserSettings({
         raw: true,
-        patch: { notifications: { subscriptionReminders: { inApp: false, push: false, email: false } } },
+        patch: {
+          notifications: { subscriptionReminders: { inApp: false, push: false, browser: false, email: false } },
+        },
       });
       const queueSpy = jest.spyOn(reminderEmailQueue, 'queueSubscriptionReminderEmail');
       const sub = await createSubscriptionWithReminder({

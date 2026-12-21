@@ -24,7 +24,11 @@
       "common": {
         "includePlanned": "Учитывать запланированные транзакции",
         "includePlannedTooltip": "Учитывать ожидающие запланированные транзакции в показателях этого виджета.",
-        "includePlannedSaveError": "Не удалось сохранить настройку запланированных транзакций. Попробуйте снова."
+        "includePlannedSaveError": "Не удалось сохранить настройку запланированных транзакций. Попробуйте снова.",
+        "includeRecurring": "Include recurring payments",
+        "includeRecurringTooltip": "Count upcoming recurring payments, from today to the end of the period, in this widget's numbers.",
+        "includeRecurringSaveError": "Couldn't save the recurring payments setting. Please try again.",
+        "scheduledForcedHint": "Global setting is applied"
       },
       "balanceTrend": {
         "title": "Динамика баланса",
@@ -54,6 +58,7 @@
           "realAssets": "Real assets",
           "priceDrivenChange": "Изменение из-за цены — сведения о транзакциях появятся позже",
           "noSignificantTransactions": "На эту дату нет значимых транзакций.",
+          "exchangeRateChange": "No significant transactions on this date. Exchange rate movements changed the value of your foreign-currency accounts.",
           "seeAllTransactions": "Показать все транзакции"
         },
         "spikeSettings": {
@@ -87,13 +92,17 @@
           "description": "Выберите компоненты, учитываемые в линии общего баланса.",
           "vehicles": "Транспорт",
           "ventures": "Венчурные инвестиции",
+          "realAssets": "Real assets",
           "loans": "Кредиты",
           "loansTooltip": "Если включено, непогашенные кредиты вычитаются из общего баланса (реальный чистый капитал). Если отключено, кредиты игнорируются и итог показывает только активы.",
           "allIncluded": "Все компоненты",
           "excluding": "Исключено: {items}"
         },
         "projection": {
-          "summary": "Прогноз {amount} · {count} запланированная запись до {date} | Прогноз {amount} · {count} запланированные записи до {date} | Прогноз {amount} · {count} запланированных записей до {date}"
+          "summary": "Прогноз {amount} · {count} запланированная запись до {date} | Прогноз {amount} · {count} запланированные записи до {date} | Прогноз {amount} · {count} запланированных записей до {date}",
+          "incomplete": "Some scheduled payments couldn't be loaded, so the projection may be incomplete.",
+          "tooltipTotal": "Projected",
+          "unnamedPayment": "Planned transaction"
         }
       },
       "expensesStructure": {
@@ -105,10 +114,10 @@
         "loadFailed": "Couldn't load the category breakdown.",
         "incomeTitle": "Диаграмма доходов",
         "back": "Назад",
-        "openInAnalytics": "Open in Analytics",
+        "openInAnalytics": "Показать в Аналитике",
         "metric": {
-          "expenses": "Expenses",
-          "income": "Income"
+          "expenses": "Расходы",
+          "income": "Доходы"
         },
         "seeTransactions": "Показать транзакции"
       },
@@ -183,6 +192,7 @@
         "loadFailed": "Не удалось загрузить данные чистого капитала.",
         "components": {
           "ventures": "Венчурные инвестиции",
+          "realAssets": "Real assets",
           "vehicles": "Транспорт",
           "loans": "Кредиты"
         },
@@ -190,7 +200,8 @@
           "title": "Учитывать в чистом капитале",
           "loans": "Кредиты",
           "vehicles": "Транспорт",
-          "ventures": "Венчурные инвестиции"
+          "ventures": "Венчурные инвестиции",
+          "realAssets": "Real assets"
         },
         "trendTooltip": {
           "change": "Изменение",
@@ -216,21 +227,21 @@
           "good": "3+ months: recommended range"
         },
         "settings": {
-          "hiddenAccountsLabel": "Hidden accounts",
-          "hiddenAccountsPlaceholder": "No hidden accounts"
+          "hiddenAccountsLabel": "Скрытые счета",
+          "hiddenAccountsPlaceholder": "Нет скрытых счетов"
         }
       },
       "assetsLiabilities": {
         "netWorth": "Net worth",
-        "owesShare": "You owe {percent} of what you own",
-        "noDebt": "No debt",
-        "assets": "Assets",
-        "liabilities": "Liabilities",
-        "loadFailed": "Couldn't load your assets and liabilities",
+        "owesShare": "Вы должны {percent} от суммы активов",
+        "noDebt": "Нет задолженности",
+        "assets": "Активы",
+        "liabilities": "Обязательства",
+        "loadFailed": "Не удалось загрузить данные",
         "buckets": {
-          "cash": "Cash",
-          "investments": "Investments",
-          "ventures": "Ventures",
+          "cash": "Наличные",
+          "investments": "Инвестиции",
+          "ventures": "Венчурные инвестиции",
           "vehicles": "Транспорт",
           "loans": "Кредиты",
           "realAssets": "Real assets",
@@ -239,19 +250,19 @@
       },
       "spendingPace": {
         "tabs": {
-          "lastMonth": "в сравнении с прошлым месяцем",
-          "average": "в сравнении с посл. 3 месяцами"
+          "lastMonth": "прошлый месяц",
+          "average": "посл. 3 месяца"
         },
         "spentIn": "Израсходовано за {month}",
-        "onTrackFor": "On track for {amount}",
-        "vsComparison": "{percent} vs {name}",
+        "onTrackFor": "Прогноз {amount}",
+        "vsComparison": "{percent} в сравнении с {name}",
         "comparison": {
-          "average": "В среднем за {n} мес"
+          "average": "за {n} мес"
         },
         "stats": {
           "byToday": "{name} by today",
           "total": "{name} total",
-          "daysLeft": "Days left"
+          "daysLeft": "Осталось дней"
         },
         "chart": {
           "today": "Сегодня",
@@ -283,7 +294,7 @@
           "compare": {
             "label": "Compare with"
           },
-          "saved": "Setting updated"
+          "saved": "Настройка обновлена"
         }
       },
       "plannedOverview": {
@@ -326,28 +337,28 @@
         }
       },
       "budget": {
-        "spent": "spent",
+        "spent": "израсходовано",
         "ringLabel": "{percent}% of the budget is spent",
-        "leftOf": "left of {total}",
+        "leftOf": "из {total}",
         "overOf": "over the {total} budget",
-        "headerLeft": "{amount} left",
+        "headerLeft": "Осталось {amount}",
         "headerOver": "{amount} over",
-        "daysLeft": "{count} day left | {count} days left",
+        "daysLeft": "ещё {count} день | ещё {count} дней",
         "lastDay": "Last day of the period",
-        "empty": "No budget yet",
-        "create": "Set up a budget",
+        "empty": "Нет бюджетов",
+        "create": "Составить бюджет",
         "sort": {
           "overspent": "Most overspent first"
         }
       },
       "trackers": {
-        "spentOfLimit": "{spent} of {limit}",
+        "spentOfLimit": "{spent} из {limit}",
         "inOut": "{income} in, {expense} out",
         "net": "Net",
         "noLimit": "No limit",
         "empty": "No trackers yet",
-        "ended": "Ended",
-        "create": "Create a tracker"
+        "ended": "Завершён",
+        "create": "Создать трекер"
       },
       "emptyState": "За выбранный период данных нет.",
       "registry": {
@@ -384,15 +395,15 @@
           "description": "Использование кредитных лимитов по счетам"
         },
         "cashAccounts": {
-          "name": "Cash & accounts",
+          "name": "Наличные и счета",
           "description": "Total cash across your accounts, its change since last month, and how many months of expenses it covers"
         },
         "assetsLiabilities": {
-          "name": "Assets & liabilities",
+          "name": "Активы и обязательства",
           "description": "What you own, what you owe, and the net worth between them"
         },
         "spendingPace": {
-          "name": "Spending pace",
+          "name": "Темп расходов",
           "description": "Month-to-date spending with a forecast for the rest of the month, compared with last month or your 3-month average."
         },
         "plannedOverview": {
@@ -408,7 +419,7 @@
           "description": "Share of income paid in taxes, with a 12-month trend"
         },
         "budget": {
-          "name": "Budget",
+          "name": "Бюджет",
           "description": "What is left in the current budget period, line by line"
         },
         "trackers": {
@@ -421,7 +432,7 @@
           "savedOfTarget": "{saved} of {target}",
           "empty": {
             "title": "Нет активных целей",
-            "description": "Set a goal and see how close you are.",
+            "description": "Задайте цель и наблюдайте, насколько вы близки к ней.",
             "action": "Создать цель"
           },
           "locked": {
@@ -499,15 +510,13 @@
     "latestRecords": {
       "settings": {
         "excludeTitle": "Исключить транзакции",
+        "excludeCategoriesDescription": "Hidden from this widget's list",
         "excludeTransfersDescription": "Скрывать переводы между собственными счетами",
         "excludeOutOfWalletDescription": "Скрывать переводы на счета и со счетов, которые вы не отслеживаете",
         "balanceAdjustmentsTitle": "Корректировки баланса",
         "excludeBalanceAdjustmentsDescription": "Скрывать транзакции корректировки баланса",
-        "plannedTitle": "Запланированные транзакции",
-        "excludePlannedDescription": "Скрывать ожидающие запланированные транзакции из списка",
-        "scheduledTitle": "Scheduled payments",
-        "excludeScheduledDescription": "Hide upcoming and overdue subscription payments from the list",
-        "scheduledSaveError": "Failed to update scheduled payments setting",
+        "includePlannedTooltip": "Show planned transactions dated today or earlier in the list.",
+        "includeRecurringTooltip": "Show overdue recurring payments and those due in the next 3 days at the top of the list.",
         "nothingExcluded": "Ничего не исключено",
         "tagsStyleTitle": "Tags",
         "tagsStyleNames": "Names",

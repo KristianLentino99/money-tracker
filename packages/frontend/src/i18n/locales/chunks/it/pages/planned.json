@@ -59,6 +59,7 @@
       "frequency": {
         "weekly": "Settimanale",
         "biweekly": "Bisettimanale",
+        "semiMonthly": "Due volte al mese",
         "monthly": "Mensile",
         "quarterly": "Trimestrale",
         "semiAnnual": "Semestrale",
@@ -104,6 +105,21 @@
         "intervalUnitLabel": "Unità",
         "intervalUnitPlaceholder": "Selezionare un'unità",
         "validationIntervalCount": "Inserire un numero intero da 1 a {max}",
+        "semiMonthly": {
+          "firstDayLabel": "Primo giorno di pagamento",
+          "secondDayLabel": "Secondo giorno di pagamento",
+          "dayPlaceholder": "Selezionare un giorno",
+          "lastDay": "Ultimo giorno",
+          "validationTooClose": "Scegliere giorni distanti almeno {days} giorni, anche a febbraio"
+        },
+        "weekendShift": {
+          "toggleLabel": "Spostare i pagamenti del fine settimana a un giorno feriale",
+          "directionLabel": "Spostare a",
+          "directionPlaceholder": "Selezionare un giorno feriale",
+          "before": "Venerdì precedente",
+          "after": "Lunedì successivo",
+          "hint": "Una scadenza di sabato o domenica viene spostata al giorno feriale scelto."
+        },
         "startDateLabel": "Data di inizio",
         "endDateLabel": "Data di fine",
         "accountLabel": "Conto",

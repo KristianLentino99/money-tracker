@@ -92,6 +92,10 @@
                 <PencilIcon class="size-4" />
                 {{ $t('pages.integrations.details.actions.renameButton') }}
               </DropdownMenuItem>
+              <DropdownMenuItem v-if="!isPlaidConnection" @select="isUpdateCredentialsDialogOpen = true">
+                <KeyRoundIcon class="size-4" />
+                {{ $t('pages.integrations.authFailure.updateButton') }}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 class="text-destructive-text"
@@ -199,7 +203,7 @@
           <p class="min-w-40 flex-1 tabular-nums">
             {{
               connectionDetails.consent.isExpired
-                ? $t('pages.integrations.details.consentStrip.expired')
+                ? $t(consentExpiredMessageKey)
                 : $t(
                     'pages.integrations.details.consentStrip.expiring',
                     {
@@ -210,7 +214,26 @@
                   )
             }}
           </p>
-          <UiButton variant="outline" size="sm" class="w-full @sm/connection:w-auto" @click="openReconnectDialog">
+          <UiButton
+            v-if="isSynciConnection"
+            as="a"
+            :href="SYNCI_DASHBOARD_URL"
+            target="_blank"
+            rel="noopener"
+            variant="outline"
+            size="sm"
+            class="w-full @sm/connection:w-auto"
+          >
+            {{ $t('pages.integrations.synci.renewConsentButton') }}
+            <ExternalLinkIcon class="size-4" />
+          </UiButton>
+          <UiButton
+            v-else
+            variant="outline"
+            size="sm"
+            class="w-full @sm/connection:w-auto"
+            @click="openReconnectDialog"
+          >
             {{ $t('pages.integrations.details.connectionValidity.reconnectButton') }}
           </UiButton>
         </div>
@@ -225,7 +248,7 @@
           </p>
         </div>
 
-        <!-- Enable Banking and Plaid are excluded: their credentials can't be re-supplied inline. -->
+        <!-- Plaid reconnects only via Plaid Link. Enable Banking recovers via the consent strip's Reconnect: new keys don't reactivate it. -->
         <div
           v-if="
             needsReconnect && !isPlaidConnection && connectionDetails.providerType !== BANK_PROVIDER_TYPE.ENABLE_BANKING
@@ -283,7 +306,21 @@
             <DialogTitle>{{ $t('pages.integrations.updateCredentials.title') }}</DialogTitle>
           </DialogHeader>
           <div class="space-y-4">
+            <template v-if="connectionDetails.providerType === BANK_PROVIDER_TYPE.ENABLE_BANKING">
+              <InputField
+                v-model="newApiKey"
+                :label="$t('pages.integrations.enableBankingConnector.credentials.appIdLabel')"
+                :placeholder="$t('pages.integrations.enableBanking.placeholders.appId')"
+              />
+              <TextareaField
+                v-model="newPrivateKey"
+                :rows="6"
+                :label="$t('pages.integrations.enableBankingConnector.credentials.privateKeyLabel')"
+                :placeholder="$t('pages.integrations.enableBanking.placeholders.privateKey')"
+              />
+            </template>
             <InputField
+              v-else
               v-model="newApiKey"
               type="password"
               :label="
@@ -377,7 +414,7 @@ import {
   updateConnectionDetails,
 } from '@/api/bank-data-providers';
 import { VUE_QUERY_CACHE_KEYS, VUE_QUERY_GLOBAL_PREFIXES } from '@/common/const';
-import { METAINFO_FROM_TYPE } from '@/common/const/bank-providers';
+import { METAINFO_FROM_TYPE, SYNCI_DASHBOARD_URL } from '@/common/const/bank-providers';
 import InputField from '@/components/fields/input-field.vue';
 import TextareaField from '@/components/fields/textarea-field.vue';
 import BankConnectionLogo from '@/components/common/bank-connection-logo.vue';
@@ -416,6 +453,7 @@ import {
   ArrowLeftIcon,
   CircleAlertIcon,
   EllipsisIcon,
+  ExternalLinkIcon,
   KeyRoundIcon,
   PencilIcon,
   RefreshCwIcon,
@@ -450,6 +488,12 @@ const isReconnectDialogOpen = ref(false);
 const isUpdateCredentialsDialogOpen = ref(false);
 const newApiKey = ref('');
 const newPrivateKey = ref('');
+watch(isUpdateCredentialsDialogOpen, (open) => {
+  if (!open) {
+    newApiKey.value = '';
+    newPrivateKey.value = '';
+  }
+});
 
 const isReconnectPending = ref(false);
 
@@ -578,8 +622,6 @@ const { mutate: updateCredentialsMutation, isPending: isUpdatingCredentials } = 
       },
     });
     isUpdateCredentialsDialogOpen.value = false;
-    newApiKey.value = '';
-    newPrivateKey.value = '';
   },
   onError: (err) => {
     const message = err instanceof Error ? err.message : t('pages.integrations.updateCredentials.failed');
@@ -591,7 +633,8 @@ const canUpdateCredentials = computed(() => {
   if (!newApiKey.value.trim()) return false;
   if (
     connectionDetails.value?.providerType === BANK_PROVIDER_TYPE.WALUTOMAT ||
-    connectionDetails.value?.providerType === BANK_PROVIDER_TYPE.AKAHU
+    connectionDetails.value?.providerType === BANK_PROVIDER_TYPE.AKAHU ||
+    connectionDetails.value?.providerType === BANK_PROVIDER_TYPE.ENABLE_BANKING
   ) {
     return !!newPrivateKey.value.trim();
   }
@@ -642,6 +685,12 @@ const accountsStatValue = computed(() => {
 const { accountStatuses, syncStuck, watchSync, fetchStatus, isConnectionNeedingReauth } = useSyncStatus();
 
 const isPlaidConnection = computed(() => connectionDetails.value?.providerType === BANK_PROVIDER_TYPE.PLAID);
+const isSynciConnection = computed(() => connectionDetails.value?.providerType === BANK_PROVIDER_TYPE.SYNCI);
+
+const consentExpiredMessageKey = computed(() => {
+  if (isSynciConnection.value) return 'pages.integrations.synci.consentExpired';
+  return 'pages.integrations.details.consentStrip.expired';
+});
 
 const connectionAccountIds = computed(() => new Set((connectionDetails.value?.accounts ?? []).map((a) => a.id)));
 

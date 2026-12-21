@@ -40,6 +40,7 @@
       :key="column.id"
       :data-inline-cell="inlineCellKey({ txId: tx.id, column: column.id })"
       :tabindex="isCellClaimed({ column: column.id }) ? 0 : undefined"
+      :aria-busy="cellStateOf({ column: column.id }) === 'pending' || undefined"
       :class="
         cn(
           'group/cell relative overflow-hidden border-b px-3 text-sm whitespace-nowrap transition-colors duration-700',
@@ -141,8 +142,11 @@
 
       <!-- Amount (original currency) -->
       <template v-else-if="column.id === TABLE_COLUMN.amount">
-        <span :class="['text-amount tabular-nums', amountColorClass]">
-          <CurrencyAmount :amount="signedAmount(rowAmounts.amount)" :owner="tx" />
+        <span class="flex w-full items-center gap-1">
+          <SplitAmountBreakdown v-if="tx.splits?.length" :transaction="tx" :filters="legFilters" />
+          <span :class="['text-amount ml-auto tabular-nums', amountColorClass]">
+            <CurrencyAmount :amount="signedAmount(rowAmounts.amount)" :owner="tx" />
+          </span>
         </span>
       </template>
 
@@ -163,9 +167,9 @@
 
       <!-- Note -->
       <template v-else-if="column.id === TABLE_COLUMN.note">
-        <DesktopOnlyTooltip v-if="tx.note">
-          <span class="text-muted-foreground block truncate"><LinkifiedText :text="tx.note" /></span>
-          <template #content><LinkifiedText :text="tx.note" /></template>
+        <DesktopOnlyTooltip v-if="note.text">
+          <span class="text-muted-foreground block truncate"><LinkifiedText :text="note.text" /></span>
+          <template #content><LinkifiedText :text="note.text" /></template>
         </DesktopOnlyTooltip>
       </template>
 
@@ -235,7 +239,7 @@
         ]"
       />
       <span
-        v-else-if="modeOf({ column: column.id }) !== 'na'"
+        v-else-if="column.id !== TABLE_COLUMN.amount && modeOf({ column: column.id }) !== 'na'"
         aria-hidden="true"
         :class="[
           'bg-card text-muted-foreground absolute top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-md border opacity-0 transition-opacity group-hover/row:opacity-100',
@@ -290,9 +294,11 @@ import { useAccountAccess } from '@/composable/use-account-access';
 import { useFittingChips } from '@/composable/use-fitting-chips';
 import { formatUIAmount } from '@/js/helpers';
 import { isPlanMatchWindowExpired } from '@/common/utils/planned-transactions';
+import { getMatchedNote, getTransactionTags } from '@/common/utils/transaction-legs';
 import { getTransactionRowDate, isValuation } from '@/common/utils/valuation-dates';
 import { cn } from '@/lib/utils';
 import { useAccountsStore, useCategoriesStore, useUserStore } from '@/stores';
+import type { LegFilters } from '@bt/shared/transactions/leg-filters';
 import {
   CATEGORIZATION_SOURCE,
   isTwoLegTransfer,
@@ -326,6 +332,7 @@ import {
   isClaimedCellMode,
   isInlineEditableColumn,
 } from './inline-cell-mode';
+import SplitAmountBreakdown from './split-amount-breakdown.vue';
 import { type InlineCellSaveState, inlineCellKey } from './use-inline-transaction-edit';
 
 const CELL_MODE_CLASSES: Record<InlineCellMode, string> = {
@@ -367,6 +374,7 @@ const props = defineProps<{
   editingColumn: TABLE_COLUMN | null;
   /** Row click toggles selection instead of opening details, and inline cell editing is off. */
   rowClickSelects?: boolean;
+  legFilters?: LegFilters;
 }>();
 
 const emit = defineEmits<{
@@ -432,7 +440,9 @@ const signedAmount = (amount: number) => (props.tx.transactionType === TRANSACTI
 const rowAmounts = computed(() => getPaymentRowAmounts({ transaction: props.tx }));
 const formattedRefAmount = computed(() => formatBaseCurrency(signedAmount(rowAmounts.value.refAmount)));
 
-const txTags = computed(() => props.tx.tags ?? []);
+const note = computed(() => getMatchedNote({ transaction: props.tx, filters: props.legFilters }));
+
+const txTags = computed(() => getTransactionTags({ transaction: props.tx }));
 const { setListRef: setTagsListRef, hiddenCount: hiddenTagsCount } = useFittingChips({ items: txTags });
 
 const groupName = computed(() => props.tx.transactionGroups?.[0]?.name);
@@ -449,17 +459,19 @@ const canEdit = computed(() => canMutateTx(props.tx, user.value?.id));
 
 const cellModes = computed<Partial<Record<TABLE_COLUMN, InlineCellMode>>>(() =>
   Object.fromEntries(
-    props.visibleColumns.map((column) => [
-      column.id,
-      getInlineCellMode({
+    props.visibleColumns.map((column) => {
+      const mode = getInlineCellMode({
         tx: props.tx,
         column: column.id,
         account: accountFrom.value,
         oppositeTx: oppositeTx.value ?? undefined,
         oppositeAccount: transferDestinationAccount.value,
         canEdit: canEdit.value,
-      }),
-    ]),
+      });
+      // A split's note shown here can't be edited inline: the inline editor writes the transaction's note.
+      const showsSplitNote = column.id === TABLE_COLUMN.note && note.value.hasSplitNote;
+      return [column.id, showsSplitNote && mode === 'edit' ? 'details' : mode];
+    }),
   ),
 );
 

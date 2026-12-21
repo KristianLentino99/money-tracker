@@ -12,6 +12,9 @@
     "accountNoExternalIdEnableBanking": "Il conto non ha un ID esterno di Enable Banking",
     "accountNotFoundForTransaction": "Conto non trovato per questa transazione",
     "deleteBlockedByLoanPayments": "Questo conto ha pagamenti di prestito collegati. Eliminarli o riassegnarli prima di eliminare il conto.",
+    "valueTrackedUseSetValue": "Il valore di questo conto cambia solo tramite Imposta il valore.",
+    "purchaseFieldsAssetOnly": "I dettagli dell'acquisto si possono impostare solo sui conti asset.",
+    "assetCategoryImmutable": "Un conto non può essere trasformato in asset né un asset in un altro tipo di conto.",
     "deleteBlockedByTrashedLoanPayments": "Questo conto ha pagamenti del prestito nel Cestino. Eliminarli definitivamente dal Cestino prima di eliminare il conto.",
     "loanBalanceUseUpdateLoan": "Modificare il saldo residuo di un prestito dalla relativa pagina del prestito, non dalle impostazioni del conto.",
     "loanCategoryImmutable": "La categoria di un conto di prestito non può essere modificata.",
@@ -19,15 +22,20 @@
     "initialBalanceOnlySystem": "Il saldo iniziale può essere modificato solo per i conti a gestione manuale",
     "initialAndCurrentBalanceTogether": "Saldo iniziale e saldo corrente non possono essere modificati nella stessa richiesta",
     "onlySystemAccountsCanBeLinked": "Solo i conti creati manualmente possono essere collegati a una connessione bancaria.",
-    "bankLinkImportStillRunning": "È ancora in corso un'importazione. Attendere che termini prima di collegare, scollegare, archiviare o disconnettere un conto bancario. Se l'importazione si è interrotta, questo blocco si rimuove da solo 3 ore dopo il suo avvio.",
-    "accountNoExternalId": "Il conto non ha un ID esterno.",
-    "valueTrackedUseSetValue": "Il valore di questo conto cambia solo tramite Imposta il valore.",
-    "purchaseFieldsAssetOnly": "I dettagli dell'acquisto si possono impostare solo sui conti asset.",
-    "assetCategoryImmutable": "Un conto non può essere trasformato in asset né un asset in un altro tipo di conto.",
     "valueTrackedBankLinkNotAllowed": "I conti asset non possono essere collegati a una banca.",
     "valuationDateTooEarly": "Non è possibile impostare un valore per una data precedente al 2000-01-01.",
     "valuationDateInFuture": "Non è possibile impostare un valore per una data futura.",
-    "valueTrackedNegativeValue": "Il valore di un asset non può essere negativo."
+    "valueTrackedNegativeValue": "Il valore di un asset non può essere negativo.",
+    "bankLinkImportStillRunning": "È ancora in corso un'importazione. Attendere che termini prima di collegare, scollegare, archiviare o disconnettere un conto bancario. Se l'importazione si è interrotta, questo blocco si rimuove da solo 3 ore dopo il suo avvio.",
+    "rebuildBalanceHistory": {
+      "notBankAccount": "È possibile ricostruire lo storico dei saldi solo per un conto collegato a una banca.",
+      "alreadyRebuilt": "Lo storico dei saldi di questo conto è già calcolato dalle sue transazioni.",
+      "linkedAccount": "Questo conto è stato collegato alla banca dopo la sua creazione, quindi lo storico dei saldi precedente deriva già dalle sue transazioni.",
+      "awaitingFirstSync": "Lo storico dei saldi di questo conto viene ricostruito automaticamente dopo la prima sincronizzazione riuscita.",
+      "reconnectedAccount": "Questo conto è stato scollegato dalla banca in passato, quindi il suo storico dei saldi non può essere ricostruito da qui. Scollegarlo e collegarlo di nuovo alla banca: i saldi precedenti al giorno del ricollegamento seguiranno quindi le sue transazioni.",
+      "syncRunning": "È in corso una sincronizzazione per questo conto. Riprovare al termine.",
+      "noHistory": "Questo conto non ha ancora uno storico dei saldi da ricostruire."
+    }
   },
   "balanceAdjustment": {
     "defaultNote": "Correzione del saldo",
@@ -59,6 +67,7 @@
     "notFound": "Transazione non trovata",
     "missingRequiredFields": "Manca uno dei campi richiesti: destinationAmount, destinationAccountId.",
     "destinationAmountRequiredCrossCurrency": "destinationAmount è richiesto quando si cambia l'importo di un trasferimento tra conti con valute diverse.",
+    "destinationAmountRequiredOnCurrencyChange": "Il conto di destinazione usa una valuta diversa da prima. Indicare l'importo di destinazione.",
     "amountBelowSmallestUnit": "L'importo è inferiore all'unità minima di {{code}}.",
     "refundAndTransferNotAllowed": "Non è consentito creare una transazione che sia un rimborso e un trasferimento allo stesso tempo",
     "notOwnTransaction": "Su questo conto condiviso è possibile modificare o eliminare solo le transazioni create personalmente.",
@@ -68,13 +77,11 @@
     "cannotCreateWithParams": "Impossibile creare la transazione con i parametri forniti",
     "idCannotBeChanged": "L'ID non può essere modificato",
     "editReadonlyFields": "Tentativo di modificare campi in sola lettura del conto esterno",
-    "preSeamTimeOnOrAfterLinkDay": "Una transazione manuale su un conto collegato a una banca deve avere una data precedente al {{date}}, giorno in cui il conto è stato collegato.",
-    "manualRowOnOrAfterLinkDay": "Questa transazione ha una data uguale o successiva al {{date}}, giorno in cui il conto è stato collegato alla banca. Da quel giorno fanno fede i dati della banca, quindi non può essere modificata né eliminata.",
-    "manualRowOnOrAfterLinkDayCreate": "Dal {{date}} in poi i dati provengono dalla banca, quindi una transazione manuale deve avere una data precedente al {{date}}.",
-    "bulkDeleteBankRowsSelected": "Le transazioni sincronizzate dalla banca e quelle con data uguale o successiva al giorno del collegamento del conto non possono essere eliminate.",
-    "oppositeLegOnBankAccount": "L'altro lato di questo trasferimento si trova su un conto collegato a una banca, quindi lì questa modifica non è consentita.",
-    "moveAcrossBankLinkedAccount": "Una transazione non può essere spostata su o da un conto collegato a una banca. Eliminarla e aggiungerla di nuovo sull'altro conto.",
-    "changeTypeNotAllowed": "Non è consentito cambiare \"transactionType\" dei conti non di sistema",
+    "balanceAdjustmentInBankPeriod": "Una rettifica del saldo non può essere spostata a una data in cui il saldo del conto è fornito dalla banca. Scegliere una data precedente o un conto manuale.",
+    "bulkDeleteBankRowsSelected": "Le transazioni sincronizzate dalla banca non possono essere eliminate.",
+    "unmatchNotAllowed": "È possibile annullare l'abbinamento solo di una transazione unita a una della banca.",
+    "unmatchSyncRunning": "Questo conto è in fase di sincronizzazione con la banca. Riprovare al termine della sincronizzazione.",
+    "oppositeLegOnBankAccount": "L'altro lato di questo trasferimento è stato sincronizzato dalla banca, quindi lì questa modifica non è consentita.",
     "bothRefundFieldsNotAllowed": "Non è possibile usare contemporaneamente \"refundedByTxIds\" e \"refundsTargets\". Sceglierne uno.",
     "oppositeTransactionNotFound": "Impossibile trovare la transazione complementare per effettuare un aggiornamento",
     "transactionIdNotExist": "La transazione con l'ID indicato non esiste.",
@@ -90,24 +97,33 @@
     "linkCannotFind": "Impossibile trovare la transazione di origine o quella complementare",
     "linkPlannedNotAllowed": "Una transazione pianificata non può essere collegata come trasferimento.",
     "linkSplitTransactionNotAllowed": "Una transazione con suddivisioni non può essere collegata come trasferimento.",
+    "linkValuationNotAllowed": "Una valutazione non può essere collegata come trasferimento.",
+    "valuationReadonlyFields": "Importo, tipo, conto, data e stato pianificato di una valutazione non possono essere modificati. Impostare di nuovo il valore per quella data.",
     "invalidTagIds": "Uno o più ID di etichetta non sono validi o non appartengono a questo utente",
     "cannotEditPortfolioLinkedTransaction": "Impossibile modificare una transazione collegata a un portafoglio. Scollegarla prima.",
     "refFieldsRequiredForTransferToPortfolio": "Per i trasferimenti verso un portafoglio è necessario impostare valuta e importo di riferimento.",
     "vehicleAccountReadonly": "Questo conto monitora un veicolo. Il suo valore può essere modificato solo dalla pagina del veicolo.",
+    "assetAccountReadonly": "Un asset non accetta entrate, uscite o trasferimenti. Il suo valore cambia solo tramite Imposta il valore.",
+    "linkedAssetInvalid": "Una transazione può essere collegata solo a uno dei propri conti asset o veicolo.",
+    "assetTotalsFlagNeedsLink": "Solo una transazione collegata a un asset può essere esclusa dalle entrate e uscite dell'asset.",
+    "linkedAssetTransferNotAllowed": "Solo un'entrata o un'uscita può essere collegata a un asset o a un veicolo.",
     "transferNatureChangeNotAllowed": "Impossibile cambiare il tipo di un trasferimento esistente. Scollegare prima il trasferimento, quindi contrassegnare di nuovo la transazione.",
     "transferToLoanRequiresLoanDestination": "Il pagamento di un prestito richiede che la destinazione sia un conto di prestito.",
     "transferToLoanRelinkRequired": "La destinazione di questo trasferimento è un conto di prestito. Scollegare prima il trasferimento, quindi contrassegnare l'uscita come pagamento del prestito.",
     "loanPaymentOverpay": "Il pagamento supera il saldo residuo del prestito.",
     "loanAccountReadonly": "I conti di prestito possono essere modificati solo registrando un pagamento. Usare la pagina del prestito per registrarlo.",
     "loanPaymentMustBeExpense": "Il pagamento di un prestito deve essere un'uscita: le entrate non possono essere trasferite su un prestito.",
+    "loanPrincipalExceedsPayment": "L'importo destinato al prestito non può superare l'importo del pagamento.",
+    "loanInterestExceedsPayment": "Capitale e interessi insieme non possono superare il pagamento.",
+    "loanInterestCrossCurrency": "Gli interessi possono essere impostati solo su un pagamento del prestito nella valuta del prestito.",
+    "loanInterestNotLoanPayment": "Gli interessi possono essere impostati solo su un nuovo pagamento del prestito, non su altre transazioni né collegando una transazione esistente.",
     "plannedMustBeStandalone": "Una transazione pianificata deve essere una semplice entrata o uscita: trasferimenti, rimborsi e record importati non sono supportati.",
     "plannedAmountMustBePositive": "Una transazione pianificata deve avere un importo maggiore di zero.",
     "plannedAccountNotSupported": "Le transazioni pianificate non sono disponibili sui conti di prestito e dei veicoli.",
     "plannedOwnerOnly": "Solo il proprietario del conto può creare transazioni pianificate.",
     "plannedFlipNotAllowed": "Questa transazione non può essere trasformata in una transazione pianificata.",
     "plannedCreatorOnly": "Solo chi ha creato una transazione pianificata può modificarla o eliminarla.",
-    "manualOnConnectedAccount": "Su un conto collegato alla banca è possibile aggiungere solo transazioni pianificate. Le transazioni reali arrivano dalla banca.",
-    "plannedUnflipOnConnectedAccount": "Questa pianificazione si trova su un conto collegato alla banca, quindi verrà confermata automaticamente dalla banca. Eliminarla se non è più prevista.",
+    "manualOnConnectedAccount": "Operazione non disponibile su un conto collegato alla banca: il saldo è impostato dalla banca.",
     "plannedCannotConfirmPayment": "Una transazione pianificata non può confermare un pagamento. Attenderne la conferma, quindi collegarla.",
     "plannedCannotBeRefundLinked": "Una transazione pianificata non può far parte di un collegamento di rimborso.",
     "paymentLegsNotAllowed": "Solo una normale entrata o uscita sul proprio conto può essere suddivisa su più conti. Non è possibile per trasferimenti, rimborsi, transazioni pianificate o suddivise per categoria.",
@@ -151,10 +167,13 @@
       "refundNotAllowed": "Le transazioni collegate a un rimborso non possono essere unite o rimosse. Scollegare prima il rimborso.",
       "survivorPending": "Scegliere la transazione contabilizzata come quella da mantenere. Una transazione in sospeso rimarrebbe bloccata in quello stato.",
       "survivorNotSelected": "La transazione da mantenere deve essere una di quelle selezionate.",
+      "survivorMustBeBankRow": "Mantenere la transazione proveniente dalla banca: unendola a una aggiunta manualmente, la sincronizzazione bancaria non la troverebbe più.",
       "differentAccounts": "È possibile unire solo transazioni dello stesso conto.",
       "budgetConflict": "Le transazioni selezionate appartengono a tracker diversi. Allineare i tracker prima di unirle.",
       "groupConflict": "Le transazioni selezionate appartengono a gruppi di transazioni diversi. Allineare i gruppi prima di unirle.",
       "subscriptionConflict": "Le transazioni selezionate sono collegate ad abbonamenti diversi. Allineare gli abbonamenti prima di unirle.",
+      "assetConflict": "Le transazioni selezionate sono collegate ad asset o veicoli diversi. Allineare i collegamenti prima di unirle.",
+      "assetSurvivorNotAllowed": "La transazione da mantenere è un trasferimento fuori dai conti o fa parte di un pagamento su più conti, quindi non può essere collegata a un asset o a un veicolo. Mantenere un'altra transazione o rimuovere prima il collegamento.",
       "accountDisconnected": "Impossibile ripristinare: il conto non è più collegato alla banca.",
       "bankCheckUnsupported": "La verifica con la banca è disponibile solo per i conti Enable Banking.",
       "notPending": "Solo le transazioni in sospeso possono essere mantenute come contabilizzate.",
@@ -162,10 +181,7 @@
         "title": "Alcuni pagamenti con carta non sono ancora stati contabilizzati",
         "message_one": "1 transazione è in sospeso da oltre una settimana. Verificarla con la banca per mantenere il saldo accurato.",
         "message_other": "{{count}} transazioni sono in sospeso da oltre una settimana. Verificarle con la banca per mantenere il saldo accurato."
-      },
-      "maintenanceConflict": "Le transazioni selezionate appartengono a interventi di manutenzione diversi.",
-      "assetConflict": "Le transazioni selezionate sono collegate ad asset o veicoli diversi. Allineare i collegamenti prima di unirle.",
-      "assetSurvivorNotAllowed": "La transazione da mantenere è un trasferimento fuori dai conti o fa parte di un pagamento su più conti, quindi non può essere collegata a un asset o a un veicolo. Mantenere un'altra transazione o rimuovere prima il collegamento."
+      }
     },
     "trash": {
       "paymentNotTrashable": "Rimuoverla dal pagamento prima di eliminarla.",
@@ -174,13 +190,6 @@
       "accountTypeChanged": "Impossibile ripristinare questa transazione perché il tipo di conto è cambiato.",
       "loanPaymentLegMissing": "Impossibile ripristinare questo pagamento del prestito perché l'altro lato è stato eliminato."
     },
-    "refundExceedsOriginal": "L'importo totale del rimborso non può essere maggiore dell'importo della transazione originale.",
-    "linkValuationNotAllowed": "Una valutazione non può essere collegata come trasferimento.",
-    "valuationReadonlyFields": "Importo, tipo, conto, data e stato pianificato di una valutazione non possono essere modificati. Impostare di nuovo il valore per quella data.",
-    "assetAccountReadonly": "Un asset non accetta entrate, uscite o trasferimenti. Il suo valore cambia solo tramite Imposta il valore.",
-    "linkedAssetInvalid": "Una transazione può essere collegata solo a uno dei propri conti asset o veicolo.",
-    "assetTotalsFlagNeedsLink": "Solo una transazione collegata a un asset può essere esclusa dalle entrate e uscite dell'asset.",
-    "linkedAssetTransferNotAllowed": "Solo un'entrata o un'uscita può essere collegata a un asset o a un veicolo.",
     "plannedConfirmedNotification": {
       "title_one": "{{count}} voce pianificata confermata",
       "title_other": "{{count}} voci pianificate confermate"
@@ -213,7 +222,7 @@
     "intervalOutOfRange": "Questo intervallo è troppo lungo per questa cadenza.",
     "secondAnchorDayRequired": "Un piano quindicinale richiede un secondo giorno del mese.",
     "secondAnchorDayNotAllowed": "Un secondo giorno del mese si applica solo ai piani quindicinali.",
-    "semiMonthlyDaysTooClose": "I due giorni di un piano quindicinale devono distare almeno 10 giorni.",
+    "semiMonthlyDaysTooClose": "I due giorni di un piano quindicinale devono distare almeno 10 giorni, anche a febbraio.",
     "accountNotFound": "Uno dei conti selezionati non è stato trovato.",
     "lineNotFound": "Voce di budget non trovata.",
     "goalNotFound": "Obiettivo di budget non trovato.",
@@ -275,24 +284,24 @@
       "description": "Spese essenziali e inevitabili"
     },
     "travel": {
-      "name": "Travel",
-      "description": "Trips and holidays"
+      "name": "Viaggi",
+      "description": "Viaggi e vacanze"
     },
     "project": {
-      "name": "Project",
-      "description": "Renovations, events and other one-off projects"
+      "name": "Progetto",
+      "description": "Ristrutturazioni, eventi e altri progetti una tantum"
     },
     "business": {
-      "name": "Business",
-      "description": "Expenses for your business or work"
+      "name": "Lavoro",
+      "description": "Spese per la tua attività o il tuo lavoro"
     },
     "tax-deductible": {
-      "name": "Tax-deductible",
-      "description": "Expenses you can claim on your taxes"
+      "name": "Deducibile",
+      "description": "Spese detraibili dalle tasse"
     },
     "reimbursable": {
-      "name": "Reimbursable",
-      "description": "Expenses someone will pay you back for"
+      "name": "Rimborsabile",
+      "description": "Spese che qualcuno ti rimborserà"
     }
   },
   "investments": {
@@ -336,11 +345,6 @@
       "emailCta": "Apri gli investimenti",
       "emailFooter": "Questa email viene inviata perché è stata attivata l'email per gli avvisi di perdita non realizzata nelle Impostazioni."
     },
-    "contributionPurchaseRequired": "È necessario almeno un acquisto di investimento.",
-    "contributionSecurityRequired": "Ogni acquisto di investimento deve includere un titolo.",
-    "contributionExceedsCash": "Gli acquisti di investimento superano la liquidità disponibile del portafoglio in {{currencyCode}}.",
-    "contributionSourceMustBeExpense": "Solo le transazioni di spesa possono essere registrate come contributi di investimento.",
-    "contributionDeletePurchasesConfirmationRequired": "L'eliminazione di questo contributo richiede una conferma esplicita per eliminare i relativi acquisti di investimento.",
     "watchlist": {
       "itemNotFound": "Elemento della watchlist non trovato",
       "sectionNotFound": "Sezione della watchlist non trovata",
@@ -370,18 +374,16 @@
     "loanNotFound": "Prestito non trovato.",
     "createAccountFailed": "Creazione del conto di prestito non riuscita",
     "deleteBlockedByPayments": "Questo prestito ha pagamenti registrati. Eliminare i pagamenti prima di eliminare il prestito.",
+    "securedByInvalidAccount": "Un prestito può essere garantito solo da uno dei propri conti asset o veicolo.",
     "linkPaymentsInvalidSelection": "Alcune transazioni selezionate non possono essere collegate a questo prestito.",
+    "linkPaymentsHasSplits": "Alcune transazioni selezionate sono suddivise tra categorie. Rimuovere le suddivisioni per collegarle come pagamenti del prestito.",
+    "linkPaymentsPrincipalCrossCurrency": "Il capitale può essere impostato solo per un pagamento nella valuta del prestito.",
+    "linkPaymentsPrincipalOutsideSelection": "Sono stati indicati capitale o interessi per una transazione non inclusa nei pagamenti selezionati.",
     "linkPaymentsOverpayConfirmation": "Questi pagamenti superano il saldo residuo. Confermando, il prestito verrà estinto; l'eccedenza non verrà riaccreditata.",
     "unlinkPaymentNotFound": "Pagamento del prestito non trovato.",
     "unlinkPaymentInvalidSelection": "Questa transazione non è un pagamento di questo prestito.",
     "correctionAsOfBeforeStartDate": "La data \"Saldo al\" non può essere precedente alla data di inizio del prestito.",
-    "correctionOverpay": "Questo saldo è troppo basso: risultano già pagamenti per {{paymentsTotal}} in data uguale o successiva al {{asOfDate}}, che estinguerebbero il prestito con un'eccedenza di {{overpayAmount}}. Inserire un saldo più alto o una data successiva.",
-    "loanNotActive": "Questo prestito non è più attivo o è già stato saldato.",
-    "loanInstallmentOnly": "Solo le rate di spesa possono essere collegate a un prestito.",
-    "loanInstallmentAlreadyLinked": "Questa rata è già collegata a un prestito.",
-    "loanInstallmentSourceAccount": "Il conto di origine della rata non può essere il conto del prestito.",
-    "loanInstallmentRequiresTransaction": "Una rata collegata a un prestito deve creare o collegare una transazione reale.",
-    "securedByInvalidAccount": "Un prestito può essere garantito solo da uno dei propri conti asset o veicolo."
+    "correctionOverpay": "Questo saldo è troppo basso: risultano già pagamenti per {{paymentsTotal}} in data uguale o successiva al {{asOfDate}}, che estinguerebbero il prestito con un'eccedenza di {{overpayAmount}}. Inserire un saldo più alto o una data successiva."
   },
   "errors": {
     "connectionNotFound": "Connessione non trovata",
@@ -393,8 +395,7 @@
     "providerAlreadyRegistered": "Il provider {{providerType}} è già registrato. Impossibile registrare provider duplicati.",
     "providerNotRegistered": "Il provider {{providerType}} non è registrato. Provider disponibili: {{available}}",
     "unexpected": "Errore imprevisto.",
-    "clientUpdateRequired": "Questa versione dell'app non è più supportata. Aggiornarla dall'App Store.",
-    "missingRequiredProviders": "Mancano i fornitori di dati bancari obbligatori: {{missing}}. Assicurati che siano registrati all'avvio dell'app."
+    "clientUpdateRequired": "Questa versione dell'app non è più supportata. Aggiornarla dall'App Store."
   },
   "validation": {
     "dateInvalid": "\"date\" non è una data valida."
@@ -435,6 +436,7 @@
     "providerNotAvailable": "Questo provider bancario non è disponibile per nuove connessioni.",
     "monobank": {
       "invalidCredentialsFormat": "Formato delle credenziali Monobank non valido",
+      "fromBeforeHistoryStart": "Monobank non ha dati precedenti al {date}. Scegliere una data di inizio successiva.",
       "invalidApiToken": "Token API di Monobank non valido",
       "rateLimitExceeded": "Superato il limite di richieste dell'API Monobank. Riprovare tra un minuto.",
       "accountReconnectRequired": "Questo conto non è più disponibile su Monobank. Ricollegare la connessione Monobank per riprendere la sincronizzazione.",
@@ -473,8 +475,7 @@
       "invalidTokens": "Token Akahu non validi. Verificare lo User Access Token e l'App ID Token nella pagina dell'app Akahu.",
       "accountNoExternalId": "Il conto non ha un ID esterno per la sincronizzazione con Akahu.",
       "accountNotFound": "Conto Akahu non trovato.",
-      "rateLimited": "Akahu sta limitando le richieste in questo momento. Riprovare a breve.",
-      "missingCurrency": "Akahu non ha restituito una valuta per questo conto."
+      "rateLimited": "Akahu sta limitando le richieste in questo momento. Riprovare a breve."
     },
     "simplefin": {
       "invalidCredentialsFormat": "Formato delle credenziali SimpleFIN non valido.",
@@ -489,8 +490,7 @@
     "walutomat": {
       "invalidCredentialsFormat": "Formato delle credenziali Walutomat non valido. Sono obbligatorie la chiave API e la chiave privata.",
       "invalidApiKey": "Chiave API o chiave privata di Walutomat non valida.",
-      "accountNoExternalId": "Il conto Walutomat non ha un ID esterno.",
-      "walletNotFound": "Portafoglio Walutomat non trovato per la valuta: {{currency}}"
+      "accountNoExternalId": "Il conto Walutomat non ha un ID esterno."
     }
   },
   "csvImport": {
@@ -524,8 +524,7 @@
     "transactionTypeValuesNotCovered": "La colonna del tipo di transazione contiene valori non presenti negli elenchi entrate/uscite: {{uncovered}}. Valori trovati: {{found}}",
     "selectedAccountNotFound": "Il conto selezionato non è stato trovato o non appartiene all'utente.",
     "selectedCategoryNotFound": "La categoria selezionata non è stata trovata o non appartiene all'utente.",
-    "linkedAccountCurrencyMismatch": "Per collegare un conto esistente le valute devono coincidere: {{mismatches}}. Collegare un conto con la stessa valuta o crearne uno nuovo.",
-    "bankLinkChangedSinceReview": "Il collegamento bancario di un conto in questa importazione è cambiato dopo la revisione. Tornare al passaggio di revisione ed eseguirlo di nuovo."
+    "linkedAccountCurrencyMismatch": "Per collegare un conto esistente le valute devono coincidere: {{mismatches}}. Collegare un conto con la stessa valuta o crearne uno nuovo."
   },
   "ofxImport": {
     "noFileUploaded": "Nessun file caricato. Inviare il file OFX o QFX come corpo grezzo della richiesta.",
@@ -567,12 +566,12 @@
     "crossCurrencyLink": "Il conto {{account}} non può essere collegato tra valute diverse."
   },
   "importExport": {
-    "batchDeleteBankLinkedAccount": "Questa importazione non può più essere annullata perché il conto è ora collegato a una banca. Eliminare queste transazioni potrebbe alterare il saldo sincronizzato.",
+    "batchDeleteFirstSyncPending": "Un conto di questa importazione è ancora in fase di prima sincronizzazione con la banca. Attendere il termine della sincronizzazione, poi annullare l'importazione.",
     "batchDeleteLinkedLoanTransfer": "Questa importazione è collegata al pagamento di un prestito e non può essere annullata da sola. Attivare \"elimina anche le transazioni di trasferimento collegate\" per rimuoverla.",
     "batchDeleteInProgress": "È già in corso l'eliminazione di un'importazione. Attenderne il termine prima di avviarne un'altra.",
     "batchDeleteImportStillRunning": "Questa importazione è ancora in corso. Attenderne il termine prima di annullarla.",
     "batchDeleteInterruptedByServerUpdate": "Un aggiornamento del server ha interrotto l'eliminazione. Parte dell'importazione potrebbe essere già stata rimossa – eliminarla di nuovo per completare.",
-    "importIntoBankLinkedAccount": "Il conto \"{{accountName}}\" è collegato a una banca, quindi non è possibile importarvi transazioni. Scegliere un altro conto o crearne uno nuovo.",
+    "importTargetFirstSyncPending": "\"{{accountName}}\" è ancora in fase di prima sincronizzazione con la banca. Attendere il termine della sincronizzazione, poi ripetere l'importazione.",
     "statementImportInProgress": "È già in corso l'importazione di un estratto conto. Attenderne il termine prima di avviarne un'altra.",
     "importInterruptedByServerUpdate": "Un aggiornamento del server ha interrotto questa importazione. Le transazioni già salvate sono state mantenute. Eliminare questa importazione in \"Cronologia importazioni\" prima di importare di nuovo il file, altrimenti verranno duplicate.",
     "categoryNameTooLong": "Il nome della categoria \"{{name}}\" è troppo lungo ({{length}} caratteri); il massimo è {{max}}.",
@@ -672,8 +671,7 @@
     "allRowsDropped_one": "Il modello ha restituito {{count}} riga, ma senza una data leggibile e un importo positivo. Riprovare l'estrazione o passare a un altro modello.",
     "allRowsDropped_other": "Il modello ha restituito {{count}} righe, ma nessuna aveva sia una data leggibile sia un importo positivo. Riprovare l'estrazione o passare a un altro modello.",
     "tokenLimitExceeded": "Il file è troppo grande per il modello selezionato ({{modelName}}). Stimati {{estimatedTokens, number}} token, ma il limite è di {{maxTokens, number}} token.",
-    "tokenLimitExceededSuggestion": "Usare un file più piccolo o dividere l'estratto conto in più parti. Consigliati estratti conto con al massimo ~{{maxTransactions, number}} transazioni.",
-    "invalidFile": "File non valido."
+    "tokenLimitExceededSuggestion": "Usare un file più piccolo o dividere l'estratto conto in più parti. Consigliati estratti conto con al massimo ~{{maxTransactions, number}} transazioni."
   },
   "currencies": {
     "notSupportedForBaseCurrency": "Non è possibile impostare {{currency}} come valuta di base. Valute supportate: {{supportedCurrencies}}.",
@@ -742,6 +740,7 @@
     "connectionModelRequired": "Inserire il nome di un modello.",
     "connectionBaseUrlRequired": "Inserire l'URL di base del server compatibile con OpenAI.",
     "connectionBaseUrlNotAllowed": "Questo provider usa sempre l'indirizzo della propria API ufficiale, quindi non accetta un URL di base.",
+    "connectionReasoningEffortNotAllowed": "Il livello di ragionamento può essere configurato solo per le connessioni personalizzate compatibili con OpenAI.",
     "connectionApiKeyRequired": "Inserire la chiave API.",
     "connectionProviderMismatch": "Quel modello IA usa un provider diverso.",
     "connectionKeySourceMissing": "Il modello IA da cui si sta copiando non ha una chiave API. Inserirne una.",
@@ -761,17 +760,7 @@
     "customEndpointValidationFailed": "L'endpoint non ha restituito una risposta utilizzabile. Verificare l'URL di base, il nome del modello e la chiave API.",
     "categorizationAlreadyRunning": "La classificazione IA è già in corso. Attenderne il termine prima di avviarne un'altra.",
     "categorizationRateLimited": "La classificazione IA è stata avviata troppe volte di recente. Riprovare più tardi.",
-    "customInstructionsNeedConnection": "Aggiungere un modello IA in Impostazioni → IA per usare le istruzioni personalizzate.",
-    "apiKeyValidationFailed": "Convalida della chiave API non riuscita.",
-    "noApiKeyForProvider": "Nessuna chiave API configurata per il fornitore: {{provider}}",
-    "customEndpointMissingFields": "Sono obbligatori un URL di base e il nome di un modello.",
-    "customEndpointNameTaken": "Hai già un endpoint con questo nome.",
-    "customEndpointNameInvalidLength": "Il nome dell'endpoint deve contenere da 1 a 50 caratteri.",
-    "customEndpointNotFound": "Endpoint personalizzato non trovato.",
-    "customEndpointIdRequired": "Seleziona quale endpoint personalizzato fornisce questo modello.",
-    "customModelNameInvalidLength": "Il nome del modello deve contenere da 1 a 200 caratteri.",
-    "customEndpointLimitReached": "Puoi salvare fino a {{max}} endpoint personalizzati. Rimuovine uno prima di aggiungerne un altro.",
-    "customEndpointStoredKeyUnreadable": "Non è più possibile leggere la chiave API salvata per questo endpoint. Inseriscila nuovamente."
+    "customInstructionsNeedConnection": "Aggiungere un modello IA in Impostazioni → IA per usare le istruzioni personalizzate."
   },
   "middleware": {
     "tooManyRequests": "Troppe richieste. Riprovare più tardi."
@@ -787,7 +776,7 @@
       "communication": "Comunicazione, PC",
       "financial-expenses": "Spese finanziarie",
       "investments": "Investimenti",
-      "business": "Business",
+      "business": "Attività Lavorativa",
       "income": "Entrate",
       "other": "Altro"
     },
@@ -807,8 +796,7 @@
         "electronics-accessories": "Hi-Tech & Informatica",
         "stationery-tools": "Ferramenta & Dotazioni Funzionali",
         "free-time": "Tempo Libero",
-        "drugstore-chemist": "Farmaci & Dispositivi Medici",
-        "gifts-joy": "Regali e divertimento"
+        "drugstore-chemist": "Farmaci & Dispositivi Medici"
       },
       "housing": {
         "rent": "Affitto",
@@ -845,8 +833,7 @@
         "gifts": "Regali",
         "charity": "Beneficenza",
         "alcohol-tobacco": "Alcolici & Tabacco",
-        "lottery-gambling": "Lotteria & Gioco d'azzardo",
-        "charity-gifts": "Beneficenza e regali"
+        "lottery-gambling": "Lotteria & Gioco d'azzardo"
       },
       "communication": {
         "phone-cell-phone": "Telefonia",
@@ -870,6 +857,11 @@
         "savings": "Risparmi",
         "collections": "Collezionismo"
       },
+      "business": {
+        "software-services": "Servizi & Software",
+        "equipment": "Dotazioni",
+        "accounting-legal": "Contabilità e Spese Legali"
+      },
       "income": {
         "wage-invoices": "Stipendio & Fatture",
         "interests-dividends": "Interessi & Dividendi",
@@ -882,11 +874,6 @@
         "refunds": "Rimborsi & Crediti",
         "freelance": "Prestazioni Occasionali",
         "gifts": "Regali"
-      },
-      "business": {
-        "software-services": "Software & services",
-        "equipment": "Equipment",
-        "accounting-legal": "Accounting & legal"
       }
     }
   },
@@ -897,6 +884,7 @@
     "summaryBaseCurrencyNotSet": "La valuta di base non è impostata. Impostare una valuta predefinita nelle impostazioni per vedere il riepilogo abbonamenti.",
     "payeeNotFoundOrNotBelongToUser": "Beneficiario non trovato o non appartenente all'utente.",
     "tagsNotFoundOrNotBelongToUser": "Una o più etichette non sono state trovate o non appartengono all'utente.",
+    "occurrencesRangeTooWide": "L'intervallo di date è troppo ampio. Scegliere un intervallo più breve.",
     "validation": {
       "autoRecord": {
         "requiresAccount": "La registrazione automatica richiede un conto su cui registrare la transazione.",
@@ -910,6 +898,11 @@
         "required": "Una frequenza personalizzata richiede un'unità e un numero di intervalli.",
         "presetConflict": "L'unità e il numero di intervalli possono essere impostati solo con la frequenza personalizzata.",
         "countOutOfRange": "Il numero di intervalli deve essere compreso tra {{min}} e {{max}} per questa unità."
+      },
+      "semiMonthly": {
+        "daysRequired": "Una pianificazione due volte al mese richiede entrambi i giorni di pagamento.",
+        "daysConflict": "I giorni di pagamento si possono impostare solo con una pianificazione due volte al mese.",
+        "daysTooClose": "I due giorni di pagamento devono essere distanti almeno {{days}} giorni, anche a febbraio."
       }
     }
   },
@@ -918,7 +911,6 @@
     "nameAlreadyExists": "Esiste già un modello di transazione con questo nome.",
     "amountRequiresAccount": "Un importo può essere salvato solo insieme a un conto.",
     "accountNotFound": "Conto non trovato o non appartenente all'utente.",
-    "accountMustBeSystem": "In un modello di transazione possono essere usati solo conti a gestione manuale.",
     "accountArchived": "I conti archiviati non possono essere usati in un modello.",
     "categoryNotFound": "Categoria non trovata o non appartenente all'utente.",
     "payeeNotFound": "Beneficiario non trovato o non appartenente all'utente.",
@@ -943,8 +935,7 @@
   },
   "brandLogos": {
     "colorRequiresInitials": "Un colore di sfondo richiede lettere o un'icona.",
-    "slotsExclusive": "Scegliere un solo tipo di logo: marchio, lettere, icona o immagine.",
-    "domainAndInitialsExclusive": "Non puoi impostare contemporaneamente un logo del marchio e lettere personalizzate."
+    "slotsExclusive": "Scegliere un solo tipo di logo: marchio, lettere, icona o immagine."
   },
   "logoImages": {
     "invalidImage": "Il file non è un'immagine PNG, JPEG o WebP.",
@@ -1047,6 +1038,16 @@
   "backgroundJobs": {
     "notFound": "Questa attività non è più in esecuzione: il server potrebbe essere stato riavviato. Riprovare."
   },
+  "webPush": {
+    "notConfigured": "Le notifiche del browser non sono configurate su questo server",
+    "endpointNotAllowed": "Questo endpoint push non è consentito",
+    "invalidKeys": "Le chiavi della sottoscrizione push non sono valide",
+    "subscriptionNotFound": "Sottoscrizione push non trovata",
+    "endpointInUse": "Questo endpoint push appartiene già a un altro profilo",
+    "testTitle": "MoneyMatter",
+    "testBody": "Le notifiche del browser funzionano su questo dispositivo.",
+    "fallbackTitle": "MoneyMatter"
+  },
   "gifts": {
     "invalidCode": "Questo codice regalo non è valido. Verificare che non contenga errori di battitura.",
     "alreadyRedeemed": "Questo codice regalo è già stato riscattato.",
@@ -1066,6 +1067,12 @@
     }
   },
   "onboardingSetup": {
-    "alreadyCompleted": "Setup has already been completed."
+    "alreadyCompleted": "La configurazione è già stata completata."
+  },
+  "emails": {
+    "footer": {
+      "notificationSettings": "Impostazioni delle notifiche",
+      "help": "Aiuto"
+    }
   }
 }

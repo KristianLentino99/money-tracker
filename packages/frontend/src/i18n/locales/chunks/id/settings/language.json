@@ -8,11 +8,14 @@
         "hint": "Translated by volunteers on Crowdin. Anything not translated yet is shown in English."
       },
       "contribute": {
-        "title": "Missing or wrong translations?",
-        "description": "Community languages are translated on Crowdin. You can request a new language, suggest corrections, or translate strings yourself – no coding required.",
-        "requestNote": "Prefer not to use Crowdin? Request a language on our {boardLink}.",
-        "requestNoteLink": "feature board",
-        "action": "Contribute on Crowdin"
+        "title": "Terjemahan hilang atau salah?",
+        "description": "Setiap bahasa selain bahasa Inggris diterjemahkan oleh komunitas di Crowdin. Anda dapat meminta bahasa baru, menyarankan koreksi, atau menerjemahkan string sendiri – tidak perlu keahlian coding.",
+        "requestNote": "Tidak ingin menggunakan Crowdin? Minta bahasa di {boardLink} kami.",
+        "requestNoteLink": "papan fitur",
+        "action": "Berkontribusi di Crowdin"
+      },
+      "region": {
+        "title": "Region"
       }
     }
   }

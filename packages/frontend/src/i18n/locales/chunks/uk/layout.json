@@ -13,7 +13,12 @@
     "optimizations": "Оптимізація",
     "automations": "Автоматизації",
     "accountDetails": "Деталі рахунку",
+    "helpAndDocs": "Довідка та документація",
+    "community": "Спільнота",
     "logout": "Вийти",
+    "appVersion": "Версія застосунку {version}",
+    "updateAvailable": "Доступне оновлення",
+    "updateToVersion": "Оновлення · {version}",
     "settings": "Налаштування",
     "planned": {
       "planned": "Планування",
@@ -22,14 +27,9 @@
       "goals": "Цілі"
     },
     "venture": "Венчур",
-    "helpAndDocs": "Довідка та документація",
-    "appVersion": "Версія застосунку {version}",
-    "home": "Home",
-    "more": "More",
     "budget": "Бюджет",
-    "updateAvailable": "Доступне оновлення",
-    "updateToVersion": "Оновлення · {version}",
-    "community": "Спільнота"
+    "home": "Home",
+    "more": "More"
   },
   "sidebar": {
     "collapse": "Згорнути бічну панель",
@@ -73,17 +73,23 @@
   "header": {
     "add": "Додати",
     "importData": "Імпорт даних",
+    "moreActions": "Інші способи додати дані",
+    "importDataHint": "CSV-файл або банківська виписка",
+    "attachInvoice": "Прикріпити інвойс",
+    "attachInvoiceHint": "Ми знайдемо транзакцію, до якої він належить",
     "language": "Мова",
     "newTransaction": "Нова транзакція",
     "settings": "Налаштування",
+    "feedback": "Надіслати відгук",
+    "support": "Підтримати",
     "sync": {
       "syncing": "Синхронізація",
       "synchronizing": "Синхронізація...",
       "syncedTime": "Синхронізовано {time}",
+      "connectBank": "Підключити банк",
       "syncingAccounts": "Синхронізація {count} рахунку | Синхронізація {count} рахунків | Синхронізація {count} рахунків",
       "stuck": "Синхронізація зависла",
-      "failed": "Синхронізацію не вдалося виконати, деякі рахунки потребують уваги",
-      "connectBank": "Підключити банк"
+      "failed": "Синхронізацію не вдалося виконати, деякі рахунки потребують уваги"
     },
     "categorization": {
       "title": "AI-категоризація",
@@ -97,17 +103,46 @@
       "queued": "Очікує на початок...",
       "transactions": "транзакцій"
     },
-    "moreActions": "Інші способи додати дані",
-    "importDataHint": "CSV-файл або банківська виписка",
-    "attachInvoice": "Прикріпити інвойс",
-    "attachInvoiceHint": "Ми знайдемо транзакцію, до якої він належить",
-    "feedback": "Надіслати відгук",
-    "support": "Підтримати"
+    "holidayMode": {
+      "toggle": "Святковий режим",
+      "playMusic": "Увімкнути музику",
+      "pauseMusic": "Призупинити музику"
+    }
   },
   "themeSelector": {
     "light": "Світла",
     "dark": "Темна",
     "system": "Системна"
+  },
+  "feedback": {
+    "dialog": {
+      "title": "Залишити відгук",
+      "description": "Розкажіть, що працює, а що ні.",
+      "typeLabel": "Тип",
+      "typePlaceholder": "Виберіть тип",
+      "types": {
+        "bug": "Щось не працює",
+        "featureRequest": "Хочу нову функцію",
+        "other": "Щось інше"
+      },
+      "docsHint": "Не впевнені, як щось працює? Спершу перегляньте {link}.",
+      "docsHintLink": "документацію",
+      "messageLabel": "Ваш відгук",
+      "messagePlaceholder": "Що сталося, або що б ви хотіли бачити?",
+      "messageRequired": "Будь ласка, напишіть повідомлення перед надсиланням.",
+      "submit": "Надіслати",
+      "thanks": "Дякуємо, ми читаємо кожне повідомлення.",
+      "unavailable": "Наразі надсилання недоступне. Скористайтеся дошкою нижче.",
+      "or": "або",
+      "reddit": {
+        "title": "Запитайте спільноту на Reddit",
+        "description": "Отримуйте допомогу від інших користувачів, діліться тим, як ви все налаштували, і стежте за оновленнями."
+      },
+      "board": {
+        "title": "Опублікуйте на публічній дошці",
+        "description": "Голосуйте за ідеї інших, дивіться, що вже заплановано, та отримайте відповідь на свою."
+      }
+    }
   },
   "syncStatusTooltip": {
     "title": "Статус синхронізації банків",
@@ -128,6 +163,7 @@
     "neverSynced": "Ніколи не синхронізувалося",
     "syncNowButton": "Синхронізувати зараз",
     "noBankAccounts": "Немає підключених банківських рахунків",
+    "connectButton": "Підключити",
     "retrySyncButton": "Повторити синхронізацію",
     "manageConnectionsButton": "Керувати підключеннями",
     "needsReauthTitle": "Підключення потребують перепідключення",
@@ -143,8 +179,7 @@
       "weeksAgo": "{count} тиждень тому | {count} тижні тому | {count} тижнів тому",
       "monthsAgo": "{count} місяць тому | {count} місяці тому | {count} місяців тому",
       "yearsAgo": "{count} рік тому | {count} роки тому | {count} років тому"
-    },
-    "connectButton": "Підключити"
+    }
   },
   "banners": {
     "recoveryMethod": {
@@ -187,6 +222,10 @@
       "createManualAccount": {
         "title": "Створити ручний рахунок",
         "description": "Відстежуйте готівку, заощадження або будь-який рахунок вручну"
+      },
+      "connectBank": {
+        "title": "Підключити ваш банк",
+        "description": "Автоматично синхронізуйте транзакції з вашого банку"
       },
       "divider": "або імпортуйте існуючі дані",
       "importFile": {
@@ -254,6 +293,10 @@
             "title": "Створіть тег",
             "description": "Додавайте теги до групування пов'язаних транзакцій"
           },
+          "create-budget": {
+            "title": "Встановіть трекер",
+            "description": "Створіть ліміти витрат для категорій"
+          },
           "create-subscription": {
             "title": "Створіть регулярний платіж",
             "description": "Налаштуйте регулярні платежі, щоб відстежувати ваші підписки"
@@ -265,6 +308,10 @@
           "setup-tag-reminder": {
             "title": "Встановіть нагадування для тегу",
             "description": "Отримувайте сповіщення про регулярні витрати"
+          },
+          "connect-bank": {
+            "title": "Підключіть банківський рахунок",
+            "description": "Синхронізуйте транзакції автоматично"
           },
           "import-csv": {
             "title": "Імпортуйте з будь-якого текстового джерела",
@@ -293,14 +340,6 @@
           "share-account": {
             "title": "Поділитися рахунком",
             "description": "Відкрийте будь-який рахунок та скористайтеся дією «Поділитися», щоб надати окремому користувачу доступ для перегляду чи редагування."
-          },
-          "create-budget": {
-            "title": "Встановіть трекер",
-            "description": "Створіть ліміти витрат для категорій"
-          },
-          "connect-bank": {
-            "title": "Підключіть банківський рахунок",
-            "description": "Синхронізуйте транзакції автоматично"
           }
         },
         "ui": {
@@ -315,51 +354,6 @@
           "progressText": "{completed} з {total} завершено",
           "categoryProgress": "{completed} з {total} виконано"
         }
-      },
-      "connectBank": {
-        "title": "Підключити ваш банк",
-        "description": "Автоматично синхронізуйте транзакції з вашого банку"
-      }
-    }
-  },
-  "mobileHubs": {
-    "accounts": {
-      "title": "Accounts",
-      "description": "Manage accounts, loans, investments, and venture assets."
-    },
-    "more": {
-      "title": "More",
-      "description": "Explore insights, planning tools, imports, and settings."
-    },
-    "addTransaction": "Add transaction"
-  },
-  "feedback": {
-    "dialog": {
-      "title": "Залишити відгук",
-      "description": "Розкажіть, що працює, а що ні.",
-      "typeLabel": "Тип",
-      "typePlaceholder": "Виберіть тип",
-      "types": {
-        "bug": "Щось не працює",
-        "featureRequest": "Хочу нову функцію",
-        "other": "Щось інше"
-      },
-      "docsHint": "Не впевнені, як щось працює? Спершу перегляньте {link}.",
-      "docsHintLink": "документацію",
-      "messageLabel": "Ваш відгук",
-      "messagePlaceholder": "Що сталося, або що б ви хотіли бачити?",
-      "messageRequired": "Будь ласка, напишіть повідомлення перед надсиланням.",
-      "submit": "Надіслати",
-      "thanks": "Дякуємо, ми читаємо кожне повідомлення.",
-      "unavailable": "Наразі надсилання недоступне. Скористайтеся дошкою нижче.",
-      "or": "або",
-      "reddit": {
-        "title": "Запитайте спільноту на Reddit",
-        "description": "Отримуйте допомогу від інших користувачів, діліться тим, як ви все налаштували, і стежте за оновленнями."
-      },
-      "board": {
-        "title": "Опублікуйте на публічній дошці",
-        "description": "Голосуйте за ідеї інших, дивіться, що вже заплановано, та отримайте відповідь на свою."
       }
     }
   }

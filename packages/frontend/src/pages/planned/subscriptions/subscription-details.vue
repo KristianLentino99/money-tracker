@@ -19,12 +19,11 @@ import Button from '@/components/lib/ui/button/Button.vue';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/lib/ui/popover';
 import { DesktopOnlyTooltip } from '@/components/lib/ui/tooltip';
 import { useNotificationCenter } from '@/components/notification-center';
-import PickTransactionDialog from '@/components/dialogs/pick-transaction-dialog.vue';
 import TransactionDetailsModal from '@/components/transactions-list/transaction-details-modal.vue';
 import { useManageTransactionDialog } from '@/components/transactions-list/use-manage-transaction-dialog';
 import TransactionRecord from '@/components/transactions-list/transaction-record.vue';
 import { usePayeeLookup } from '@/composable/data-queries/payees';
-import { useInvalidateSubscriptionQueries } from '@/composable/data-queries/subscriptions';
+import { isSubscriptionChangeQuery, useInvalidateSubscriptionQueries } from '@/composable/data-queries/subscriptions';
 import { CUSTOM_BREAKPOINTS, useWindowBreakpoints } from '@/composable/window-breakpoints';
 import { useFormatCurrency } from '@/composable/formatters';
 import { ApiErrorResponseError, isNotFoundError } from '@/js/errors';
@@ -42,6 +41,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { useNow } from '@vueuse/core';
 import { format, parseISO } from 'date-fns';
 import {
+  CalendarClockIcon,
   CheckIcon,
   CirclePauseIcon,
   EditIcon,
@@ -67,8 +67,10 @@ import EditBasicsDialog from './components/edit-basics-dialog.vue';
 import EditOrganizeDialog from './components/edit-organize-dialog.vue';
 import EditScheduleDialog from './components/edit-schedule-dialog.vue';
 import LinkedTransactionsSection from './components/linked-transactions-section.vue';
+import MovePeriodDialog from './components/move-period-dialog.vue';
 import SubscriptionMarkPaidDialog from './components/subscription-mark-paid-dialog.vue';
 import SubscriptionTypeBadge from './components/subscription-type-badge.vue';
+import { getMovedFrom, getPeriodMoveWindow, isConsumed } from './period-schedule';
 import { daysUntilDue, hasUpcomingDue } from './subscription-due-status';
 import { formatFrequency, getTransactionTypePrefix, getTransactionTypeStyles } from './utils';
 
@@ -124,11 +126,9 @@ const isAutomationEditorOpen = ref(false);
 const isOrganizeEditorOpen = ref(false);
 const isDeleteDialogOpen = ref(false);
 const isSuggestDialogOpen = ref(false);
-const isLinkTransactionDialogOpen = ref(false);
 const suggestedMatches = ref<TransactionModel[]>([]);
 const selectedSuggestionIds = ref<Set<string>>(new Set());
 const isSuggestLoading = ref(false);
-const isLinkTransactionLoading = ref(false);
 
 const invalidateSubscriptionQueries = useInvalidateSubscriptionQueries();
 
@@ -153,6 +153,7 @@ const handleDelete = async () => {
     await deleteSubscription({ id: subscriptionId.value });
     queryClient.invalidateQueries({ queryKey: VUE_QUERY_CACHE_KEYS.subscriptionsList });
     queryClient.invalidateQueries({ queryKey: VUE_QUERY_CACHE_KEYS.subscriptionsSummary });
+    queryClient.invalidateQueries({ predicate: isSubscriptionChangeQuery });
     addSuccessNotification(t('planned.subscriptions.deleteSuccess'));
     router.push({ name: ROUTES_NAMES.plannedSubscriptions });
   } catch {
@@ -200,26 +201,6 @@ const handleLinkSelected = async () => {
     addErrorNotification(t('planned.subscriptions.linkError'));
   }
 };
-
-const handleLinkTransaction = async (tx: TransactionModel) => {
-  if (isLinkTransactionLoading.value) return;
-  isLinkTransactionLoading.value = true;
-  try {
-    await linkTransactionsToSubscription({
-      id: subscriptionId.value,
-      transactionIds: [tx.id],
-    });
-    invalidateQueries();
-    isLinkTransactionDialogOpen.value = false;
-    addSuccessNotification(t('planned.subscriptions.linkSuccess'));
-  } catch {
-    addErrorNotification(t('planned.subscriptions.linkError'));
-  } finally {
-    isLinkTransactionLoading.value = false;
-  }
-};
-
-const linkedTransactionIds = computed(() => subscription.value?.transactions?.map(({ id }) => id) ?? []);
 
 const hasMatchingRules = computed(() => {
   return (subscription.value?.matchingRules?.rules?.length ?? 0) > 0;
@@ -399,20 +380,13 @@ function isStatusActionable({ status }: { status: string }): boolean {
   return status === SUBSCRIPTION_PERIOD_STATUSES.upcoming || status === SUBSCRIPTION_PERIOD_STATUSES.overdue;
 }
 
-function isStatusRevertable({ status }: { status: string }): boolean {
-  return status === SUBSCRIPTION_PERIOD_STATUSES.paid || status === SUBSCRIPTION_PERIOD_STATUSES.skipped;
-}
-
 // Mark paid dialog
 const markPaidRef = ref<InstanceType<typeof SubscriptionMarkPaidDialog>>();
 const isMarkingPaid = computed(() => markPaidRef.value?.isPending ?? false);
 
 function payPeriod({ periodId }: { periodId: string }) {
   if (!subscription.value) return;
-  markPaidRef.value?.triggerPay({
-    subscription: subscription.value,
-    periodId,
-  });
+  markPaidRef.value?.triggerPay({ subscription: subscription.value, periodId });
 }
 
 // Skip period
@@ -430,6 +404,20 @@ const { mutate: skipMutation, isPending: isSkipping } = useMutation({
     addErrorNotification(message ?? t('planned.subscriptions.periods.notifications.skipFailed'));
   },
 });
+
+// Move period
+const isMoveDialogOpen = ref(false);
+/** Hidden when no day is free, as for a payment overdue past the date of the next one. */
+const canMoveUpcoming = computed(() => {
+  const period = upcomingPeriod.value;
+  if (!period || !subscription.value) return false;
+  const { min, max, planned } = getPeriodMoveWindow({ subscription: subscription.value, period, now: now.value });
+  return min <= max || planned !== period.dueDate;
+});
+
+const movedFrom = ({ period }: { period: SubscriptionPeriodModel }) =>
+  getMovedFrom({ period, weekendShift: subscription.value?.weekendShift ?? null });
+const upcomingMovedFrom = computed(() => upcomingPeriod.value && movedFrom({ period: upcomingPeriod.value }));
 
 // Unlink period transaction
 const { mutate: unlinkPeriodMutation, isPending: isUnlinkingPeriod } = useMutation({
@@ -563,7 +551,7 @@ async function openTransaction({ transactionId }: { transactionId: string }) {
               : $t('planned.subscriptions.resumeSubscription')
           }}
         </Button>
-        <Button variant="destructive" size="sm" @click="isDeleteDialogOpen = true">
+        <Button variant="outline-destructive" size="sm" @click="isDeleteDialogOpen = true">
           <Trash2Icon class="size-4" />
           {{ $t('planned.subscriptions.deleteSubscription') }}
         </Button>
@@ -884,9 +872,23 @@ async function openTransaction({ transactionId }: { transactionId: string }) {
                 })
               }}
             </template>
+            <span v-if="upcomingMovedFrom" class="text-muted-foreground">
+              ·
+              {{
+                $t('planned.subscriptions.periods.movedFrom', {
+                  date: format(parseISO(upcomingMovedFrom), 'MMM d'),
+                })
+              }}
+            </span>
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <DesktopOnlyTooltip v-if="canMoveUpcoming" :content="$t('planned.subscriptions.periods.tooltips.move')">
+            <Button variant="ghost" size="sm" :disabled="isPeriodActionPending" @click="isMoveDialogOpen = true">
+              <CalendarClockIcon class="size-4" />
+              {{ $t('planned.subscriptions.periods.actions.move') }}
+            </Button>
+          </DesktopOnlyTooltip>
           <DesktopOnlyTooltip :content="$t('planned.subscriptions.periods.tooltips.skip')">
             <Button
               variant="ghost"
@@ -944,6 +946,13 @@ async function openTransaction({ transactionId }: { transactionId: string }) {
                 <div>
                   <p class="text-sm font-medium">
                     {{ $t('planned.subscriptions.periods.dueOn', { date: period.dueDate }) }}
+                  </p>
+                  <p v-if="movedFrom({ period })" class="text-muted-foreground text-xs">
+                    {{
+                      $t('planned.subscriptions.periods.movedFrom', {
+                        date: format(parseISO(movedFrom({ period })!), 'PP'),
+                      })
+                    }}
                   </p>
                   <p v-if="period.paidAt" class="text-muted-foreground text-xs">
                     {{ $t('planned.subscriptions.periods.paidAt', { date: format(new Date(period.paidAt), 'PP') }) }}
@@ -1014,7 +1023,7 @@ async function openTransaction({ transactionId }: { transactionId: string }) {
                   </Button>
                 </DesktopOnlyTooltip>
                 <DesktopOnlyTooltip
-                  v-if="isStatusRevertable({ status: period.status })"
+                  v-if="isConsumed(period)"
                   :content="$t('planned.subscriptions.periods.tooltips.revert')"
                 >
                   <Button variant="ghost" size="sm" :disabled="isPeriodActionPending" @click="revertTarget = period">
@@ -1030,7 +1039,6 @@ async function openTransaction({ transactionId }: { transactionId: string }) {
 
     <LinkedTransactionsSection
       :subscription="subscription"
-      @link-transaction="isLinkTransactionDialogOpen = true"
       @suggest-matches="handleSuggestMatches"
       @open-automation="isAutomationEditorOpen = true"
     />
@@ -1041,11 +1049,12 @@ async function openTransaction({ transactionId }: { transactionId: string }) {
     <EditAutomationDialog v-model:open="isAutomationEditorOpen" :subscription="subscription" />
     <EditOrganizeDialog v-model:open="isOrganizeEditorOpen" :subscription="subscription" />
 
-    <PickTransactionDialog
-      v-model:open="isLinkTransactionDialogOpen"
-      :transaction-type="subscription.transactionType"
-      :exclude-ids="linkedTransactionIds"
-      @select="(tx) => handleLinkTransaction(tx)"
+    <MovePeriodDialog
+      v-if="upcomingPeriod"
+      v-model:open="isMoveDialogOpen"
+      :subscription="subscription"
+      :period="upcomingPeriod"
+      :now="now"
     />
 
     <!-- Delete Confirmation -->

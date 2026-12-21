@@ -5,7 +5,8 @@
 @import './calendar.css';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* A `.theme-scope-*` preview sets its own mode for its subtree. */
+@custom-variant dark (&:where(.dark *:not(.theme-scope-light, .theme-scope-light *), .dark, .theme-scope-dark, .theme-scope-dark *));
 /* Devices without hover (phones, tablets) */
 @custom-variant touch {
   @media (hover: none) {
@@ -35,10 +36,12 @@
   /* Extended breakpoints */
   --breakpoint-xxs: 390px;
   --breakpoint-xs: 550px;
+}
 
-  /* Colors using CSS custom properties */
+/* Inline, so utilities read the raw variables where they are used: a `.theme-scope-*` preview
+   that redeclares them recolors its subtree. */
+@theme inline {
   --color-border: var(--border);
-  --color-input: var(--input);
   --color-ring: var(--ring);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -82,8 +85,6 @@
   --shadow-card: var(--card-shadow);
   --shadow-button: var(--button-shadow);
 
-  --color-input-background: var(--input-background);
-
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-text: var(--success-text);
@@ -98,6 +99,12 @@
 
   --color-heart: var(--heart);
 
+  --color-holiday-tree: var(--holiday-tree);
+  --color-holiday-tree-light: var(--holiday-tree-light);
+  --color-holiday-tree-foreground: var(--holiday-tree-foreground);
+  --color-holiday-berry: var(--holiday-berry);
+  --color-holiday-ribbon: var(--holiday-ribbon);
+
   --color-loan-mortgage: var(--loan-mortgage);
   --color-loan-auto: var(--loan-auto);
   --color-loan-student: var(--loan-student);
@@ -108,6 +115,7 @@
   --color-loan-other: var(--loan-other);
   --color-loan-principal: var(--loan-principal);
   --color-loan-interest: var(--loan-interest);
+  --color-loan-charges: var(--loan-charges);
 
   --color-account-checking: var(--account-checking);
   --color-account-saving: var(--account-saving);
@@ -129,7 +137,19 @@
   --color-subscription-type-subscription: var(--subscription-type-subscription);
   --color-subscription-type-bill: var(--subscription-type-bill);
   --color-subscription-type-installment: var(--subscription-type-installment);
+}
 
+/* Not inline: the field rules below re-point these per surface and on hover. */
+@theme {
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+}
+.theme-scope-light,
+.theme-scope-dark {
+  --color-input: var(--input);
+}
+
+@theme {
   /* Border radius */
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -336,7 +356,9 @@
 }
 
 @layer base {
-  :root {
+  /* The theme-scope classes let a preview render one mode inside the app's other mode. */
+  :root,
+  .theme-scope-light {
     --font-sans:
       'Manrope Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
       'Segoe UI Symbol', 'Noto Color Emoji';
@@ -436,11 +458,18 @@
     /* Donation/support heart — a true red, distinct from the coral expense/error red */
     --heart: rgb(220, 38, 38);
 
+    /* Holiday mode decorations, the same in both themes. */
+    --holiday-tree: rgb(56, 124, 64);
+    --holiday-tree-light: rgb(74, 148, 82);
+    --holiday-tree-foreground: rgb(255, 255, 255);
+    --holiday-berry: rgb(172, 40, 40);
+    --holiday-ribbon: rgb(219, 166, 66);
+
     /*
       Per-loan-type category identity colors: one hue per loan type, shared as the single source
       behind the solid badge, the composition-bar/legend dots, and the soft tinted list-row chip so
-      a given loan type reads as the same color everywhere. `principal`/`interest` are the two fixed
-      roles of the cost-split bar (not loan types).
+      a given loan type reads as the same color everywhere. `principal`/`interest`/`charges` are the
+      fixed roles of the cost-split bar (not loan types).
     */
     --loan-mortgage: rgb(59, 130, 246);
     --loan-auto: rgb(245, 158, 11);
@@ -452,6 +481,7 @@
     --loan-other: rgb(100, 116, 139);
     --loan-principal: rgb(59, 130, 246);
     --loan-interest: rgb(245, 158, 11);
+    --loan-charges: rgb(14, 116, 144);
 
     /*
       Per-account-category identity colors: one hue per account category, sitting behind the
@@ -484,7 +514,8 @@
     --subscription-type-installment: rgb(147, 51, 234);
   }
 
-  :root.dark {
+  :root.dark,
+  .theme-scope-dark {
     --shadow-header: 0 0 10px 2px rgba(0, 0, 0, 0.1);
 
     --background: rgb(11, 9, 8);
@@ -590,6 +621,7 @@
     --loan-other: rgb(148, 163, 184);
     --loan-principal: rgb(96, 165, 250);
     --loan-interest: rgb(245, 158, 11);
+    --loan-charges: rgb(34, 211, 238);
 
     /*
       Per-account-category identity colors, brighter variants for contrast on the near-black dark

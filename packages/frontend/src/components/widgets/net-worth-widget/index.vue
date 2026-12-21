@@ -17,7 +17,8 @@ import { useI18n } from 'vue-i18n';
 
 import EmptyState from '../components/empty-state.vue';
 import ErrorState from '../components/error-state.vue';
-import LoadingState from '../components/loading-state.vue';
+import EstimatedPricesHint from '../components/estimated-prices-hint.vue';
+import NetWorthSkeleton from '../skeletons/net-worth-skeleton.vue';
 import WidgetWrapper from '../components/widget-wrapper.vue';
 import { useDashboardWidgetSize } from '../dashboard-widget-context';
 import { type NetWorthComponentKey, computeGrowthPercent, excludedComponents } from './helpers';
@@ -34,6 +35,7 @@ const props = defineProps<{
 const COMPONENT_LABEL_KEYS: Record<NetWorthComponentKey, string> = {
   ventures: 'dashboard.widgets.netWorth.components.ventures',
   vehicles: 'dashboard.widgets.netWorth.components.vehicles',
+  realAssets: 'dashboard.widgets.netWorth.components.realAssets',
   loans: 'dashboard.widgets.netWorth.components.loans',
 };
 
@@ -56,6 +58,7 @@ const {
   isFetching,
   isInitialLoading,
   isEmpty,
+  hasEstimatedPrices,
   isError,
   refetch,
 } = useNetWorthData({ selectedPeriod: () => props.selectedPeriod, settings });
@@ -142,6 +145,8 @@ const trendBars = computed(() => {
           <InfoIcon class="text-muted-foreground ml-1 size-4 cursor-help" />
         </ResponsiveTooltip>
 
+        <EstimatedPricesHint v-if="hasEstimatedPrices && !isError" />
+
         <ResponsiveTooltip
           v-if="excludedNames.length"
           :content="$t('dashboard.widgets.netWorth.excludedTooltip', { components: excludedNames.join(', ') })"
@@ -179,7 +184,7 @@ const trendBars = computed(() => {
     </template>
 
     <template v-if="isInitialLoading">
-      <LoadingState />
+      <NetWorthSkeleton />
     </template>
 
     <template v-else-if="isError">

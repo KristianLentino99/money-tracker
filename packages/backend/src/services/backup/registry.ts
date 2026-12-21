@@ -25,8 +25,10 @@ export type BackupParentScope =
   | 'accounts'
   | 'categories'
   | 'payees'
+  | 'loanDetails'
   | 'portfolios'
   | 'transactions'
+  | 'transactionSplits'
   | 'transactionGroups'
   | 'transactionTemplates'
   | 'trackers'
@@ -339,6 +341,13 @@ const TABLE_DEFS = [
 
   // tier 4
   {
+    fileName: 'loan-payment-tags',
+    model: models.LoanPaymentTags,
+    tier: 4,
+    scope: { strategy: 'viaParent', fk: 'loanDetailsId', parent: 'loanDetails' },
+    restoreMode: 'insert',
+  },
+  {
     fileName: 'transactions',
     model: models.Transactions,
     tier: 4,
@@ -628,6 +637,13 @@ const TABLE_DEFS = [
 
   // tier 6
   {
+    fileName: 'transaction-split-tags',
+    model: models.TransactionSplitTags,
+    tier: 6,
+    scope: { strategy: 'viaParent', fk: 'splitId', parent: 'transactionSplits' },
+    restoreMode: 'insert',
+  },
+  {
     fileName: 'subscription-period-notifications',
     model: models.SubscriptionPeriodNotifications,
     tier: 6,
@@ -745,6 +761,19 @@ export const BACKUP_EXCLUDED: readonly BackupExcludedDef[] = [
   {
     model: models.FeatureUsages,
     reason: 'Feature-trial counters. Restoring them would hand back spent tries on every restore.',
+  },
+  {
+    model: models.UserActiveDays,
+    reason: "Server-side activity log for this server's own jobs, not data the user owns.",
+  },
+  {
+    model: models.UserFeedbackEmails,
+    reason: 'Record of feedback emails this server sent; restoring it elsewhere means nothing there.',
+  },
+  {
+    model: models.PushSubscriptions,
+    reason:
+      "Device-bound push endpoints and keys tied to one browser profile and this instance's VAPID key; restored elsewhere they would push to dead or foreign devices.",
   },
 ];
 

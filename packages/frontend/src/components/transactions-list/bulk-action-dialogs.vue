@@ -27,6 +27,7 @@ const {
   handleLinkToRecurringPayment,
   bulkUpdateMutation,
   bulkDeleteMutation,
+  getBulkTarget,
   handleBulkApply,
   handleBulkDelete,
 } = props.actions;
@@ -37,6 +38,7 @@ const {
     v-model:open="isBulkEditDialogOpen"
     :selected-count="selectedCount"
     :is-loading="bulkUpdateMutation.isPending.value"
+    :get-bulk-target="getBulkTarget"
     @apply="handleBulkApply"
   />
 

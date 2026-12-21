@@ -43,14 +43,16 @@ const handleDeleteAccount = async () => {
   isDeleting.value = true;
   try {
     await deleteUserAccount();
-    addSuccessNotification(t('settings.security.deleteAccount.notifications.success'));
-    authStore.logout();
-    router.push({ name: ROUTES_NAMES.signIn });
   } catch {
     addErrorNotification(t('settings.security.deleteAccount.notifications.failed'));
+    return;
   } finally {
     isDeleting.value = false;
   }
+
+  addSuccessNotification(t('settings.security.deleteAccount.notifications.success'));
+  await authStore.logout({ disablePush: true });
+  router.push({ name: ROUTES_NAMES.signIn });
 };
 
 const handleOpenChange = (open: boolean) => {
@@ -69,7 +71,13 @@ const handleOpenChange = (open: boolean) => {
       </i18n-t>
     </template>
 
-    <Button variant="destructive" size="sm" class="shrink-0" :disabled="isDeleting" @click="isDialogOpen = true">
+    <Button
+      variant="outline-destructive"
+      size="sm"
+      class="shrink-0"
+      :disabled="isDeleting"
+      @click="isDialogOpen = true"
+    >
       <Loader2Icon v-if="isDeleting" class="size-4 animate-spin" />
       {{
         isDeleting

@@ -16,7 +16,7 @@ export const updateTransactionTool = defineTool({
   toolset: 'core',
   access: 'write',
   description:
-    'Update an existing transaction by ID. All fields except id are optional — only provide what you want to change. Pass tagIds: null to clear all tags, or tagIds: [] to do the same. Pass splits: null to clear all splits. Use payeeId to link an existing payee, or payeeId: null to clear it. Use originalAmount + originalCurrencyCode to record what the purchase cost in its invoice currency when that differs from the account currency. Use paymentLegs to change which accounts a multi-account payment is paid from.',
+    'Update an existing transaction by ID. Send only the fields to change. tagIds: null or [] clears all tags. Pass splits: null to clear all splits. Use payeeId to link an existing payee, or payeeId: null to clear it. Use originalAmount + originalCurrencyCode for the cost in an invoice currency other than the account currency. Use paymentLegs to change which accounts a multi-account payment is paid from.',
   input: {
     id: recordId().describe('ID of the transaction to update'),
     accountId: shape.accountId.describe('Move transaction to a different account'),
@@ -38,13 +38,13 @@ export const updateTransactionTool = defineTool({
     note: shape.note.describe('New note. Pass null to clear'),
     destinationAccountId: shape.destinationAccountId.describe('For transfers: new destination account ID'),
     destinationAmount: shape.destinationAmount.describe(
-      'For transfers: new amount received in destination account (decimal, greater than 0)',
+      'For transfers: new amount received in destination account (decimal, > 0, except 0 for an interest-only same-currency loan payment). On a loan payment: the principal, as in create_transaction',
     ),
     destinationTransactionId: shape.destinationTransactionId.describe(
       'For transfers: link to an existing destination transaction',
     ),
     splits: shape.splits.describe(
-      'Replace splits. Pass null or empty array to clear all splits. Each item: { categoryId, amount (decimal, greater than 0), note (optional) }',
+      'Replace splits. Pass null or empty array to clear all splits. Each item: { categoryId, amount (decimal, greater than 0), note, tagIds (optional; omitted keeps, [] clears) }',
     ),
     tagIds: shape.tagIds.describe('Replace tags. Pass null or empty array to clear all tags'),
     payeeId: shape.payeeId.describe('ID of an existing payee to link (from get_payees). Pass null to clear the payee'),
@@ -77,6 +77,8 @@ export const updateTransactionTool = defineTool({
     excludeFromAssetTotals: shape.excludeFromAssetTotals.describe(
       "true leaves a linked row out of its asset's money in and out totals. Needs a linkedAssetId; changing the link resets it to false",
     ),
+    countPrincipalAsSpending: shape.countPrincipalAsSpending.describe('As in create_transaction'),
+    loanInterest: shape.loanInterest.describe('Loan payment interest as in create_transaction; null clears it'),
   },
   run: async ({ userId, args }) => {
     const { id, ...fields } = args;
@@ -104,6 +106,7 @@ export const updateTransactionTool = defineTool({
               categoryId: s.categoryId,
               amount: Money.fromDecimal(s.amount),
               note: s.note,
+              tagIds: s.tagIds,
             })),
       tagIds: body.tagIds,
       originalAmount: body.originalAmount != null ? Money.fromDecimal(body.originalAmount) : body.originalAmount,
@@ -116,6 +119,10 @@ export const updateTransactionTool = defineTool({
       isForecastOnly: body.isForecastOnly,
       excludeFromStats: body.excludeFromStats,
       excludeFromAssetTotals: body.excludeFromAssetTotals,
+      countPrincipalAsSpending: body.countPrincipalAsSpending,
+      ...(body.loanInterest !== undefined
+        ? { loanInterest: body.loanInterest === null ? null : Money.fromDecimal(body.loanInterest) }
+        : {}),
       // null clears the link, so only an omitted payeeId is left out
       ...(body.payeeId !== undefined ? { payeeId: body.payeeId } : {}),
       ...(body.linkedAssetId !== undefined ? { linkedAssetId: body.linkedAssetId } : {}),

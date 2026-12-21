@@ -26,6 +26,7 @@
       <InputField
         v-model="form.amountThreshold"
         type="number"
+        only-positive
         :decimals="baseCurrencyDecimals"
         :label="$t('settings.tags.reminders.form.amountThreshold')"
         :placeholder="$t('settings.tags.reminders.form.amountThresholdPlaceholder')"
@@ -83,7 +84,7 @@
     <div class="mt-2 flex items-center" :class="isEditMode ? 'justify-between' : 'justify-end'">
       <AlertDialog v-if="isEditMode">
         <AlertDialogTrigger as-child>
-          <Button type="button" variant="destructive" :disabled="isSubmitting">
+          <Button type="button" variant="soft-destructive" :disabled="isSubmitting">
             {{ $t('common.actions.delete') }}
           </Button>
         </AlertDialogTrigger>

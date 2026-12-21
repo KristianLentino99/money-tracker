@@ -1,8 +1,13 @@
 {
   "settings": {
     "general": {
-      "title": "Všeobecné",
-      "description": "Nastavte, ako sa vaše finančné údaje počítajú a zobrazujú v celej aplikácii.",
+      "sections": {
+        "budget": "Rozpočet a zostatky",
+        "categories": "Kategórie",
+        "transactions": "Transakcie",
+        "accounts": "Zoznamy účtov",
+        "other": "Ostatné"
+      },
       "creditLimit": {
         "label": "Zahrnúť úverové limity do zostatku",
         "description": "Keď je zapnuté, úverové limity sa v štatistikách a v grafe vývoja zostatku odpočítajú od zostatkov na účtoch. Zobrazí sa tak vaša skutočná finančná pozícia namiesto dostupného úveru.",
@@ -14,6 +19,13 @@
         "description": "Deň v mesiaci, ktorým začína vaše výplatné obdobie. Predvolené obdobie na nástenke trvá od tohto dňa do dňa pred ním v nasledujúcom mesiaci.",
         "placeholder": "Vyberte deň",
         "successNotification": "Začiatok výplatného obdobia aktualizovaný"
+      },
+      "timezone": {
+        "label": "Časové pásmo",
+        "description": "Určuje, na ktorý deň pripadnú transakcie synchronizované z banky aj zadané ručne, pripomienky a analytika.",
+        "placeholder": "Vyberte časové pásmo",
+        "successNotification": "Časové pásmo aktualizované",
+        "errorNotification": "Časové pásmo sa nepodarilo aktualizovať"
       },
       "unrealizedLossAlert": {
         "label": "Upozornenia na nerealizovanú stratu",
@@ -106,6 +118,11 @@
         "successNotification": "Nastavenie nadchádzajúcich transakcií aktualizované",
         "errorNotification": "Nastavenie nadchádzajúcich transakcií sa nepodarilo aktualizovať"
       },
+      "forceIncludeScheduled": {
+        "label": "Zahrnúť naplánované transakcie do všetkých widgetov",
+        "description": "Widgety na nástenke započítavajú plánované transakcie a opakované platby. Tempo výdavkov má vlastné nastavenie.",
+        "successNotification": "Nastavenie uložené"
+      },
       "transactionFields": {
         "label": "Voliteľné polia transakcie",
         "description": "Pre tieto polia ponúknite vo formulári transakcie tlačidlo na rýchle pridanie. Pole, ktoré už má hodnotu, sa zobrazuje vždy.",
@@ -157,6 +174,14 @@
         "errorNotification": "Failed to update tax categories"
       }
     },
+    "transactions": {
+      "title": "Transakcie a rozpočty",
+      "description": "Predvolené hodnoty pre nové transakcie, kategórie a obdobia rozpočtu."
+    },
+    "bankSync": {
+      "title": "Banková synchronizácia",
+      "description": "Ako sa importujú a párujú transakcie z prepojených bánk."
+    },
     "notifications": {
       "title": "Oznámenia",
       "description": "Vyberte, ktoré upozornenia sa k vám dostanú a kde.",
@@ -164,7 +189,8 @@
       "channels": {
         "inApp": "V aplikácíí",
         "push": "Push (aplikácia pre iOS)",
-        "email": "E-mail"
+        "email": "E-mail",
+        "browser": "Prehliadač"
       },
       "categories": {
         "watchlistAlerts": {
@@ -178,6 +204,10 @@
         "invitations": {
           "label": "Pozvánky",
           "description": "Keď s vami niekto zdieľa účet, sledovač alebo domácnosť."
+        },
+        "appUpdates": {
+          "label": "Aktualizácie aplikácie",
+          "description": "Novinky po každom vydaní."
         }
       }
     }

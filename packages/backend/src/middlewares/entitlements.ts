@@ -28,7 +28,7 @@ const READ_ONLY_ROUTES = new Set([
   'DELETE /user/delete',
 ]);
 
-const READ_ONLY_PREFIXES = ['/billing/', '/auth/', '/tests/', '/admin/'];
+const READ_ONLY_PREFIXES = ['/billing/', '/auth/', '/tests/', '/admin/', '/push/'];
 
 const NOTIFICATION_CLEAR = /^\/notifications\/[^/]+\/(read|dismiss)$/;
 
@@ -93,14 +93,18 @@ export const requireFeatureOrTrial =
     }
   };
 
+/** The request path without the query string and the `API_PREFIX`. */
+export const getApiPath = ({ req }: { req: Request }): string => {
+  const url = req.originalUrl.split('?')[0]!;
+  return url.startsWith(API_PREFIX) ? url.slice(API_PREFIX.length) : url;
+};
+
 /** Runs inside `authenticateSession`: non-GET requests from a read-only user get 402. */
 export const enforceReadOnly = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     if (!WRITE_METHODS.includes(req.method as WriteMethod)) return next();
 
-    const url = req.originalUrl.split('?')[0]!;
-    const path = url.startsWith(API_PREFIX) ? url.slice(API_PREFIX.length) : url;
-    if (isReadOnlyAllowed({ method: req.method, path })) return next();
+    if (isReadOnlyAllowed({ method: req.method, path: getApiPath({ req }) })) return next();
 
     const { readOnly, subscriptions } = await getRequestEntitlements({ req });
     if (readOnly) {

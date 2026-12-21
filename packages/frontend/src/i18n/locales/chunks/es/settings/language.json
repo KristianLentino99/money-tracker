@@ -8,11 +8,14 @@
         "hint": "Traducido por voluntarios en Crowdin. Todo lo que aún no se ha traducido se muestra en inglés."
       },
       "contribute": {
-        "title": "Missing or wrong translations?",
-        "description": "Community languages are translated on Crowdin. You can request a new language, suggest corrections, or translate strings yourself – no coding required.",
-        "requestNote": "Prefer not to use Crowdin? Request a language on our {boardLink}.",
-        "requestNoteLink": "feature board",
-        "action": "Contribute on Crowdin"
+        "title": "¿Traducciones faltantes o incorrectas?",
+        "description": "Todos los idiomas excepto el inglés son traducidos por la comunidad en Crowdin. Puede solicitar un nuevo idioma, sugerir correcciones o traducir cadenas usted mismo — no se requieren conocimientos de programación.",
+        "requestNote": "¿Prefiere no usar Crowdin? Solicite un idioma en nuestro {boardLink}.",
+        "requestNoteLink": "tablón de sugerencias",
+        "action": "Colaborar en Crowdin"
+      },
+      "region": {
+        "title": "Region"
       }
     }
   }

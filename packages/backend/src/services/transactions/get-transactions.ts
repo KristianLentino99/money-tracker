@@ -1,4 +1,7 @@
+import { type LegFilters, hasLegFilters } from '@bt/shared/transactions/leg-filters';
 import { BLANK_FILTER_VALUE } from '@bt/shared/types';
+import { getReportBaseCurrencyDecimals } from '@common/lib/currency-precision';
+import { Money } from '@common/types/money';
 import Accounts from '@models/accounts.model';
 import TrackerTransactions, {
   type TrackerTransactionMetadata,
@@ -7,8 +10,11 @@ import TrackerTransactions, {
 import Trackers from '@models/trackers.model';
 import * as Transactions from '@models/transactions.model';
 import Users from '@models/users.model';
+import { expandCategoryIdsWithDescendants } from '@services/categories/category-hierarchy';
+import { getAccessibleCategoryMap } from '@services/categories/get-accessible-category-map.service';
 import { getAccessibleAccountIdsForUser } from '@services/sharing/auth/get-accessible-account-ids.service';
 import { getAccessibleTrackerIdsForUser } from '@services/sharing/auth/get-accessible-tracker-ids.service';
+import { getMatchedShares } from '@services/transactions/matched-legs';
 import { attachPaymentParts } from '@services/transactions/payment-legs';
 import { attachRefundedAmounts } from '@services/tx-refunds/attach-refunded-amounts';
 import { Op } from 'sequelize';
@@ -20,7 +26,7 @@ const DEFAULT_PAGE_SIZE = 20;
 
 /** This service owns the policy axes: it resolves the caller's visible rows itself
  * (`access: 'pre-scoped'`), speaks the HTTP pagination vocabulary (`from`/`limit`), and
- * translates the endpoint's `isForecastOnly` / `excludeBalanceAdjustments` query params. */
+ * translates the endpoint's `isPlanned` / `excludeBalanceAdjustments` query params. */
 type GetTransactionsParams = Omit<
   FindWithFiltersParams,
   'access' | 'planned' | 'completeness' | 'balanceAdjustments' | 'fullShape'
@@ -29,10 +35,8 @@ type GetTransactionsParams = Omit<
   from?: number;
   limit?: number;
   /** Absent = real rows + the caller's own plans; `true` = only the caller's plans; `false` = real rows only. */
-  isForecastOnly?: boolean;
+  isPlanned?: boolean;
   excludeBalanceAdjustments?: boolean;
-  /** Whether to combine multi-account payment rows in the returned list. */
-  collapsePayments?: boolean;
   includeRefundedAmount?: boolean;
 };
 
@@ -48,9 +52,10 @@ interface TransactionAddedBy {
 /**
  * User-facing list of transactions visible to the caller.
  *
- * Visibility scope: the caller's owned accounts plus accounts shared with them via
- * accepted shares. Creator id (`transaction.userId`) is intentionally not filtered on,
- * so transactions an owner created on a shared account are visible to the recipient too.
+ * Visibility scope (PRD F8 + F14): the caller's owned accounts plus accounts shared
+ * with them via accepted shares. Creator id (`transaction.userId`) is intentionally not
+ * filtered on, so transactions an owner created on a shared account are visible to the
+ * recipient too.
  *
  * If the caller passes `accountIds`, we intersect against the accessible set: accounts
  * not in scope are silently dropped (keeping behaviour identical to the previous
@@ -73,13 +78,11 @@ export const getTransactions = async (params: GetTransactionsParams) => {
     userId,
     accountIds,
     trackerIds,
+    excludedCategoryIds,
     from,
     limit,
-    isForecastOnly,
+    isPlanned,
     excludeBalanceAdjustments,
-    // Without an account filter the list shows one row per payment; an account view needs
-    // each account's own row of a multi-account payment.
-    collapsePayments = !accountIds?.length,
     includeRefundedAmount,
     isRaw = false,
     ...rest
@@ -124,14 +127,31 @@ export const getTransactions = async (params: GetTransactionsParams) => {
     scopedAccountIds = accessibleAccounts;
   }
 
-  // `isForecastOnly: true` means "only the plans I authored": creator scope is what reproduces
+  // Without an account filter the list shows one row per payment; an account view needs
+  // each account's own row of a multi-account payment.
+  const collapsePayments = !accountIds?.length;
+
+  // Expanding excluded categories to descendants keeps newly added subcategories hidden
+  // under an excluded parent even when the caller only stored the parent id.
+  let expandedExcludedCategoryIds = excludedCategoryIds;
+  if (excludedCategoryIds?.length) {
+    const { categories, byId } = await getAccessibleCategoryMap({ userId });
+    expandedExcludedCategoryIds = expandCategoryIdsWithDescendants({
+      categoryIds: excludedCategoryIds,
+      categories,
+      byId,
+    });
+  }
+
+  // `isPlanned: true` means "only the plans I authored": creator scope is what reproduces
   // that, on top of the account/tracker ids resolved above.
   const rows = await Transactions.findWithFilters({
     ...rest,
+    excludedCategoryIds: expandedExcludedCategoryIds,
     accountIds: scopedAccountIds,
     trackerIds: scopedTrackerIds,
-    planned: isForecastOnly === undefined ? { visibleTo: userId } : isForecastOnly ? 'only' : 'exclude',
-    access: isForecastOnly === true ? { creator: userId } : 'pre-scoped',
+    planned: isPlanned === undefined ? { visibleTo: userId } : isPlanned ? 'only' : 'exclude',
+    access: isPlanned === true ? { creator: userId } : 'pre-scoped',
     // A non-finite limit is the callers' "fetch everything" sentinel and must not
     // reach Sequelize as a literal page limit.
     completeness: Number.isFinite(limit ?? DEFAULT_PAGE_SIZE)
@@ -150,6 +170,7 @@ export const getTransactions = async (params: GetTransactionsParams) => {
     accessibleAccountIds: accessibleAccounts,
   });
   if (includeRefundedAmount) await attachRefundedAmounts({ transactions });
+  if (!isRaw) await attachMatchedShares({ transactions, userId, filters: rest });
 
   if (!transactions.length || !trackerGrantsVisibility) return transactions;
 
@@ -164,6 +185,28 @@ export const getTransactions = async (params: GetTransactionsParams) => {
   // GET /transactions/:id (which surfaces `canEdit` for free from the already-resolved
   // access result) when the parent account isn't in its local `accountsRecord`.
   return attachAddedByMetadata({ transactions, trackerIds: scopedTrackerIds! });
+};
+
+const attachMatchedShares = async ({
+  transactions,
+  userId,
+  filters,
+}: {
+  transactions: Transactions.default[];
+  userId: number;
+  filters: LegFilters;
+}) => {
+  // Skips the base-currency lookup on unfiltered lists, where there are no shares to scale.
+  const decimals = hasLegFilters({ filters }) ? await getReportBaseCurrencyDecimals({ userId }) : 0;
+  const shares = await getMatchedShares({ rows: transactions.filter((tx) => tx.splits?.length), filters, decimals });
+
+  for (const tx of transactions) {
+    const share = shares.get(tx.id);
+    Object.assign(tx, {
+      matchedAmount: share?.amount ?? null,
+      matchedRefAmount: share ? Money.fromMinorUnits({ value: share.refMinor, decimals }) : null,
+    });
+  }
 };
 
 const attachAddedByMetadata = async <T extends { id: string }>({

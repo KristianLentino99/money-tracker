@@ -45,9 +45,6 @@ const allAccounts = computed(() => accountsStore.accounts ?? []);
 const getSelectedAccount = ({ rule }: { rule: SubscriptionMatchingRule }) =>
   accountsStore.accountsRecord[String(rule.value)] ?? null;
 
-const getSelectedPayeeId = ({ rule }: { rule: SubscriptionMatchingRule }): string | null =>
-  typeof rule.value === 'string' && rule.value.length > 0 ? rule.value : null;
-
 const getOperatorForField = (field: string): string => {
   switch (field) {
     case 'note':
@@ -69,8 +66,6 @@ const getDefaultValueForField = (field: string): SubscriptionMatchingRule['value
       return TRANSACTION_TYPES.expense;
     case 'accountId':
       return 0;
-    case 'payeeId':
-      return '';
     default:
       return '';
   }
@@ -277,9 +272,9 @@ const updateAmountMax = ({ index, rule, v }: { index: number; rule: Subscription
 
       <template v-else-if="rule.field === 'payeeId'">
         <PayeeSelectField
-          :model-value="getSelectedPayeeId({ rule })"
+          :model-value="(rule.value as string) || null"
           :label="$t('planned.subscriptions.rules.fieldOptions.payee')"
-          :placeholder="$t('planned.subscriptions.rules.payeePlaceholder')"
+          :placeholder="$t('planned.subscriptions.form.payeePlaceholder')"
           @update:model-value="(payeeId: string | null) => updateRuleValue({ index, value: payeeId ?? '' })"
         />
       </template>

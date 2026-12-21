@@ -11,7 +11,7 @@ import {
   TRANSACTION_TYPES,
   asMinorUnits,
 } from '@bt/shared/types';
-import { getReportBaseCurrencyDecimals } from '@common/lib/currency-precision';
+import { getReportBaseCurrencyDecimals, getReportBaseCurrencyPrecision } from '@common/lib/currency-precision';
 import { Money } from '@common/types/money';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { getBaseCurrency } from '@models/users-currencies.model';
@@ -30,13 +30,18 @@ import { getSpendingsByCategories } from '@services/stats/get-spendings-by-categ
 import { getTotalBalance } from '@services/stats/get-total-balance';
 import { getVentureContributions } from '@services/stats/get-venture-contributions';
 import { getUserSettings } from '@services/user-settings/get-user-settings';
+import { getUserTimezone } from '@services/user-settings/get-user-timezone';
 import { captureTools, makeExtra, parseToolResult } from '@tests/helpers/mcp-tools';
 import { z } from 'zod';
 
 // Block the real services: their import chains load models and open database pools.
+jest.mock('@services/user-settings/get-user-timezone', () => ({ getUserTimezone: jest.fn() }));
 jest.mock('@models/users-currencies.model', () => ({ getBaseCurrency: jest.fn() }));
 // EUR's decimals by default (set in `beforeEach`), so the minor units the stubs return below are cents.
-jest.mock('@common/lib/currency-precision', () => ({ getReportBaseCurrencyDecimals: jest.fn() }));
+jest.mock('@common/lib/currency-precision', () => ({
+  getReportBaseCurrencyDecimals: jest.fn(),
+  getReportBaseCurrencyPrecision: jest.fn(),
+}));
 jest.mock('@services/user-settings/get-user-settings', () => ({ getUserSettings: jest.fn() }));
 jest.mock('@services/stats/get-balance-history', () => ({ getBalanceHistory: jest.fn() }));
 jest.mock('@services/stats/get-balance-history-for-account', () => ({ getBalanceHistoryForAccount: jest.fn() }));
@@ -73,6 +78,7 @@ const READ = makeExtra({ scopes: ['finance:read'] });
 
 const settingsOf = jest.mocked(getUserSettings);
 const baseDecimalsOf = jest.mocked(getReportBaseCurrencyDecimals);
+const basePrecisionOf = jest.mocked(getReportBaseCurrencyPrecision);
 const baseCurrencyOf = jest.mocked(getBaseCurrency);
 const balanceHistory = jest.mocked(getBalanceHistory);
 const accountBalanceHistory = jest.mocked(getBalanceHistoryForAccount);
@@ -132,8 +138,10 @@ const setSettings = ({ includeCreditLimitInStats }: { includeCreditLimitInStats:
 
 beforeEach(() => {
   jest.resetAllMocks();
+  jest.mocked(getUserTimezone).mockResolvedValue('UTC');
   baseCurrencyOf.mockResolvedValue({ currencyCode: 'EUR' } as Awaited<ReturnType<typeof getBaseCurrency>>);
   baseDecimalsOf.mockResolvedValue(2);
+  basePrecisionOf.mockResolvedValue({ code: 'EUR', decimals: 2 });
   setSettings({ includeCreditLimitInStats: false });
 });
 
@@ -219,6 +227,13 @@ describe('enum and date input schemas', () => {
     expect(accepts({ name, args: { ...args, from: '2026-01-01' } })).toBe(false);
   });
 
+  it.each(['get_expenses_for_period', 'get_spending_by_categories'])('%s takes days, not datetimes', (name) => {
+    expect(accepts({ name, args: {} })).toBe(true);
+    expect(accepts({ name, args: { startDate: '2026-01-01', endDate: '2026-01-31' } })).toBe(true);
+    expect(accepts({ name, args: { startDate: '2026-01-01T00:00:00Z' } })).toBe(false);
+    expect(accepts({ name, args: { endDate: '2026-02-30' } })).toBe(false);
+  });
+
   it.each([
     ['get_net_worth_history', { granularity: 'monthly' }],
     ['get_net_worth_drivers', { granularity: 'monthly' }],
@@ -246,6 +261,8 @@ describe('get_balance_history', () => {
       to: '2026-01-31',
       includeCreditLimit: true,
       decimals: 2,
+      baseCurrencyCode: 'EUR',
+      timezone: 'UTC',
     });
   });
 
@@ -315,6 +332,7 @@ describe('get_total_balance', () => {
   it('returns the total as a decimal with the base currency and the date, and applies includeCreditLimitInStats', async () => {
     setSettings({ includeCreditLimitInStats: true });
     totalBalance.mockResolvedValue(asMinorUnits(12_345));
+    jest.mocked(getUserTimezone).mockResolvedValue('America/New_York');
 
     const { data } = await call({ name: 'get_total_balance', args: { date: '2026-02-01' } });
 
@@ -323,6 +341,7 @@ describe('get_total_balance', () => {
       date: '2026-02-01',
       includeCreditLimit: true,
       decimals: 2,
+      timezone: 'America/New_York',
     });
     expect(data).toEqual({ amount: 123.45, currencyCode: 'EUR', date: '2026-02-01' });
   });
@@ -379,6 +398,8 @@ describe('get_net_worth_history', () => {
       splitRealAssets: true,
       includeCreditLimit: true,
       decimals: 2,
+      baseCurrencyCode: 'EUR',
+      timezone: 'UTC',
     });
     expect(data.points[0]).toMatchObject({ assetsTotal: 2, liabilitiesTotal: 0.5, netWorth: 1.5 });
     expect(data.points[0].assets.cash).toBe(2);
@@ -417,6 +438,8 @@ describe('get_net_worth_drivers and get_investment_contributions', () => {
       granularity: 'monthly',
       portfolioIds: [ID_1],
       decimals: 2,
+      baseCurrencyCode: 'EUR',
+      timezone: 'UTC',
     });
     expect(data.buckets[0].savings).toEqual({ income: 3, expenses: 1, net: 2 });
     expect(data.buckets[0].investments.byPortfolio).toEqual([{ portfolioId: ID_1, growth: 0.5 }]);
@@ -514,6 +537,7 @@ describe('get_pivot_report', () => {
       categoryIds: [ID_2],
       payeeIds: [ID_3],
       decimals: 2,
+      timezone: 'UTC',
     });
     expect(data.grandTotal).toBe(1.25);
     expect(data.rows[0]).toMatchObject({ total: 1.25, values: { '2026-01': 1.25 } });
@@ -563,6 +587,7 @@ describe('get_cumulative_stats', () => {
       categoryIds: [ID_2],
       excludedCategoryIds: [ID_3],
       decimals: 2,
+      timezone: 'UTC',
     });
     expect(data.currentPeriod).toMatchObject({ total: 2, data: [{ value: 2, periodValue: 2 }] });
   });
@@ -612,6 +637,7 @@ describe('existing stats tools through the report functions', () => {
       accountId: ID_1,
       categoryIds: [ID_2],
       decimals: 2,
+      timezone: 'UTC',
     });
     expect(data.totals).toEqual({ income: 3, expenses: 1.2, netFlow: 1.8, savingsRate: 60 });
   });
@@ -631,8 +657,26 @@ describe('existing stats tools through the report functions', () => {
       to: '2026-01-31',
       excludedCategoryIds: [ID_1],
       decimals: 2,
+      timezone: 'UTC',
     });
     expect(data.totalExpenses).toBe(45.67);
+  });
+
+  it('get_expenses_for_period defaults to the current month in the user timezone', async () => {
+    jest.useFakeTimers({ now: new Date('2026-01-31T12:00:00Z') });
+    jest.mocked(getUserTimezone).mockResolvedValue('Pacific/Kiritimati');
+    expenses.mockResolvedValue(0);
+
+    try {
+      const { data } = await call({ name: 'get_expenses_for_period', args: {} });
+
+      expect(expenses).toHaveBeenCalledWith(
+        expect.objectContaining({ from: '2026-02-01', to: '2026-02-01', timezone: 'Pacific/Kiritimati' }),
+      );
+      expect(data.period).toEqual({ startDate: '2026-02-01', endDate: '2026-02-01' });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('get_spending_by_categories sums the decimal amounts with Money', async () => {
@@ -659,6 +703,7 @@ describe('existing stats tools through the report functions', () => {
       transactionType: TRANSACTION_TYPES.expense,
       categoryIds: [ID_1, ID_2],
       decimals: 2,
+      timezone: 'UTC',
     });
     expect(data.categories).toEqual([
       { id: ID_1, name: 'Food', color: '#111', amount: 1 },

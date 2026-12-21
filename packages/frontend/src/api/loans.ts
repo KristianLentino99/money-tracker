@@ -1,12 +1,9 @@
 import { api } from '@/api/_api';
-import type { LoanApiResponse, LoanBalanceHistoryPoint, LoanInstallmentApiResponse } from '@bt/shared/types';
+import type { LoanApiResponse, LoanBalanceHistoryPoint, LoanPaymentSplitApi } from '@bt/shared/types';
 import { LOAN_TYPE } from '@bt/shared/types';
 
-// The loan/balance-history wire shapes live in @bt/shared/types, shared with the
-// backend serializer so the two can't drift. `LoanApi` keeps the frontend-local
-// name every consumer already imports.
-export type { LoanApiResponse as LoanApi, LoanBalanceHistoryPoint };
-export type { LoanInstallmentApiResponse };
+// The loan wire shape lives in @bt/shared/types, shared with the backend serializer so the two can't drift.
+export type { LoanApiResponse as LoanApi };
 
 export const getLoans = async (): Promise<LoanApiResponse[]> => {
   return api.get('/loans');
@@ -26,6 +23,11 @@ export const getLoanBalanceHistory = async ({ id }: { id: string }): Promise<Loa
   return api.get(`/loans/${id}/balance-history`);
 };
 
+/** Every payment of the loan with its principal/interest/fees split, oldest first, decimals in the loan's currency. */
+export const getLoanPaymentSplits = async ({ id }: { id: string }): Promise<LoanPaymentSplitApi[]> => {
+  return api.get(`/loans/${id}/payment-splits`);
+};
+
 /** Amounts in and out are decimals; never send cents. */
 export interface CreateLoanPayload {
   name: string;
@@ -39,10 +41,15 @@ export interface CreateLoanPayload {
   startDate: string;
   minPayment?: number | null;
   plannedPayment?: number | null;
+  fixedPrincipal?: number | null;
   paymentDayOfMonth?: number | null;
   lenderName?: string | null;
   accountNumber?: string | null;
   securedByAccountId?: string | null;
+  countPrincipalAsSpending?: boolean;
+  paymentTagIds?: string[];
+  /** Null files payments without a category under the user's default category. */
+  defaultCategoryId?: string | null;
 }
 
 export const createLoan = async (payload: CreateLoanPayload): Promise<LoanApiResponse> => {
@@ -64,10 +71,22 @@ export interface UpdateLoanPayload {
   startDate?: string;
   minPayment?: number | null;
   plannedPayment?: number | null;
+  fixedPrincipal?: number | null;
   paymentDayOfMonth?: number | null;
   lenderName?: string | null;
   accountNumber?: string | null;
   securedByAccountId?: string | null;
+  countPrincipalAsSpending?: boolean;
+  /** Replaces the list; [] clears it. */
+  paymentTagIds?: string[];
+  /**
+   * Writes the loan's `countPrincipalAsSpending` onto the loan owner's same-currency payments.
+   * Household members' payments keep their own setting.
+   */
+  applyToExistingPayments?: boolean;
+  defaultCategoryId?: string | null;
+  /** Moves past payments still in the old effective default category (loan's, else user's) to the new one. */
+  recategorizePastPayments?: boolean;
 }
 
 export const updateLoan = async ({ id, ...payload }: UpdateLoanPayload & { id: string }): Promise<LoanApiResponse> => {
@@ -91,13 +110,19 @@ interface LinkLoanPaymentsResponse {
 export const linkLoanPayments = async ({
   id,
   transactionIds,
+  principals,
+  interests,
   confirmOverpay,
 }: {
   id: string;
   transactionIds: string[];
+  /** Decimal loan-leg amount by transaction id; same-currency rows only. Omitted rows link at the full amount. */
+  principals?: Record<string, number>;
+  /** Decimal interest by transaction id; same-currency rows only. */
+  interests?: Record<string, number>;
   confirmOverpay?: boolean;
 }): Promise<LinkLoanPaymentsResponse> => {
-  return api.post(`/loans/${id}/link-payments`, { transactionIds, confirmOverpay });
+  return api.post(`/loans/${id}/link-payments`, { transactionIds, principals, interests, confirmOverpay });
 };
 
 interface UnlinkLoanPaymentResponse {

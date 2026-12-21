@@ -13,7 +13,6 @@ import { registerFallbackCurrencyMeta } from '@/js/helpers/currency-decimals';
 import {
   ACCOUNT_CATEGORIES,
   ACCOUNT_STATUSES,
-  ACCOUNT_TYPES,
   type AccountModel,
   AccountWithRelinkStatus,
   isValueTrackedCategory,
@@ -26,7 +25,14 @@ import { computed, ref, watch } from 'vue';
 
 import { useUserStore } from './user';
 
-const BALANCE_AFFECTING_FIELDS = ['initialBalance', 'currentBalance', 'creditLimit', 'excludeFromStats'];
+const BALANCE_AFFECTING_FIELDS = [
+  'initialBalance',
+  'currentBalance',
+  'creditLimit',
+  'excludeFromStats',
+  'purchasePrice',
+  'purchaseDate',
+];
 
 /** Its balance is only ever set by hand, so no transaction, transfer, plan or import can use it. */
 export const isValueTrackedAccount = ({ account }: { account: Pick<AccountModel, 'accountCategory'> }) =>
@@ -63,35 +69,35 @@ export const useAccountsStore = defineStore('accounts', () => {
 
   const accountsCurrencyCodes = computed(() => [...new Set(accounts.value?.map((item) => item.currencyCode) ?? [])]);
 
-  const systemAccounts = computed(() => accounts.value?.filter((item) => item.type === ACCOUNT_TYPES.system) ?? []);
   const activeAccounts = computed(
     () => accounts.value?.filter((item) => item.status === ACCOUNT_STATUSES.active) ?? [],
   );
-  const activeSystemAccounts = computed(() =>
-    systemAccounts.value.filter((item) => item.status === ACCOUNT_STATUSES.active),
-  );
-  // Active accounts first, archived appended at the end — so selectors can render
-  // archived as de-emphasized entries without losing access to them.
-  const systemAccountsActiveFirst = computed(() => [
-    ...activeSystemAccounts.value,
-    ...systemAccounts.value.filter((item) => item.status === ACCOUNT_STATUSES.archived),
-  ]);
 
   // The backend rejects any income/expense/transfer targeting a vehicle (its value comes from the
   // depreciation model and overrides) or a value-tracked account, so neither appears in pickers.
-  const txTargetableAccountsActiveFirst = computed(() =>
-    systemAccountsActiveFirst.value.filter(
+  // Active before archived, manual before bank-connected within each.
+  const txTargetableAccountsActiveFirst = computed(() => {
+    const targetable = (accounts.value ?? []).filter(
       (item) => item.accountCategory !== ACCOUNT_CATEGORIES.vehicle && !isValueTrackedAccount({ account: item }),
-    ),
-  );
+    );
+    return [ACCOUNT_STATUSES.active, ACCOUNT_STATUSES.archived].flatMap((status) =>
+      [false, true].flatMap((isBank) =>
+        targetable.filter((item) => item.status === status && isBankAccount({ account: item }) === isBank),
+      ),
+    );
+  });
 
   // Loans are liabilities — money only flows in via transfer_to_loan, never out.
-  // Hide them from source pickers; they stay in txTargetableAccountsActiveFirst for transfer destinations.
+  // Hide them from source pickers; they stay in txTargetableAccountsActiveFirst for the loan payment picker.
   // Read-only shares are dropped too: picking one disables the whole transaction form.
   const txTargetableSourceAccountsActiveFirst = computed(() =>
     txTargetableAccountsActiveFirst.value.filter(
       (item) => item.accountCategory !== ACCOUNT_CATEGORIES.loan && hasAccountWriteAccess({ account: item }),
     ),
+  );
+
+  const manualSourceAccountsActiveFirst = computed(() =>
+    txTargetableSourceAccountsActiveFirst.value.filter((item) => !isBankAccount({ account: item })),
   );
 
   // What a loan or a transaction can be linked to. Only the owner can link.
@@ -121,14 +127,9 @@ export const useAccountsStore = defineStore('accounts', () => {
   });
 
   // Vehicle and loan balances are derived (depreciation model / loan anchor), so imports never touch them.
-  // A bank-linked account is a target only once it has a seam: the backend imports its pre-seam rows
-  // and skips the rest, which the provider sync owns.
   const importLinkableAccounts = computed(() =>
     (accounts.value ?? []).filter(
-      (item) =>
-        !isDedicatedFlowAccountCategory(item.accountCategory) &&
-        !isValueTrackedAccount({ account: item }) &&
-        (!isBankAccount({ account: item }) || !!item.bankSeamAt),
+      (item) => !isDedicatedFlowAccountCategory(item.accountCategory) && !isValueTrackedAccount({ account: item }),
     ),
   );
 
@@ -171,8 +172,8 @@ export const useAccountsStore = defineStore('accounts', () => {
     });
   };
 
-  const unlinkAccountFromBankConnection = async ({ id }: UnlinkAccountFromBankConnectionPayload) => {
-    await apiUnlinkAccountFromBankConnection({ id });
+  const unlinkAccountFromBankConnection = async ({ id, residualTarget }: UnlinkAccountFromBankConnectionPayload) => {
+    await apiUnlinkAccountFromBankConnection({ id, residualTarget });
     await refetchAccounts();
 
     // The account-details transactions list is an infinite query that retains
@@ -203,11 +204,9 @@ export const useAccountsStore = defineStore('accounts', () => {
     accounts,
     accountsRecord,
     activeAccounts,
-    systemAccounts,
-    activeSystemAccounts,
-    systemAccountsActiveFirst,
     txTargetableAccountsActiveFirst,
     txTargetableSourceAccountsActiveFirst,
+    manualSourceAccountsActiveFirst,
     ownAssetAndVehicleAccounts,
     plannedTargetableAccountsActiveFirst,
     importLinkableAccounts,

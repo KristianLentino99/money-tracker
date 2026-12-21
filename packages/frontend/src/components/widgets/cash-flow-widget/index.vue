@@ -19,15 +19,15 @@ import {
 import { maskAmountText } from '@/js/helpers/formatters';
 import { cn } from '@/lib/utils';
 import { ROUTES_NAMES } from '@/routes/constants';
-import IncludePlannedMenuItem from '@/components/widgets/components/include-planned-menu-item.vue';
-import { useIncludePlannedConfig, useWidgetConfigFlag } from '@/components/widgets/use-include-planned-config';
+import IncludeScheduledMenuItems from '@/components/widgets/components/include-scheduled-menu-items.vue';
+import { useScheduledConfig, useWidgetConfigFlag } from '@/components/widgets/use-include-planned-config';
 import { format, isFuture, isSameMonth, parseISO } from 'date-fns';
 import { ArrowDownRightIcon, ArrowUpRightIcon, InfoIcon, WalletIcon } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import EmptyState from '../components/empty-state.vue';
-import LoadingState from '../components/loading-state.vue';
+import CashFlowSkeleton from '../skeletons/cash-flow-skeleton.vue';
 import WidgetWrapper from '../components/widget-wrapper.vue';
 import { buildSavingsRateLine, computeSavingsRate } from './helpers';
 import { useDashboardWidgetSize } from '../dashboard-widget-context';
@@ -42,7 +42,7 @@ const props = defineProps<{
 const { formatBaseCurrency } = useFormatCurrency();
 
 const { widgetConfigRef, excludedCategoryIds, persistExcludedCategories } = useCategoryExclusionsConfig();
-const { includePlanned } = useIncludePlannedConfig();
+const { includePlanned, includeRecurring } = useScheduledConfig();
 
 const { t } = useI18n();
 const { isShort } = useDashboardWidgetSize();
@@ -66,7 +66,12 @@ const {
   isInitialLoading,
   isCurrentEmpty,
   isEmpty,
-} = useCashFlowData({ selectedPeriod: () => props.selectedPeriod, excludedCategoryIds, includePlanned });
+} = useCashFlowData({
+  selectedPeriod: () => props.selectedPeriod,
+  excludedCategoryIds,
+  includePlanned,
+  includeRecurring,
+});
 
 const income = computed(() => currentTotals.value.income);
 const expenses = computed(() => currentTotals.value.expenses);
@@ -208,7 +213,7 @@ const savingsLineLabel = computed(() => {
         test-id-prefix="cf"
         @save="persistExcludedCategories"
       >
-        <IncludePlannedMenuItem test-id-prefix="cf" />
+        <IncludeScheduledMenuItems test-id-prefix="cf" />
         <div class="flex items-center justify-between gap-2 rounded-md px-2 py-2">
           <span class="text-sm font-medium">{{ $t('dashboard.widgets.cashFlow.savingsRateLine') }}</span>
           <Switch
@@ -222,7 +227,7 @@ const savingsLineLabel = computed(() => {
     </template>
 
     <template v-if="isInitialLoading">
-      <LoadingState />
+      <CashFlowSkeleton />
     </template>
 
     <template v-else-if="isEmpty && !isFetching">

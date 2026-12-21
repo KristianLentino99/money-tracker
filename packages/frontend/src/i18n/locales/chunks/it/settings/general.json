@@ -1,8 +1,13 @@
 {
   "settings": {
     "general": {
-      "title": "Generale",
-      "description": "Gestire il modo in cui i dati finanziari vengono calcolati e visualizzati nell'app.",
+      "sections": {
+        "budget": "Budget e saldi",
+        "categories": "Categorie",
+        "transactions": "Transazioni",
+        "accounts": "Elenchi dei conti",
+        "other": "Altro"
+      },
       "creditLimit": {
         "label": "Includi i limiti di credito nel saldo",
         "description": "Se abilitata, i limiti di credito vengono sottratti dai saldi dei conti nelle statistiche e nel grafico dell'andamento dei saldi. In questo modo viene mostrata la reale situazione finanziaria invece del credito disponibile.",
@@ -14,6 +19,13 @@
         "description": "Giorno del mese in cui inizia il ciclo dello stipendio. Il periodo predefinito della dashboard va da questo giorno al giorno precedente del mese successivo.",
         "placeholder": "Selezionare il giorno",
         "successNotification": "Inizio del ciclo dello stipendio aggiornato"
+      },
+      "timezone": {
+        "label": "Fuso orario",
+        "description": "Determina in quale giorno cadono le transazioni sincronizzate dalla banca e quelle manuali, i promemoria e le analisi.",
+        "placeholder": "Selezionare un fuso orario",
+        "successNotification": "Fuso orario aggiornato",
+        "errorNotification": "Impossibile aggiornare il fuso orario"
       },
       "unrealizedLossAlert": {
         "label": "Avvisi di perdita non realizzata",
@@ -106,6 +118,11 @@
         "successNotification": "Impostazione delle transazioni in scadenza aggiornata",
         "errorNotification": "Impossibile aggiornare l'impostazione delle transazioni in scadenza"
       },
+      "forceIncludeScheduled": {
+        "label": "Includi le transazioni pianificate in tutti i widget",
+        "description": "I widget della dashboard conteggiano le transazioni pianificate e i pagamenti ricorrenti. Ritmo di spesa mantiene la propria impostazione.",
+        "successNotification": "Impostazione salvata"
+      },
       "transactionFields": {
         "label": "Campi della transazione opzionali",
         "description": "Offrire un pulsante di aggiunta rapida per questi campi nel modulo della transazione. Un campo che contiene già un valore viene sempre mostrato.",
@@ -151,6 +168,14 @@
         "errorNotification": "Impossibile aggiornare l'unità di distanza"
       }
     },
+    "transactions": {
+      "title": "Transazioni e budget",
+      "description": "Impostazioni predefinite per nuove transazioni, categorie e periodi di budget."
+    },
+    "bankSync": {
+      "title": "Sincronizzazione bancaria",
+      "description": "Come vengono importate e abbinate le transazioni delle banche collegate."
+    },
     "notifications": {
       "title": "Notifiche",
       "description": "Scegliere quali avvisi ricevere e dove.",
@@ -158,7 +183,8 @@
       "channels": {
         "inApp": "In-app",
         "push": "Push (app iOS)",
-        "email": "Email"
+        "email": "Email",
+        "browser": "Browser"
       },
       "categories": {
         "watchlistAlerts": {
@@ -172,6 +198,10 @@
         "invitations": {
           "label": "Inviti",
           "description": "Quando qualcuno condivide un conto, un tracker o un nucleo familiare."
+        },
+        "appUpdates": {
+          "label": "Aggiornamenti dell'app",
+          "description": "Le novità di ogni versione."
         }
       }
     }

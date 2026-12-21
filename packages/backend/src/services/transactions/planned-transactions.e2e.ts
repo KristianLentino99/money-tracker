@@ -46,7 +46,7 @@ const createMonobankAccount = async () => {
 };
 
 describe('Planned transactions', () => {
-  describe('POST /transactions with isForecastOnly', () => {
+  describe('POST /transactions with isPlanned', () => {
     it('creates a planned transaction without moving any balance', async () => {
       const account = await createOwnedAccount({ initialBalance: 1000 });
       const historyBefore = await helpers.getBalanceHistory({ accountId: account.id, raw: true });
@@ -56,7 +56,7 @@ describe('Planned transactions', () => {
         raw: true,
       });
 
-      expect(tx.isForecastOnly).toBe(true);
+      expect(tx.isPlanned).toBe(true);
       expect(await getBalance({ accountId: account.id })).toBe(1000);
       expect(await helpers.getBalanceHistory({ accountId: account.id, raw: true })).toEqual(historyBefore);
     });
@@ -97,7 +97,7 @@ describe('Planned transactions', () => {
           transferNature: TRANSACTION_TRANSFER_NATURE.common_transfer,
           destinationAccountId: destination.id,
           destinationAmount: 100,
-          isForecastOnly: true,
+          isPlanned: true,
         }),
       });
       expect(transferResponse.statusCode).toBe(ERROR_CODES.ValidationError);
@@ -108,7 +108,7 @@ describe('Planned transactions', () => {
           amount: 100,
           transactionType: TRANSACTION_TYPES.income,
           refundForTxId: original.id,
-          isForecastOnly: true,
+          isPlanned: true,
         }),
       });
       expect(refundResponse.statusCode).toBe(ERROR_CODES.ValidationError);
@@ -149,89 +149,93 @@ describe('Planned transactions', () => {
   });
 
   describe('PUT /transactions/:id on a provider-linked account', () => {
-    it('stamps the provider account type, lets the owner edit the plan, then delete it', async () => {
-      const account = await createMonobankAccount();
-      const balanceBefore = await getBalance({ accountId: account.id });
+    it('stamps the provider account type on a plan the owner can edit and delete, takes manual writes on the bank account as the user’s rows without moving its balance, and accepts unchecking planned when the same request moves the row to a manual account', async () => {
+      const bankAccount = await createMonobankAccount();
+      const manualAccount = await createOwnedAccount({ initialBalance: 1000 });
+      const balanceBefore = await getBalance({ accountId: bankAccount.id });
 
-      const [planned] = await helpers.createPlannedTransaction({
-        payload: { accountId: account.id, amount: 250, time: FUTURE_TIME() },
+      const [editedPlan] = await helpers.createPlannedTransaction({
+        payload: { accountId: bankAccount.id, amount: 250, time: FUTURE_TIME() },
         raw: true,
       });
 
-      const stored = await helpers.getTransactionById({ id: planned.id, raw: true });
+      const stored = await helpers.getTransactionById({ id: editedPlan.id, raw: true });
       expect(stored!.accountType).toBe(ACCOUNT_TYPES.monobank);
 
       const newTime = addDays(new Date(), 9).toISOString();
       const editResponse = await helpers.updateTransaction({
-        id: planned.id,
+        id: editedPlan.id,
         payload: { amount: 310, time: newTime, note: 'rent' },
       });
       expect(editResponse.statusCode).toBe(200);
 
-      const updated = await helpers.getTransactionById({ id: planned.id, raw: true });
-      expect(updated!.amount).toBe(310);
-      expect(updated!.note).toBe('rent');
-      expect(updated!.isForecastOnly).toBe(true);
+      const edited = await helpers.getTransactionById({ id: editedPlan.id, raw: true });
+      expect(edited!.amount).toBe(310);
+      expect(edited!.note).toBe('rent');
+      expect(edited!.isPlanned).toBe(true);
 
-      const deleteResponse = await helpers.deleteTransaction({ id: planned.id });
+      const deleteResponse = await helpers.deleteTransaction({ id: editedPlan.id });
       expect(deleteResponse.statusCode).toBe(200);
-      expect(await helpers.getTransactionById({ id: planned.id, raw: true })).toBe(null);
-      expect(await getBalance({ accountId: account.id })).toBe(balanceBefore);
-    }, 30000);
+      expect(await helpers.getTransactionById({ id: editedPlan.id, raw: true })).toBe(null);
+      expect(await getBalance({ accountId: bankAccount.id })).toBe(balanceBefore);
 
-    it('rejects every write that would put unconfirmed money on the bank account', async () => {
-      const [manualAccount, bankAccount] = await Promise.all([
-        createOwnedAccount({ initialBalance: 1000 }),
-        createMonobankAccount(),
-      ]);
-      const bankBalanceBefore = Number(await getBalance({ accountId: bankAccount.id }));
+      const siblingBankAccount = (await helpers.getAccounts()).find(
+        (account) => account.type === ACCOUNT_TYPES.monobank && account.id !== bankAccount.id,
+      );
+      expect(siblingBankAccount).toBeDefined();
+      const balancesOf = async () => ({
+        manual: Number(await getBalance({ accountId: manualAccount.id })),
+        bank: Number(await getBalance({ accountId: bankAccount.id })),
+        sibling: Number(await getBalance({ accountId: siblingBankAccount!.id })),
+      });
+      const before = await balancesOf();
 
-      const createResponse = await helpers.createTransaction({
+      const [created] = await helpers.createTransaction({
         payload: helpers.buildTransactionPayload({
           accountId: bankAccount.id,
           amount: 250,
           transactionType: TRANSACTION_TYPES.expense,
         }),
-      });
-      expect(createResponse.statusCode).toBe(ERROR_CODES.ValidationError);
-      expect(Number(await getBalance({ accountId: bankAccount.id }))).toBe(bankBalanceBefore);
-
-      const [planned] = await helpers.createPlannedTransaction({
-        payload: {
-          accountId: bankAccount.id,
-          amount: 250,
-          transactionType: TRANSACTION_TYPES.expense,
-          time: FUTURE_TIME(),
-        },
         raw: true,
       });
+      expect(created).toMatchObject({ accountType: ACCOUNT_TYPES.system, isPlanned: false });
+      expect(await balancesOf()).toEqual(before);
 
-      const uncheckResponse = await helpers.updateTransaction({ id: planned.id, payload: { isForecastOnly: false } });
-      expect(uncheckResponse.statusCode).toBe(ERROR_CODES.ValidationError);
-      expect((await helpers.getTransactionById({ id: planned.id, raw: true }))!.isForecastOnly).toBe(true);
-      expect(Number(await getBalance({ accountId: bankAccount.id }))).toBe(bankBalanceBefore);
+      const createPlan = async () =>
+        (
+          await helpers.createPlannedTransaction({
+            payload: {
+              accountId: bankAccount.id,
+              amount: 250,
+              transactionType: TRANSACTION_TYPES.expense,
+              time: FUTURE_TIME(),
+            },
+            raw: true,
+          })
+        )[0];
 
-      const uncheckAndMoveResponse = await helpers.updateTransaction({
-        id: planned.id,
-        payload: { isForecastOnly: false, accountId: bankAccount.id },
+      const planned = await createPlan();
+      expect(planned.accountType).toBe(ACCOUNT_TYPES.monobank);
+      const uncheckResponse = await helpers.updateTransaction({ id: planned.id, payload: { isPlanned: false } });
+      expect(uncheckResponse.statusCode).toBe(200);
+      expect(await helpers.getTransactionById({ id: planned.id, raw: true })).toMatchObject({
+        isPlanned: false,
+        accountType: ACCOUNT_TYPES.system,
       });
-      expect(uncheckAndMoveResponse.statusCode).toBe(ERROR_CODES.ValidationError);
-      expect((await helpers.getTransactionById({ id: planned.id, raw: true }))!.isForecastOnly).toBe(true);
+      expect(await balancesOf()).toEqual(before);
 
-      // A cross-account move while unchecking bypasses the planned-unflip guard and is
-      // judged by the destination check instead, which also rejects bank targets.
-      const siblingBankAccount = (await helpers.getAccounts()).find(
-        (account) => account.type === ACCOUNT_TYPES.monobank && account.id !== bankAccount.id,
-      );
-      expect(siblingBankAccount).toBeDefined();
+      const movedPlan = await createPlan();
       const uncheckAndCrossMoveResponse = await helpers.updateTransaction({
-        id: planned.id,
-        payload: { isForecastOnly: false, accountId: siblingBankAccount!.id },
+        id: movedPlan.id,
+        payload: { isPlanned: false, accountId: siblingBankAccount!.id },
       });
-      expect(uncheckAndCrossMoveResponse.statusCode).toBe(ERROR_CODES.ValidationError);
-      const afterCrossMove = await helpers.getTransactionById({ id: planned.id, raw: true });
-      expect(afterCrossMove!.isForecastOnly).toBe(true);
-      expect(afterCrossMove!.accountId).toBe(bankAccount.id);
+      expect(uncheckAndCrossMoveResponse.statusCode).toBe(200);
+      expect(await helpers.getTransactionById({ id: movedPlan.id, raw: true })).toMatchObject({
+        isPlanned: false,
+        accountId: siblingBankAccount!.id,
+        accountType: ACCOUNT_TYPES.system,
+      });
+      expect(await balancesOf()).toEqual(before);
 
       const [tx] = await helpers.createTransaction({
         payload: helpers.buildTransactionPayload({
@@ -241,19 +245,14 @@ describe('Planned transactions', () => {
         }),
         raw: true,
       });
+      expect(await balancesOf()).toEqual({ ...before, manual: before.manual - 250 });
 
       const moveResponse = await helpers.updateTransaction({ id: tx.id, payload: { accountId: bankAccount.id } });
-      expect(moveResponse.statusCode).toBe(ERROR_CODES.ValidationError);
-      expect((await helpers.getTransactionById({ id: tx.id, raw: true }))!.accountId).toBe(manualAccount.id);
-    }, 30000);
+      expect(moveResponse.statusCode).toBe(200);
+      expect((await helpers.getTransactionById({ id: tx.id, raw: true }))!.accountId).toBe(bankAccount.id);
+      expect(await balancesOf()).toEqual(before);
 
-    it('accepts unchecking planned when the same request moves the row to a manual account', async () => {
-      const [manualAccount, bankAccount] = await Promise.all([
-        createOwnedAccount({ initialBalance: 1000 }),
-        createMonobankAccount(),
-      ]);
-
-      const [planned] = await helpers.createPlannedTransaction({
+      const [promotedPlan] = await helpers.createPlannedTransaction({
         payload: {
           accountId: bankAccount.id,
           amount: 250,
@@ -263,20 +262,20 @@ describe('Planned transactions', () => {
         raw: true,
       });
 
-      const response = await helpers.updateTransaction({
-        id: planned.id,
-        payload: { isForecastOnly: false, accountId: manualAccount.id, time: new Date().toISOString() },
+      const promoteResponse = await helpers.updateTransaction({
+        id: promotedPlan.id,
+        payload: { isPlanned: false, accountId: manualAccount.id, time: new Date().toISOString() },
       });
 
-      expect(response.statusCode).toBe(200);
+      expect(promoteResponse.statusCode).toBe(200);
 
-      const updated = await helpers.getTransactionById({ id: planned.id, raw: true });
-      expect(updated!.isForecastOnly).toBe(false);
-      expect(updated!.accountId).toBe(manualAccount.id);
-      expect(updated!.accountType).toBe(ACCOUNT_TYPES.system);
+      const promoted = await helpers.getTransactionById({ id: promotedPlan.id, raw: true });
+      expect(promoted!.isPlanned).toBe(false);
+      expect(promoted!.accountId).toBe(manualAccount.id);
+      expect(promoted!.accountType).toBe(ACCOUNT_TYPES.system);
       // The row is real money now, so it lands on the manual account it moved to.
       expect(Number(await getBalance({ accountId: manualAccount.id }))).toBeCloseTo(750, 2);
-    });
+    }, 30000);
   });
 
   describe('PUT /transactions/:id on a row that stays planned', () => {
@@ -302,7 +301,7 @@ describe('Planned transactions', () => {
 
       const untouched = await helpers.getTransactionById({ id: planned.id, raw: true });
       expect(untouched!.accountId).toBe(account.id);
-      expect(untouched!.isForecastOnly).toBe(true);
+      expect(untouched!.isPlanned).toBe(true);
       expect(await getBalance({ accountId: account.id })).toBe(1000);
       expect((await helpers.getLoanById({ id: loan.id, raw: true })).currentBalance).toBe(loanBalanceBefore);
     });
@@ -336,7 +335,7 @@ describe('Planned transactions', () => {
 
       const untouched = await helpers.getTransactionById({ id: planned.id, raw: true });
       expect(untouched!.transferNature).toBe(TRANSACTION_TRANSFER_NATURE.not_transfer);
-      expect(untouched!.isForecastOnly).toBe(true);
+      expect(untouched!.isPlanned).toBe(true);
       expect(await getBalance({ accountId: source.id })).toBe(1000);
       expect(await getBalance({ accountId: destination.id })).toBe(1000);
     });
@@ -369,7 +368,7 @@ describe('Planned transactions', () => {
 
       const untouched = await helpers.getTransactionById({ id: planned.id, raw: true });
       expect(untouched!.transferNature).toBe(TRANSACTION_TRANSFER_NATURE.not_transfer);
-      expect(untouched!.isForecastOnly).toBe(true);
+      expect(untouched!.isPlanned).toBe(true);
       expect(await getBalance({ accountId: account.id })).toBe(1000);
     });
   });
@@ -407,14 +406,14 @@ describe('Planned transactions', () => {
       });
 
       for (const leg of [baseTx, oppositeTx!]) {
-        const response = await helpers.updateTransaction({ id: leg.id, payload: { isForecastOnly: true } });
+        const response = await helpers.updateTransaction({ id: leg.id, payload: { isPlanned: true } });
         expect(response.statusCode).toBe(ERROR_CODES.ValidationError);
       }
 
       const withTransferFieldsResponse = await helpers.updateTransaction({
         id: ordinaryTx.id,
         payload: {
-          isForecastOnly: true,
+          isPlanned: true,
           transferNature: TRANSACTION_TRANSFER_NATURE.common_transfer,
           destinationAccountId: destination.id,
           destinationAmount: 250,
@@ -423,17 +422,17 @@ describe('Planned transactions', () => {
       expect(withTransferFieldsResponse.statusCode).toBe(ERROR_CODES.ValidationError);
 
       const afterTransferFields = await helpers.getTransactionById({ id: ordinaryTx.id, raw: true });
-      expect(afterTransferFields!.isForecastOnly).toBe(false);
+      expect(afterTransferFields!.isPlanned).toBe(false);
       expect(afterTransferFields!.transferNature).toBe(TRANSACTION_TRANSFER_NATURE.not_transfer);
 
       const ontoLoanResponse = await helpers.updateTransaction({
         id: ordinaryTx.id,
-        payload: { isForecastOnly: true, accountId: loan.id as RecordId },
+        payload: { isPlanned: true, accountId: loan.id as RecordId },
       });
       expect(ontoLoanResponse.statusCode).toBe(ERROR_CODES.ValidationError);
 
       const afterLoanMove = await helpers.getTransactionById({ id: ordinaryTx.id, raw: true });
-      expect(afterLoanMove!.isForecastOnly).toBe(false);
+      expect(afterLoanMove!.isPlanned).toBe(false);
       expect(afterLoanMove!.accountId).toBe(source.id);
       expect((await helpers.getLoanById({ id: loan.id, raw: true })).currentBalance).toBe(loanBalanceBefore);
 
@@ -463,7 +462,7 @@ describe('Planned transactions', () => {
       });
       await helpers.createSingleRefund({ originalTxId: original.id, refundTxId: refund.id });
 
-      const response = await helpers.updateTransaction({ id: refund.id, payload: { isForecastOnly: true } });
+      const response = await helpers.updateTransaction({ id: refund.id, payload: { isPlanned: true } });
 
       expect(response.statusCode).toBe(ERROR_CODES.ValidationError);
       expect(await getBalance({ accountId: account.id })).toBe(1000);
@@ -479,7 +478,7 @@ describe('Planned transactions', () => {
 
       const response = await helpers.asUser({
         cookies: member.cookies,
-        fn: () => helpers.updateTransaction({ id: tx.id, payload: { isForecastOnly: true } }),
+        fn: () => helpers.updateTransaction({ id: tx.id, payload: { isPlanned: true } }),
       });
 
       expect(response.statusCode).toBe(ERROR_CODES.ValidationError);
@@ -499,11 +498,11 @@ describe('Planned transactions', () => {
       await helpers.lunchflow.linkManualAccount({ accountId: account.id });
       const balanceBefore = await getBalance({ accountId: account.id });
 
-      const response = await helpers.updateTransaction({ id: tx.id, payload: { isForecastOnly: true } });
+      const response = await helpers.updateTransaction({ id: tx.id, payload: { isPlanned: true } });
 
       expect(response.statusCode).toBe(ERROR_CODES.ValidationError);
       const untouched = await helpers.getTransactionById({ id: tx.id, raw: true });
-      expect(untouched!.isForecastOnly).toBe(false);
+      expect(untouched!.isPlanned).toBe(false);
       expect(untouched!.accountId).toBe(account.id);
       expect(await getBalance({ accountId: account.id })).toBe(balanceBefore);
     });
@@ -521,10 +520,10 @@ describe('Planned transactions', () => {
       });
       expect(await getBalance({ accountId: account.id })).toBe(750);
 
-      await helpers.updateTransaction({ id: tx.id, payload: { isForecastOnly: true }, raw: true });
+      await helpers.updateTransaction({ id: tx.id, payload: { isPlanned: true }, raw: true });
       expect(await getBalance({ accountId: account.id })).toBe(1000);
 
-      await helpers.updateTransaction({ id: tx.id, payload: { isForecastOnly: false }, raw: true });
+      await helpers.updateTransaction({ id: tx.id, payload: { isPlanned: false }, raw: true });
       expect(await getBalance({ accountId: account.id })).toBe(750);
     });
   });
@@ -570,8 +569,8 @@ describe('Planned transactions', () => {
       const transactions = await helpers.getTransactions({ raw: true });
       const byId = new Map(transactions.map((item) => [item.id, item]));
 
-      expect(byId.get(real.id)!.isForecastOnly).toBe(false);
-      expect(byId.get(planned.id)!.isForecastOnly).toBe(true);
+      expect(byId.get(real.id)!.isPlanned).toBe(false);
+      expect(byId.get(planned.id)!.isPlanned).toBe(true);
     });
 
     it('leaves the balance untouched when a planned row is deleted', async () => {

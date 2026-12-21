@@ -1,6 +1,7 @@
 import { api } from '@/api/_api';
 import {
   ACCOUNT_TYPES,
+  AMOUNT_FILTER_CURRENCY,
   FILTER_OPERATION,
   SORT_DIRECTIONS,
   TRANSACTION_SORT_FIELD,
@@ -14,6 +15,9 @@ import {
   type GetPlannedSummaryResponse,
   type LinkTransactionsBody,
   type UnlinkTransferTransactionsBody,
+  type UnmatchTransactionResponse,
+  type BulkTransferPreviewBody,
+  type BulkTransferPreviewResponse,
   type BulkUpdateTransactionsBody,
   type BulkUpdateTransactionsResponse,
   type BulkDeleteTransactionsBody,
@@ -34,6 +38,9 @@ import {
   type BulkTransferScanBody,
   type BulkTransferScanResponse,
   type DismissTransferSuggestionBody,
+  type ListTransferSuggestionDismissalsQuery,
+  type ListTransferSuggestionDismissalsResponse,
+  type RestoreTransferSuggestionBody,
   type GetTrashResponse,
   type TrashActionBody,
   type RestoreTrashResponse,
@@ -51,7 +58,7 @@ const formatTransactionPayload = <T extends CreateTransactionBody | UpdateTransa
   return params as T;
 };
 
-// The client drops falsy query values, which would swallow e.g. `isForecastOnly: false`.
+// The client drops falsy query values, which would swallow e.g. `isPlanned: false`.
 // Stringifying keeps the "exclude" intent on the wire.
 const keepFalse = ({ value }: { value: boolean | undefined }) => (value === undefined ? undefined : String(value));
 
@@ -69,8 +76,7 @@ export const loadTransactions = async ({
   transactionType?: TRANSACTION_TYPES;
   accountIds?: string[];
   categoryIds?: string[];
-  /** Only transactions with no main category and no categorized splits. */
-  uncategorizedOnly?: boolean;
+  excludedCategoryIds?: string[];
   tagIds?: string[];
   excludedTagIds?: string[];
   payeeIds?: string[];
@@ -110,20 +116,21 @@ export const loadTransactions = async ({
   to?: string;
   amountLte?: number;
   amountGte?: number;
-  /** Free text matched against note, payee name and tag names. Words are AND-ed. */
+  amountCurrency?: AMOUNT_FILTER_CURRENCY;
+  /** Free text matched against note, payee name, tag names and the exact amount. Words are AND-ed. */
   search?: string;
   /** Case-insensitive substring match on the note field. Comma-separated terms are OR-ed. */
   noteSearch?: string;
   /** Adds `refundedAmount` (same-currency refunds) to each row and its splits. */
   includeRefundedAmount?: boolean;
   /** true = only planned rows, false = exclude them, absent = both. */
-  isForecastOnly?: boolean;
+  isPlanned?: boolean;
   /** true = only rows with attachments, false = only rows without, absent = both. */
   hasAttachment?: boolean;
 }): Promise<GetTransactionsResponse> => {
   return api.get('/transactions', {
     ...params,
-    isForecastOnly: keepFalse({ value: params.isForecastOnly }),
+    isPlanned: keepFalse({ value: params.isPlanned }),
     hasAttachment: keepFalse({ value: params.hasAttachment }),
     from: from ? new Date(from).toISOString() : undefined,
     to: to ? new Date(to).toISOString() : undefined,
@@ -140,7 +147,7 @@ export const loadTransactionsSummary = async (
 ): Promise<TransactionsSummaryResponse> => {
   return api.get('/transactions/summary', {
     ...params,
-    isForecastOnly: keepFalse({ value: params.isForecastOnly }),
+    isPlanned: keepFalse({ value: params.isPlanned }),
     hasAttachment: keepFalse({ value: params.hasAttachment }),
   });
 };
@@ -165,9 +172,7 @@ export const loadTransactionsByIds = async ({ ids }: { ids: string[] }): Promise
   return api.get('/transactions/by-ids', { ids: ids.join(',') });
 };
 
-export const createTransaction = async (
-  params: CreateTransactionBody,
-): Promise<[TransactionModel, TransactionModel?]> => {
+export const createTransaction = async (params: CreateTransactionBody) => {
   const formattedParams = formatTransactionPayload({
     transferNature: TRANSACTION_TRANSFER_NATURE.not_transfer,
     note: '',
@@ -187,6 +192,9 @@ export const deleteTransaction = async (txId: string): Promise<void> => {
   await api.delete(`/transactions/${txId}`);
 };
 
+export const unmatchTransaction = async ({ id }: { id: string }): Promise<UnmatchTransactionResponse> =>
+  api.post(`/transactions/${id}/unmatch`);
+
 export const linkTransactions = async (payload: LinkTransactionsBody): Promise<void> => {
   await api.put('/transactions/link', payload);
 };
@@ -200,6 +208,9 @@ export const bulkUpdateTransactions = async (
 ): Promise<BulkUpdateTransactionsResponse> => {
   return api.put('/transactions/bulk', payload);
 };
+
+export const previewBulkTransfer = async (payload: BulkTransferPreviewBody): Promise<BulkTransferPreviewResponse> =>
+  api.post('/transactions/bulk/transfer-preview', payload);
 
 export const bulkDeleteTransactions = async (
   payload: BulkDeleteTransactionsBody,
@@ -279,4 +290,13 @@ export const bulkScanTransferRecommendations = async (
 
 export const dismissTransferSuggestion = async (params: DismissTransferSuggestionBody): Promise<void> => {
   await api.post('/transactions/transfer-recommendations/dismiss', params);
+};
+
+export const listTransferSuggestionDismissals = (
+  params: ListTransferSuggestionDismissalsQuery,
+): Promise<ListTransferSuggestionDismissalsResponse> =>
+  api.get('/transactions/transfer-recommendations/dismissals', params);
+
+export const restoreTransferSuggestion = async (payload: RestoreTransferSuggestionBody): Promise<void> => {
+  await api.delete('/transactions/transfer-recommendations/dismissals', { data: payload });
 };

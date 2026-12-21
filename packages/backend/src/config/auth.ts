@@ -2,6 +2,7 @@ import { expo } from '@better-auth/expo';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { passkey } from '@better-auth/passkey';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@bt/shared/const/auth';
+import { SIGNUP_ATTRIBUTION_COOKIE, parseSignupAttribution } from '@bt/shared/signup-attribution';
 import { OAUTH_PROVIDER, SocialOAuthProvider } from '@bt/shared/types';
 import { EnvVar, isEnvConfigured } from '@common/utils/env';
 import { getAppleClientSecretFromEnv } from '@config/apple-client-secret';
@@ -22,10 +23,12 @@ import { appName, fromEmail, isEmailEnabled } from '@services/email';
 import { sendEmail } from '@services/email/send-email';
 import { OAUTH_PROVIDER_SCOPES } from '@services/mcp/oauth-scopes';
 import { createAppUserWithUniqueUsername, seedUserDefaults } from '@services/user/create-user-with-defaults.service';
-import { sendPasswordResetEmail } from '@services/user/send-password-reset-email';
+import { sendPasswordResetEmail } from '@services/user/emails/send-password-reset-email';
+import { buildVerificationEmailHtml, verificationEmailSubject } from '@services/user/emails/verification-email';
 import { areSignupsOpen } from '@services/user/signups-open.service';
 import bcrypt from 'bcryptjs';
 import { APIError, betterAuth } from 'better-auth';
+import { createAuthMiddleware } from 'better-auth/api';
 import { genericOAuth, jwt } from 'better-auth/plugins';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
@@ -51,6 +54,9 @@ const pool = new Pool({
     process.env.NODE_ENV === 'test' && process.env.JEST_WORKER_ID
       ? `${process.env.APPLICATION_DB_DATABASE}-${process.env.JEST_WORKER_ID}`
       : process.env.APPLICATION_DB_DATABASE,
+  keepAlive: true,
+  max: 10,
+  idleTimeoutMillis: 30_000,
 });
 
 // Without a listener, an idle client killed by Postgres (e.g. DB restart) crashes the process.
@@ -108,6 +114,17 @@ const SOCIAL_PROVIDER_CONFIGURED: Record<SocialOAuthProvider, boolean> = {
 export const ENABLED_SOCIAL_PROVIDERS = (Object.keys(SOCIAL_PROVIDER_CONFIGURED) as SocialOAuthProvider[]).filter(
   (provider) => SOCIAL_PROVIDER_CONFIGURED[provider],
 );
+
+export const AUTH_COOKIE_PREFIX = process.env.BETTER_AUTH_COOKIE_PREFIX || 'bt_auth';
+
+const revokeUserOAuthTokens = async ({ userId }: { userId: string }) => {
+  await pool.query('DELETE FROM ba_oauth_access_token WHERE "userId" = $1', [userId]);
+  await pool.query('DELETE FROM ba_oauth_refresh_token WHERE "userId" = $1', [userId]);
+};
+
+// offline_access grants outlive sessions, so a password change or "sign out other devices" would leave
+// a connected app an attacker authorized still working.
+const OAUTH_REVOKING_PATHS = ['/change-password', '/revoke-sessions', '/revoke-other-sessions'];
 
 export const auth = betterAuth({
   database: pool,
@@ -198,14 +215,7 @@ export const auth = betterAuth({
     onPasswordReset: async ({ user }) => {
       const steps: [string, () => Promise<unknown>][] = [
         ['delete sessions', () => pool.query('DELETE FROM ba_session WHERE "userId" = $1', [user.id])],
-        [
-          'revoke OAuth access tokens',
-          () => pool.query('DELETE FROM ba_oauth_access_token WHERE "userId" = $1', [user.id]),
-        ],
-        [
-          'revoke OAuth refresh tokens',
-          () => pool.query('DELETE FROM ba_oauth_refresh_token WHERE "userId" = $1', [user.id]),
-        ],
+        ['revoke OAuth tokens', () => revokeUserOAuthTokens({ userId: user.id })],
         // Only needs to outlive cookies minted before the reset; after expiry the default version is harmless.
         [
           'bump session cache version',
@@ -244,25 +254,8 @@ export const auth = betterAuth({
         const result = await sendEmail({
           from: `${appName} <${fromEmail}>`,
           to: user.email,
-          subject: `Verify your ${appName} email`,
-          html: `
-            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-              <h2>Welcome to ${appName}!</h2>
-              <p>Please verify your email address by clicking the button below:</p>
-              <p style="margin: 24px 0;">
-                <a href="${url}" style="background-color: #0070f3; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
-                  Verify Email
-                </a>
-              </p>
-              <p style="color: #666; font-size: 14px;">
-                Or copy and paste this link: <br/>
-                <a href="${url}" style="color: #0070f3;">${url}</a>
-              </p>
-              <p style="color: #999; font-size: 12px; margin-top: 32px;">
-                If you didn't create an account, you can safely ignore this email.
-              </p>
-            </div>
-          `,
+          subject: verificationEmailSubject,
+          html: buildVerificationEmailHtml({ url }),
         });
         if (result) {
           logger.info(`Verification email sent to ${user.email}, resendId: ${result.data?.id}`);
@@ -408,7 +401,7 @@ export const auth = betterAuth({
     // shared prefix means signing into one worktree overwrites another's session
     // cookie. Each worktree sets a distinct prefix (see scripts/docker-dev.sh) so
     // their session cookies coexist.
-    cookiePrefix: process.env.BETTER_AUTH_COOKIE_PREFIX || 'bt_auth',
+    cookiePrefix: AUTH_COOKIE_PREFIX,
     // Secure cookies only when the app is actually served over https – a
     // production build served over plain http (self-host trial on a LAN IP)
     // would otherwise have its session cookie silently dropped by the
@@ -433,6 +426,21 @@ export const auth = betterAuth({
     errorURL: process.env.AUTH_ORIGIN
       ? `${process.env.AUTH_ORIGIN}/auth/callback`
       : 'https://localhost:8100/auth/callback',
+  },
+
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (!OAUTH_REVOKING_PATHS.includes(ctx.path) || ctx.context.returned instanceof APIError) return;
+      const userId = ctx.context.session?.user.id;
+      if (!userId) return;
+      // The password or sessions already changed; a failed revocation must not turn that into an error.
+      try {
+        await revokeUserOAuthTokens({ userId });
+      } catch (error) {
+        logger.error({ message: `Failed to revoke OAuth tokens after ${ctx.path}`, error: error as Error }, { userId });
+        captureException({ error });
+      }
+    }),
   },
 
   // Callbacks for user lifecycle events
@@ -465,7 +473,7 @@ export const auth = betterAuth({
         //      is usable; categories/tags can be reconciled manually. We log
         //      to Sentry and return – better than locking out a working
         //      account because of a non-critical seed step.
-        after: async (user) => {
+        after: async (user, context) => {
           // Trim user.name at the source so whitespace-only values (e.g. " ")
           // are treated as missing – without this they're truthy and skip
           // the email-prefix fallback, producing a generic "user" slug.
@@ -563,6 +571,7 @@ export const auth = betterAuth({
               userId: appUser.id,
               email: user.email,
               method: 'email',
+              attribution: parseSignupAttribution({ raw: context?.getCookie(SIGNUP_ATTRIBUTION_COOKIE) }),
             });
           } catch (analyticsError) {
             logger.warn('Analytics tracking failed during signup (non-fatal)', {

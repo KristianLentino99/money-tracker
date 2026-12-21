@@ -1,5 +1,6 @@
 import {
   ACCOUNT_TYPES,
+  AMOUNT_FILTER_CURRENCY,
   BLANK_FILTER_VALUE,
   CATEGORIZATION_SOURCE,
   FILTER_OPERATION,
@@ -40,6 +41,12 @@ export const transactionFilterInput = {
   trackerIds: z.array(recordId()).optional().describe('Only rows linked to these tracker IDs'),
   excludedTrackerIds: z.array(recordId()).optional().describe('Leave out rows linked to these tracker IDs'),
   categoryIds: z.array(recordId()).optional().describe('Only rows in these category IDs'),
+  excludedCategoryIds: z
+    .array(recordId())
+    .optional()
+    .describe(
+      'Leave out rows whose main category is one of these IDs (a parent hides its subcategories; split parts are not checked)',
+    ),
   tagIds: z
     .array(idOrBlank)
     .optional()
@@ -51,15 +58,23 @@ export const transactionFilterInput = {
     .describe(
       `Only rows with these payee (merchant) IDs; "${BLANK_FILTER_VALUE}" matches rows with no payee. get_payees resolves a name to an id`,
     ),
-  amountGte: z.number().optional().describe('Minimum amount (positive decimal, in the original currency)'),
-  amountLte: z.number().optional().describe('Maximum amount (positive decimal, in the original currency)'),
+  amountGte: z.number().optional().describe('Minimum amount (positive decimal, see amountCurrency)'),
+  amountLte: z.number().optional().describe('Maximum amount (positive decimal, see amountCurrency)'),
+  amountCurrency: z
+    .enum(AMOUNT_FILTER_CURRENCY)
+    .optional()
+    .describe(
+      'Currency of the amount bounds: original (each row in its own currency, default) or base (your base currency)',
+    ),
   noteSearch: z.string().optional().describe('Search the note: comma-separated terms'),
   search: z
     .string()
     .max(200)
     .optional()
-    .describe('Free text matched against note, payee name and tag names; every word must match'),
-  isForecastOnly: z
+    .describe(
+      'Free text matched against note, payee name and tag names; a number also matches the exact amount, original or base currency. Every word must match',
+    ),
+  isPlanned: z
     .boolean()
     .optional()
     .describe('true: only your planned transactions; false: leave plans out. Omit for real rows plus your plans'),
@@ -128,6 +143,7 @@ export function hasNarrowingFilter({ filters }: { filters: ReturnType<typeof par
     filters.trackerIds,
     filters.excludedTrackerIds,
     filters.categoryIds,
+    filters.excludedCategoryIds,
     filters.tagIds,
     filters.excludedTagIds,
     filters.payeeIds,
@@ -139,6 +155,8 @@ export function hasNarrowingFilter({ filters }: { filters: ReturnType<typeof par
     filters.endDate,
     filters.amountGte,
     filters.amountLte,
+    filters.refAmountGte,
+    filters.refAmountLte,
     filters.transactionType,
     filters.accountType,
     filters.categorizationSource,
@@ -149,9 +167,9 @@ export function hasNarrowingFilter({ filters }: { filters: ReturnType<typeof par
   ].some((value) => value !== undefined && value !== null);
 
   // A flag counts only when switched on. `false` on an exclude flag changes nothing, and `false` on
-  // isForecastOnly or hasAttachment still keeps nearly every row, so it is no basis for a delete either.
+  // isPlanned or hasAttachment still keeps nearly every row, so it is no basis for a delete either.
   const hasFlag = [
-    filters.isForecastOnly,
+    filters.isPlanned,
     filters.hasAttachment,
     filters.excludeRefundTxs,
     filters.excludeRefundedTxs,

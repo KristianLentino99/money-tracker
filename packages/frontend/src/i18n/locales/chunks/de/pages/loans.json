@@ -22,22 +22,26 @@
       "linkSelected": "{count} verknüpfen",
       "success": "{count} Zahlung mit dem Kredit verknüpft. | {count} Zahlungen mit dem Kredit verknüpft.",
       "preAnchorWarning": "{count} ausgewählte Zahlung liegt vor dem Saldo-Stichtag des Kredits ({date}) – sie wird nur als Verlauf verknüpft und verringert nicht den offenen Saldo. | {count} ausgewählte Zahlungen liegen vor dem Saldo-Stichtag des Kredits ({date}) – sie werden nur als Verlauf verknüpft und verringern nicht den offenen Saldo.",
+      "changeBalanceDate": "Change the balance date",
+      "splitNotLinkable": "Transactions split between categories can't be linked. Remove their splits first.",
       "error": "Die ausgewählten Zahlungen konnten nicht verknüpft werden. Bitte versuche es erneut.",
       "overpayTitle": "Zahlungen übersteigen den Saldo",
       "overpayDescription": "Die ausgewählten Zahlungen ergeben {amount} mehr als den verbleibenden Kreditsaldo. Trotzdem verknüpfen?",
-      "overpayConfirmButton": "Trotzdem verknüpfen"
+      "overpayConfirmButton": "Trotzdem verknüpfen",
+      "principalLabel": "Principal",
+      "principalPlaceholder": "Enter principal",
+      "principalEstimate": "Estimate: {amount}",
+      "interestEstimateLine": "Interest {interest} (estimate) · Other {other}",
+      "principalRangeError": "Must be 0 or more and at most {amount}",
+      "applyAllEstimates": "Apply estimate to all",
+      "fillPrincipals": "Fill {count} principal or apply estimates | Fill {count} principals or apply estimates",
+      "estimatesUnavailable": "Couldn't load the loan's balance history, so principal estimates aren't available."
     },
     "dialog": {
       "createTitle": "Kredit hinzufügen",
       "createDescription": "Verfolge einen Immobilienkredit, einen Autokredit, ein Studiendarlehen oder andere Verbindlichkeiten. Du kannst später alles bearbeiten.",
       "editTitle": "Kredit bearbeiten",
-      "editDescription": "Aktualisiere die Kreditbedingungen. Änderungen an Zinssatz, Laufzeit oder geplanter Zahlung werden im Verlauf aufgezeichnet.",
-      "termRecalcConfirm": {
-        "title": "Recalculate outstanding balance?",
-        "description": "Using the new {term} month term, the estimated outstanding balance is {balance} and the loan end date is {endDate}. Apply this recalculation?",
-        "applyButton": "Use estimated balance",
-        "keepButton": "Keep current balance"
-      }
+      "editDescription": "Aktualisiere die Kreditbedingungen. Änderungen an Zinssatz, Laufzeit oder geplanter Zahlung werden im Verlauf aufgezeichnet."
     },
     "settings": {
       "title": "Einstellungen",
@@ -126,9 +130,8 @@
       "backToList": "Zurück zu Kredite",
       "loadError": "Dieser Kredit konnte nicht geladen werden.",
       "paidOffBadge": "Abbezahlt",
+      "plannedPaymentHint": "Only the part that goes to the loan: principal and interest. Leave out property tax, insurance and fees your lender collects with the payment.",
       "summary": {
-        "outstanding": "Offener Saldo",
-        "principalOnlyTooltip": "Der angezeigte Saldo berücksichtigt nur erfasste Tilgungen. Zinsen werden nicht automatisch hinzugerechnet; maßgeblich ist die Abrechnung deines Kreditgebers.",
         "apr": "Sollzinssatz",
         "originalPrincipal": "Ursprünglicher Kreditbetrag",
         "term": "Laufzeit",
@@ -138,49 +141,175 @@
         "dayOfMonth": "Am {day}. jedes Monats",
         "accountNumber": "Kontonummer",
         "balanceAnchor": "Saldo vom",
-        "balanceAnchorTooltip": "Der offene Saldo ist zu diesem Datum festgelegt. Frühere Zahlungen werden im Verlauf aufbewahrt, ändern aber nicht den Fortschritt.",
-        "actualDuration": "Tatsächliche Dauer",
-        "endDate": "End date",
-        "securedBy": "Besichert durch"
+        "balanceAnchorTooltip": "Der offene Saldo ist zu diesem Datum festgelegt. Frühere Zahlungen werden im Verlauf aufbewahrt, ändern aber nicht den Fortschritt."
       },
       "paidOff": {
-        "bannerTitle": "{name} – vollständig abbezahlt",
-        "bannerSubline": "{type} · Eröffnet {opened} · Geschlossen {closed}",
-        "took": "Dauer",
         "monthsEarly": "{count} Mon. früher",
         "duration": {
           "full": "{years} J. {months} Mon.",
           "years": "{years} J.",
           "months": "{months} Mon."
-        },
-        "cost": {
-          "title": "Was dieser Kredit gekostet hat",
-          "totalLabel": "Gesamtkosten",
-          "principal": "Tilgung",
-          "interest": "Zinsen (geschätzt)",
-          "estimateFootnote": "Zinsen sind eine Schätzung anhand des Tilgungsplans – Zahlungen werden als Tilgung erfasst, daher wird keine genaue Zinsaufteilung gespeichert.",
-          "effectiveCost": "Effektive Kosten: {percent} Zinsen auf den geliehenen Betrag"
-        },
-        "chart": {
-          "title": "Saldoverlauf",
-          "titleHint": "Der tatsächlich erfasste Saldo deines Kredits im Zeitverlauf im Vergleich zum ursprünglichen Tilgungsplan.",
-          "noData": "Nicht genügend Verlauf vorhanden, um den Saldoverlauf dieses Kredits darzustellen."
         }
       },
       "projection": {
-        "title": "Hochrechnung",
-        "paidLabel": "Abbezahlt",
-        "paidOfOriginal": "{paid} von {original} abbezahlt",
         "payoffDate": "Rückzahlungsdatum",
-        "monthsRemaining": "Verbleibende Monate",
-        "totalInterestRemaining": "Verbleibende Gesamtzinsen",
-        "nextMonthInterest": "Zinsen für nächsten Monat",
-        "nextMonthPrincipal": "Tilgung für nächsten Monat",
-        "plannedPayment": "Geplante Zahlung"
+        "totalInterestRemaining": "Verbleibende Gesamtzinsen"
+      },
+      "overview": {
+        "principalLeft": "Principal left to pay",
+        "repaid": "{percent} repaid",
+        "ofBorrowed": "of {amount} borrowed",
+        "paidSoFar": "Paid so far",
+        "principal": "Principal",
+        "interest": "Interest",
+        "otherCharges": "Other charges",
+        "notSplitYet": "Not split yet",
+        "paidOff": "Paid off",
+        "took": "took {duration}"
+      },
+      "tabs": {
+        "activity": "Activity",
+        "payoffPlan": "Payoff plan",
+        "history": "History"
+      },
+      "activity": {
+        "filterLabel": "Show",
+        "filters": {
+          "all": "All",
+          "payments": "Payments",
+          "changes": "Changes",
+          "notSplit": "Not split"
+        },
+        "upcoming": "Upcoming",
+        "scheduledPayment": "Scheduled payment",
+        "addSplit": "Add split",
+        "addInterest": "Add interest",
+        "linkPayments": "Link payments",
+        "loadingOlder": "Loading older activity",
+        "empty": {
+          "title": "No activity yet",
+          "description": "Payments and changes to this loan will show up here.",
+          "allSplit": "All payments are split"
+        }
+      },
+      "history": {
+        "loading": "Loading payment history",
+        "loadError": "Couldn't load the payment history.",
+        "chartLabel": "How each payment splits into principal, interest and fees, {caption}",
+        "caption": {
+          "month": "{range} · by month",
+          "quarter": "{range} · average per month, by quarter",
+          "year": "{range} · average per month, by year"
+        },
+        "view": {
+          "label": "Chart type",
+          "bars": "Bars",
+          "trends": "Trends"
+        },
+        "periods": {
+          "label": "Period",
+          "last12Months": "Last 12 months",
+          "thisYear": "This year",
+          "allTime": "All time",
+          "lastYears": "Last {count} year | Last {count} years",
+          "short": {
+            "oneYear": "1Y",
+            "yearToDate": "YTD",
+            "allTime": "All",
+            "custom": "Custom",
+            "years": "{count}Y"
+          }
+        },
+        "bars": {
+          "rateUp": "Rate ↑",
+          "rateDown": "Rate ↓"
+        },
+        "tooltip": {
+          "title": "{period} · {count} payment | {period} · {count} payments",
+          "perMonth": "{amount} avg per month"
+        },
+        "drift": {
+          "single": "{part}: {value}",
+          "everyMonth": "{part}: {value} every month",
+          "sameAs": "{part}: {value}, same as {period}",
+          "since": "{part}: {change} since {period}"
+        },
+        "trends": {
+          "lastPayment": "Last payment · {period}",
+          "avgPerMonth": "{period} · avg per month",
+          "ownScale": "Each line has its own scale",
+          "lineLabel": "{part} trend",
+          "onlyOne": "Only one payment so far",
+          "sameEveryMonth": "Same every month",
+          "sameAs": "Same as {period}",
+          "since": "{change} since {period}"
+        },
+        "notes": {
+          "rateChange": "{period}: rate {from}% → {to}%",
+          "singlePayment": "Changes show from the second payment.",
+          "noInterest": "No interest on this loan."
+        },
+        "unsplit": {
+          "one": "1 payment isn't fully split yet ({period}). The changes above leave it out.",
+          "splitIt": "Split it",
+          "many": "{count} of {total} payment isn't fully split yet. The changes above use the other {rest}. | {count} of {total} payments aren't fully split yet. The changes above use the other {rest}.",
+          "showNotSplit": "Show not split payments"
+        },
+        "empty": {
+          "noPayments": {
+            "title": "No payments yet",
+            "description": "Record a payment or link past ones, and their split shows up here."
+          },
+          "nothingSplit": {
+            "title": "Split your payments to see this history",
+            "description": "The payment doesn't say how much went to principal, interest and fees yet. | None of the {count} payments say how much went to principal, interest and fees yet."
+          },
+          "noneInPeriod": {
+            "title": "No payments from {from} to {to}",
+            "firstPayment": "This loan's first payment is in {period}.",
+            "lastPayment": "This loan's last payment is in {period}.",
+            "showAllTime": "Show all time"
+          }
+        }
+      },
+      "missingPayments": {
+        "title": "Paid this loan before you added it?",
+        "description": "The loan started in {start}, but the first payment here is from {first}. Link the payments you already have in your accounts.",
+        "link": "Link previous payments",
+        "notNow": "Not now"
+      },
+      "rail": {
+        "nextPayment": {
+          "title": "Next payment",
+          "noPlan": "Set a planned payment to see your next one.",
+          "principal": "Principal ~{amount}",
+          "interest": "Interest ~{amount}",
+          "today": "today",
+          "inDays": "in {count} day | in {count} days"
+        },
+        "payoff": {
+          "title": "Payoff",
+          "debtFree": "Debt-free",
+          "interestToCome": "Interest to come",
+          "balance": "Balance",
+          "schedule": "Original schedule",
+          "ahead": "{amount} ahead",
+          "behind": "{amount} behind",
+          "chartAria": "Balance so far and projected payoff"
+        },
+        "terms": {
+          "title": "Loan terms",
+          "seeAll": "See all",
+          "seeLess": "See less"
+        },
+        "securedBy": {
+          "title": "Secured by",
+          "value": "Value {amount}",
+          "equity": "Equity {amount}",
+          "ltv": "LTV {percent}"
+        }
       },
       "events": {
-        "title": "Änderungsverlauf",
-        "empty": "Noch kein Verlauf – Zinsänderungen, Saldokorrekturen und Notizen werden hier angezeigt.",
         "rateChange": "Zinssatz geändert von {from}% auf {to}%",
         "termChange": "Laufzeit geändert von {from} auf {to} Monate",
         "plannedPaymentChange": "Geplante Zahlung geändert von {from} auf {to}",
@@ -188,11 +317,7 @@
         "balanceCorrection": "Offener Saldo korrigiert von {from} auf {to}"
       },
       "payments": {
-        "title": "Letzte Zahlungen",
-        "empty": "Für diesen Kredit wurden noch keine Zahlungen erfasst.",
-        "loadError": "Letzte Zahlungen konnten nicht geladen werden.",
-        "seeAll": "Alle anzeigen",
-        "allTitle": "Alle Zahlungen"
+        "loadError": "Letzte Zahlungen konnten nicht geladen werden."
       },
       "recordPayment": "Kreditrückzahlung erfassen",
       "payoffChart": {
@@ -203,6 +328,12 @@
         "applyConfirmTitle": "Als geplante Zahlung übernehmen?",
         "applyConfirmDescription": "Dies setzt die geplante monatliche Zahlung des Kredits auf {amount}.",
         "applySuccess": "Geplante Zahlung aktualisiert.",
+        "monthlyPrincipalLabel": "Monthly principal",
+        "fixedPrincipalHint": "The same principal is paid off every month; interest on the remaining balance comes on top.",
+        "applyAsFixedPrincipal": "Apply as fixed principal",
+        "applyFixedConfirmTitle": "Update fixed principal?",
+        "applyFixedConfirmDescription": "Set the fixed monthly principal to {amount}?",
+        "applyFixedSuccess": "Fixed principal updated.",
         "applyError": "Die geplante Zahlung konnte nicht aktualisiert werden. Bitte versuche es erneut.",
         "belowInterest": "Diese Zahlung deckt die monatlichen Zinsen nicht ab, sodass der Saldo nie sinkt.",
         "paidOff": "Dieser Kredit ist abbezahlt – es gibt nichts mehr zu projizieren.",
@@ -224,24 +355,6 @@
           "actual": "Tatsächlicher Saldo",
           "schedule": "Ursprünglicher Tilgungsplan"
         }
-      },
-      "installments": {
-        "title": "Loan installments",
-        "description": "Future payments from these installments will settle this loan.",
-        "linkAction": "Link installment",
-        "emptyTitle": "No installments linked",
-        "emptyDescription": "Link an installment so each future payment can reduce this loan.",
-        "progress": "{progress} payments",
-        "paused": "Paused",
-        "linkSuccess": "Installment linked to the loan.",
-        "linkError": "The installment could not be linked.",
-        "dialogTitle": "Link installments",
-        "dialogDescription": "Choose one or more expense installments. The link affects future payments only.",
-        "searchLabel": "Search installments",
-        "searchPlaceholder": "Search by name",
-        "loading": "Loading installments...",
-        "noResults": "No eligible installments found.",
-        "confirmLink": "Link {count} installments"
       }
     }
   }

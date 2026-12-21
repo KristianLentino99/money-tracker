@@ -1,5 +1,6 @@
 import {
   ACCOUNT_STATUSES,
+  ACCOUNT_TYPES,
   type GoalInsights,
   type GoalModel,
   type RecordId,
@@ -28,7 +29,7 @@ const fullAccount: AccountApiResponse = {
   refCurrentBalance: 230.25,
   creditLimit: 0,
   refCreditLimit: 0,
-  type: 'system',
+  type: ACCOUNT_TYPES.system,
   accountCategory: 'general',
   defaultPaymentType: null,
   currencyCode: 'USD',
@@ -43,6 +44,7 @@ const fullAccount: AccountApiResponse = {
   bankDataProviderConnectionId: 'conn-1',
   bankProviderType: null,
   bankSeamAt: '2026-11-01T00:00:00.000Z',
+  canRebuildBalanceHistory: false,
   logoDomain: null,
   logoInitials: null,
   logoColor: null,
@@ -78,11 +80,14 @@ const fullTransaction: TransactionApiResponse = {
   transferId: null,
   originalId: 'orig-1',
   refundLinked: false,
-  isForecastOnly: false,
+  isPlanned: false,
   excludeFromStats: false,
   linkedAssetId: null,
   excludeFromAssetTotals: false,
+  countPrincipalAsSpending: true,
+  interestAmount: null,
   plannedMerge: null,
+  manualMatch: null,
   isPending: false,
   valueSetTo: null,
   valueDate: null,
@@ -175,11 +180,13 @@ describe('MCP serializers', () => {
           'accountId',
           'amount',
           'categoryId',
+          'countPrincipalAsSpending',
           'currencyCode',
           'excludeFromAssetTotals',
           'excludeFromStats',
           'id',
-          'isForecastOnly',
+          'interestAmount',
+          'isPlanned',
           'linkedAssetId',
           'note',
           'payee',
@@ -224,6 +231,28 @@ describe('MCP serializers', () => {
       const slim = slimTransactionsForMcp({ transactions: [fullTransaction], payeeNames: noPayees })[0]!;
       expect(slim.tags).toEqual([{ id: 'tag-1', name: 'food' }]);
       expect(slim.splits).toEqual([{ categoryId: 'cat-2', amount: 12.34, note: 'half' }]);
+    });
+
+    it('slims split tags to id+name and carries the matched share only when there is one', () => {
+      const [matched, unmatched] = slimTransactionsForMcp({
+        transactions: [
+          {
+            ...fullTransaction,
+            splits: [
+              { ...fullTransaction.splits![0]!, tags: [{ id: 'tag-2', name: 'sh', color: '#000', icon: null }] },
+            ],
+            matchedAmount: 6,
+            matchedRefAmount: 5.5,
+          },
+          { ...fullTransaction, matchedAmount: null, matchedRefAmount: null },
+        ],
+        payeeNames: noPayees,
+      });
+      expect(matched!.splits).toEqual([
+        { categoryId: 'cat-2', amount: 12.34, note: 'half', tags: [{ id: 'tag-2', name: 'sh' }] },
+      ]);
+      expect(matched).toMatchObject({ matchedAmount: 6, matchedRefAmount: 5.5 });
+      expect(unmatched).not.toHaveProperty('matchedAmount');
     });
 
     it('carries the set value and its date on a valuation row only', () => {
@@ -325,6 +354,9 @@ describe('MCP serializers', () => {
       frequency: 'custom',
       intervalUnit: 'day',
       intervalCount: 30,
+      anchorDay: null,
+      secondAnchorDay: null,
+      weekendShift: 'before',
       startDate: '2026-01-01',
       endDate: null,
       accountId: 'acc-1',
@@ -371,6 +403,7 @@ describe('MCP serializers', () => {
     it('keeps the frequency and its custom step', () => {
       const slim = slimSubscriptionDetailForMcp(fullSubscription);
       expect(slim).toMatchObject({ frequency: 'custom', intervalUnit: 'day', intervalCount: 30 });
+      expect(slim).toMatchObject({ anchorDay: null, secondAnchorDay: null, weekendShift: 'before' });
     });
 
     it('slims each linked transaction and surfaces junction match metadata', () => {

@@ -165,9 +165,9 @@
         "excludeFromStatsTooltip": "Keeps this transaction out of the analytics reports, dashboard widgets, budget plans and trackers. It still counts toward your balance and stays in the transaction list.",
         "plannedUnavailableNotification": "Planned transactions aren't available here, so the option was turned off.",
         "plannedTooltip": "Record an upcoming transaction. Your balance stays unchanged until it goes through.",
-        "plannedConnectedAccountTooltip": "Only planned transactions can sit on a bank-connected account. Switching this off clears the account and the date.",
         "plannedConfirmTooltip": "Turn off once the money has moved — saving records it in your balance.",
-        "plannedAccountsUnlockedHint": "Bank-connected accounts are now selectable",
+        "bankOwnsBalanceHint": "Your bank sets this account's balance, so this transaction won't change it. If your bank reports it later, the two are merged.",
+        "bankOwnsBalanceNoMergeHint": "Your bank sets this account's balance, so this transaction won't change it.",
         "plannedDatesUnlockedHint": "Future dates unlocked",
         "datetimeLabel": "Datetime",
         "splitInfo": "Split into {count} categories",
@@ -204,10 +204,6 @@
         "portfolioCashAlreadyReflectedHint": "Records the transfer for contribution history without adding cash to the portfolio. Use this for old transactions when the portfolio was set up with its current balance.",
         "selectPortfolioPlaceholder": "Select portfolio",
         "noPortfoliosExist": "No portfolios exist",
-        "destinationTypeLoan": "Loan",
-        "toLoanLabel": "To loan",
-        "selectLoanPlaceholder": "Select loan",
-        "noLoansExist": "No loans exist",
         "validation": {
           "required": "This field is required",
           "minValue": "Amount must be 0 or greater",
@@ -254,8 +250,6 @@
             "download": "Download"
           }
         },
-        "recurringPaymentLabel": "Recurring payment (optional)",
-        "recurringPaymentPlaceholder": "Select a recurring payment",
         "paymentLegs": {
           "severalAccountsPill": "Several accounts",
           "paidFromLabel": "Paid from",
@@ -298,35 +292,13 @@
           }
         }
       },
-      "investmentContribution": {
-        "title": "投資買入",
-        "hint": "記錄使用這筆支出購買的一項或多項證券。未使用的金額會保留為投資組合現金。",
-        "toggleLabel": "記錄關聯的投資買入",
-        "toggleHint": "這筆支出會注入所選的投資組合，並將下方的買入記錄歸為一組。",
-        "portfolioLabel": "投資組合",
-        "portfolioPlaceholder": "選擇投資組合",
-        "purchaseNumber": "買入 {number}",
-        "removePurchase": "刪除買入記錄",
-        "securityPlaceholder": "選擇證券",
-        "securitySearchPlaceholder": "搜尋證券",
-        "securitySearchHint": "輸入代號或名稱進行搜尋。",
-        "securityNoResults": "找不到證券。",
-        "quantityLabel": "數量",
-        "priceLabel": "單價",
-        "feesLabel": "費用",
-        "dateLabel": "買入日期",
-        "rowTotal": "買入總額",
-        "useSettlement": "不同的現金幣別",
-        "settlementCurrencyLabel": "現金幣別",
-        "settlementAmountLabel": "現金支付金額",
-        "settlementFeesLabel": "現金費用",
-        "noteLabel": "買入備註",
-        "notePlaceholder": "選填備註",
-        "changeSecurity": "更換證券",
-        "addPurchase": "新增另一筆買入",
-        "totalLabel": "買入合計",
-        "residualLabel": "Cash remaining",
-        "validationError": "儲存前請選擇投資組合並完成每一筆買入。"
+      "manualMatch": {
+        "description": "Your bank reported this transaction, so it was merged with the one you added.",
+        "unmatch": "Unmatch",
+        "confirmTitle": "Unmatch this transaction?",
+        "confirmDescription": "You'll get your transaction back as you entered it, and the bank's one will appear separately. These two won't be merged again.",
+        "success": "The two transactions are separate again.",
+        "error": "Couldn't unmatch this transaction. Try again."
       },
       "refundRecordsList": {
         "filtersDialogTitle": "Select filters",
@@ -368,8 +340,7 @@
         "saveSplitsButton": "Save splits",
         "errors": {
           "amountMustBePositive": "Amount must be positive",
-          "duplicateCategory": "Duplicate category",
-          "cannotUseMainCategory": "Cannot use main category in splits"
+          "duplicateCategory": "Duplicate category"
         }
       },
       "markAsRefund": {
@@ -557,6 +528,51 @@
           "update": "Couldn't update the template. Please try again.",
           "delete": "Couldn't delete the template. Please try again."
         }
+      },
+      "loanPayment": {
+        "pill": "Loan payment",
+        "dialogTitle": "Loan payment",
+        "loanLabel": "Loan",
+        "fromThisExpense": "From this expense",
+        "amountAppliedToLoan": "Amount applied to loan",
+        "apply": "Apply",
+        "cardLabel": "Loan payment",
+        "removeLabel": "Remove loan payment",
+        "removedText": "Removed. Saving makes this a plain expense again.",
+        "undo": "Undo",
+        "loadLegError": "Couldn't open this loan payment. Try again.",
+        "loanUnavailable": "This payment's loan isn't available to you, so it can't be edited here.",
+        "unlinkedEditFailed": "The loan link was removed, but your other changes weren't saved.",
+        "loanPlaceholder": "Select a loan",
+        "amountAppliedPlaceholder": "Amount in the loan's currency",
+        "amountRequired": "Enter the expense amount in the form first, then come back to split the payment."
+      },
+      "investmentContribution": {
+        "title": "投資買入",
+        "hint": "記錄使用這筆支出購買的一項或多項證券。未使用的金額會保留為投資組合現金。",
+        "portfolioLabel": "投資組合",
+        "portfolioPlaceholder": "選擇投資組合",
+        "purchaseNumber": "買入 {number}",
+        "removePurchase": "刪除買入記錄",
+        "securityPlaceholder": "選擇證券",
+        "securitySearchPlaceholder": "搜尋證券",
+        "securitySearchHint": "輸入代號或名稱進行搜尋。",
+        "securityNoResults": "找不到證券。",
+        "quantityLabel": "數量",
+        "priceLabel": "單價",
+        "feesLabel": "費用",
+        "dateLabel": "買入日期",
+        "rowTotal": "買入總額",
+        "useSettlement": "不同的現金幣別",
+        "settlementCurrencyLabel": "現金幣別",
+        "settlementAmountLabel": "現金支付金額",
+        "settlementFeesLabel": "現金費用",
+        "noteLabel": "買入備註",
+        "notePlaceholder": "選填備註",
+        "changeSecurity": "更換證券",
+        "addPurchase": "新增另一筆買入",
+        "totalLabel": "買入合計",
+        "residualLabel": "Cash remaining"
       }
     },
     "portfolioTransfer": {
@@ -879,7 +895,8 @@
       "badgeTooltip": "1 category excluded from this widget | {count} categories excluded from this widget",
       "andMore": "and {count} more",
       "clearAll": "Clear all",
-      "countExcluded": "1 category excluded | {count} categories excluded"
+      "countExcluded": "1 category excluded | {count} categories excluded",
+      "saveError": "Couldn't save excluded categories"
     },
     "subscriptionMarkPaid": {
       "title": "Mark payment",
@@ -906,11 +923,8 @@
       "previewUnavailable": "Couldn't check for payments already recorded in this period. Review the details before recording a new one.",
       "notifications": {
         "markedAsPaid": "Payment recorded",
-        "markAsPaidFailed": "Failed to record payment",
-        "linkTransactionDateMismatch": "Choose a transaction recorded on the expected payment date."
-      },
-      "recordModeLinkTitle": "Link transaction",
-      "recordModeLinkDescription": "Use an existing transaction recorded on the expected payment date."
+        "markAsPaidFailed": "Failed to record payment"
+      }
     },
     "loanPayment": {
       "title": "Loan payment",
@@ -925,6 +939,22 @@
       "targetAmountLabel": "Amount applied to loan",
       "targetAmountPlaceholder": "0.00",
       "targetAmountTooltip": "Source account is in {source}, loan is in {loan}. We pre-fill the converted amount using the current exchange rate – adjust if your bank applied a different rate.",
+      "principalPlaceholder": "Enter the part that lowers the loan",
+      "principalHint": "The part of this payment that lowers the loan balance. The rest counts as interest and other charges.",
+      "principalAboveAmountError": "Principal can't be more than the amount",
+      "interestAboveRemainderError": "Principal and interest can't add up to more than the amount.",
+      "countPrincipalAsSpendingLabel": "Count principal as spending",
+      "countPrincipalAsSpendingHint": "When off, only the part above the principal (interest and other charges) counts as spending.",
+      "breakdown": {
+        "title": "Where this payment went",
+        "principal": "Principal",
+        "interest": "Interest",
+        "other": "Other",
+        "otherHint": "escrow, insurance, fees",
+        "estimate": "Estimate",
+        "interestPlaceholder": "Interest part of the payment",
+        "crossCurrency": "All {amount} lowers the loan. A payment in another currency can't be split into principal, interest and charges; pay from a {currency} account to split it."
+      },
       "saveButton": "Save",
       "recordButton": "Record",
       "overdrawWarning": "This is more than {account}'s balance and will overdraw the account.",

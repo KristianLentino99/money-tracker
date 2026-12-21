@@ -1,12 +1,12 @@
 ---
 name: worktree
-description: Manage git worktrees for parallel Pi sessions. Use when user says "worktree", "create worktree", "parallel session", "new tree", or wants to work on multiple branches simultaneously.
-allowed-tools: bash, find
+description: Manage git worktrees for parallel Claude Code sessions. Use when user says "worktree", "create worktree", "parallel session", "new tree", or wants to work on multiple branches simultaneously.
+allowed-tools: Bash, Glob, AskUserQuestion
 ---
 
 # Git Worktree Manager
 
-Manage git worktrees for running parallel Pi sessions.
+Manage git worktrees for running parallel Claude Code sessions.
 
 ## Commands
 
@@ -17,8 +17,8 @@ Creates a new git worktree for parallel development.
 **Examples:**
 
 - `/worktree create fix-bug` - Creates worktree from origin/dev
-- `/worktree create fix-bug from dev` - Creates worktree from dev branch
-- `/worktree create feature-x from main` - Creates from main when explicitly requested
+- `/worktree create fix-bug from main` - Creates worktree from main branch
+- `/worktree create feature-x from develop` - Creates from develop
 
 ### `/worktree list`
 
@@ -36,7 +36,7 @@ Removes a worktree and its local branch.
 
 1. Parse arguments:
    - `<branch-name>`: Required, the new branch name
-   - `<base-branch>`: Optional, defaults to `origin/dev`
+   - `<base-branch>`: Optional, defaults to `origin/dev` (the integration branch)
 
 2. Determine paths:
 
@@ -75,7 +75,7 @@ Removes a worktree and its local branch.
      Base:   <base-branch>
      Path:   <absolute-path>
 
-   To start a parallel Pi session, copy and run:
+   To start a parallel Claude Code session, copy and run:
    ┌────────────────────────────────────────────────────────────┐
    │ cd <absolute-path> && claude                               │
    └────────────────────────────────────────────────────────────┘
@@ -106,7 +106,7 @@ git worktree list
 4. Remove worktree:
 
    ```bash
-   git worktree remove <worktree-path> --force
+   git worktree remove <worktree-path>
    ```
 
 5. Delete local branch:

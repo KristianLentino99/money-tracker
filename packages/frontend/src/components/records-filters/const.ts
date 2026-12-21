@@ -1,4 +1,5 @@
 import {
+  AMOUNT_FILTER_CURRENCY,
   CATEGORIZATION_SOURCE,
   FILTER_OPERATION,
   TRANSACTION_TRANSFER_NATURE,
@@ -19,6 +20,7 @@ export interface FiltersStruct {
   transactionType: TRANSACTION_TYPES | null;
   amountGte: number | undefined;
   amountLte: number | undefined;
+  amountCurrency: AMOUNT_FILTER_CURRENCY;
   transferFilter: FILTER_OPERATION;
   refundFilter: FILTER_OPERATION;
   plannedFilter: FILTER_OPERATION;
@@ -27,12 +29,13 @@ export interface FiltersStruct {
   accountIds: string[];
   trackerIds: string[];
   excludedTrackerIds: string[];
-  /** Free text matched against note, payee name and tag names. */
+  /** Free text matched against note, payee name, tag names and the exact amount. */
   search: string;
   attachmentFilter: FILTER_OPERATION;
   categoryIds: string[];
   uncategorizedOnly: boolean;
   tagIds: string[];
+  excludedTagIds: string[];
   payeeIds: string[];
   categorizationSource: CATEGORIZATION_SOURCE | null;
   /** Exact import batch to scope to (deep link from Import History). Not user-editable via the filter UI. */
@@ -45,6 +48,7 @@ export const DEFAULT_FILTERS: FiltersStruct = {
   transactionType: null,
   amountGte: undefined,
   amountLte: undefined,
+  amountCurrency: AMOUNT_FILTER_CURRENCY.original,
   transferFilter: FILTER_OPERATION.all,
   refundFilter: FILTER_OPERATION.all,
   plannedFilter: FILTER_OPERATION.all,
@@ -57,6 +61,7 @@ export const DEFAULT_FILTERS: FiltersStruct = {
   categoryIds: [],
   uncategorizedOnly: false,
   tagIds: [],
+  excludedTagIds: [],
   payeeIds: [],
   categorizationSource: null,
   batchId: null,

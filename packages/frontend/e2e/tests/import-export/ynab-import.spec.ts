@@ -17,8 +17,8 @@ const FIXTURE_PATH = path.resolve(
   '../../../../backend/src/tests/fixtures/ynab-import/register-comprehensive.csv',
 );
 
-// The browser workflow creates each imported row through the application API;
-// allow enough time for the full fixture plus the SSE roundtrip and cache refresh.
+// The import writes ~165 rows one by one: ~7.5s alone, up to a minute while the full
+// suite loads the backend, so a hung import only fails past these budgets.
 const IMPORT_DONE_TIMEOUT_MS = 120_000;
 
 test.describe.configure({ mode: 'serial' });
@@ -32,6 +32,7 @@ test.describe('YNAB import wizard', () => {
   });
 
   test('uploads the comprehensive fixture and reaches the done screen with a non-zero summary', async ({ page }) => {
+    test.setTimeout(IMPORT_DONE_TIMEOUT_MS + 60_000);
     const creds = await freshUser({ prefix: 'ynab-base' });
     await loginViaUI({ page, email: creds.email, password: creds.password });
     await completeOnboarding({ request: page.request, currencyCode: 'USD' });
