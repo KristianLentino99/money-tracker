@@ -12,7 +12,7 @@ const i18n = createI18n({ legacy: false, locale: 'en', missingWarn: false, messa
 
 const markerLabels = ({ transaction, hideConfirmed = false }: { transaction: object; hideConfirmed?: boolean }) =>
   mount(PlannedIndicator, {
-    props: { transaction: { isPlanned: false, ...transaction } as TransactionModel, hideConfirmed },
+    props: { transaction: { isForecastOnly: false, ...transaction } as TransactionModel, hideConfirmed },
     global: { plugins: [i18n] },
   })
     .findAll('[aria-label]')

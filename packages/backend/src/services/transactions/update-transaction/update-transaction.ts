@@ -104,7 +104,7 @@ const touchesRefundState = ({
     baseTransaction.currencyCode !== prevData.currencyCode ||
     (payload.transactionType !== undefined && payload.transactionType !== prevData.transactionType) ||
     (payload.transferNature !== undefined && payload.transferNature !== prevData.transferNature) ||
-    (payload.isPlanned !== undefined && payload.isPlanned !== prevData.isPlanned)
+    (payload.isForecastOnly !== undefined && payload.isForecastOnly !== prevData.isForecastOnly)
   );
 };
 
@@ -120,7 +120,7 @@ const movesLedgerFields = ({
   (payload.accountId !== undefined && payload.accountId !== prevData.accountId) ||
   (payload.transferNature !== undefined && payload.transferNature !== prevData.transferNature) ||
   (payload.time !== undefined && payload.time.getTime() !== new Date(prevData.time).getTime()) ||
-  payload.isPlanned === true;
+  payload.isForecastOnly === true;
 
 export const EXTERNAL_ACCOUNT_RESTRICTED_UPDATION_FIELDS = ['amount', 'time', 'transactionType', 'accountId'];
 
@@ -245,7 +245,7 @@ const makeBasicBaseTxUpdation = async (
     transferNature: newData.transferNature,
     currencyCode: prevData.currencyCode,
     refundLinked: prevData.refundLinked,
-    isPlanned: newData.isPlanned,
+    isForecastOnly: newData.isForecastOnly,
     excludeFromStats: newData.excludeFromStats,
     linkedAssetId: newData.linkedAssetId,
     // A changed link starts counted in the new asset's totals unless the same request sets the flag.
@@ -294,7 +294,7 @@ const makeBasicBaseTxUpdation = async (
   }
 
   // A plan confirmed by hand is the user's row: as the bank's it would be locked and anchor the sync.
-  if (prevData.isPlanned && newData.isPlanned === false) {
+  if (prevData.isForecastOnly && newData.isForecastOnly === false) {
     baseTransactionUpdateParams.accountType = ACCOUNT_TYPES.system;
   }
 
@@ -314,7 +314,7 @@ const makeBasicBaseTxUpdation = async (
 
     baseTransactionUpdateParams.currencyCode = destinationAccount.currency.code;
 
-    const staysPlanned = newData.isPlanned ?? prevData.isPlanned;
+    const staysPlanned = newData.isForecastOnly ?? prevData.isForecastOnly;
     baseTransactionUpdateParams.accountType = staysPlanned ? destinationAccount.type : ACCOUNT_TYPES.system;
 
     baseTransactionUpdateParams.externalData = clearOriginalSourceProvider({ externalData: prevData.externalData });
@@ -823,7 +823,7 @@ export const updateTransaction = withTransaction(
         throw new ValidationError({ message: t({ key: 'transactions.valuationReadonlyFields' }) });
       }
 
-      if (payload.isPlanned === true && !prevData.isPlanned) {
+      if (payload.isForecastOnly === true && !prevData.isForecastOnly) {
         await assertPlannedFlipAllowed({ transaction: prevData, callerUserId: payload.userId });
       }
 
@@ -831,7 +831,7 @@ export const updateTransaction = withTransaction(
       // planned before or flips in this request: the same edit can move it onto an account
       // whose balance is replayed from its transactions, or pair it with another row
       // (loan linking reaches this path with transfer fields).
-      const endsPlanned = payload.isPlanned ?? prevData.isPlanned;
+      const endsPlanned = payload.isForecastOnly ?? prevData.isForecastOnly;
 
       if (endsPlanned) {
         if (payload.accountId && payload.accountId !== prevData.accountId) {
@@ -1031,7 +1031,7 @@ export const updateTransaction = withTransaction(
 
       // Confirming a plan is the moment its money moves, so a subscription it is linked to
       // can settle its period now.
-      if (prevData.isPlanned && !baseTransaction.isPlanned) {
+      if (prevData.isForecastOnly && !baseTransaction.isForecastOnly) {
         await settlePeriodOnConfirm({ transaction: baseTransaction, userId: ctx.accountOwnerUserId });
       }
 

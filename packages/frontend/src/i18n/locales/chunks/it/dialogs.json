@@ -550,6 +550,8 @@
       "investmentContribution": {
         "title": "Acquisti di investimento",
         "hint": "Registra uno o più titoli acquistati con questa uscita. L'importo non utilizzato resta nella liquidità del portafoglio.",
+        "toggleLabel": "Registra acquisti di investimento collegati",
+        "toggleHint": "L'uscita finanzierà il portafoglio selezionato e raggrupperà gli acquisti qui sotto.",
         "portfolioLabel": "Portafoglio",
         "portfolioPlaceholder": "Seleziona un portafoglio",
         "purchaseNumber": "Acquisto {number}",
@@ -572,7 +574,8 @@
         "changeSecurity": "Cambia titolo",
         "addPurchase": "Aggiungi un altro acquisto",
         "totalLabel": "Totale acquisti",
-        "residualLabel": "Cash remaining"
+        "residualLabel": "Cash remaining",
+        "validationError": "Seleziona un portafoglio e completa ogni acquisto prima di salvare."
       }
     },
     "portfolioTransfer": {

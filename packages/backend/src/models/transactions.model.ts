@@ -226,7 +226,7 @@ export interface TransactionsAttributes {
   originalAmount: Money | null;
   originalCurrencyCode: string | null;
   refundLinked: boolean;
-  isPlanned: boolean;
+  isForecastOnly: boolean;
   /** Set by the user to keep this row out of the reports: one-off movements such as a property sale. */
   excludeFromStats: boolean;
   /** Asset or vehicle account this income or expense is about. Informational: no balance reads it. */
@@ -449,7 +449,7 @@ export default class Transactions extends Model {
     allowNull: false,
     defaultValue: false,
   })
-  declare isPlanned: boolean;
+  declare isForecastOnly: boolean;
 
   @Column({
     type: DataType.BOOLEAN,
@@ -771,7 +771,7 @@ export default class Transactions extends Model {
     const { accountType, accountId, amount, transactionType } = instance;
 
     // A planned row records money that hasn't moved yet.
-    if (instance.isPlanned) return;
+    if (instance.isForecastOnly) return;
 
     if (await Transactions.isBalanceOwnedByBank({ accountId, accountType, times: [instance.time] })) {
       return;
@@ -793,7 +793,7 @@ export default class Transactions extends Model {
   }
 
   /**
-   * Balance effect of an `isPlanned` flip: becoming real applies the amount exactly as
+   * Balance effect of an `isForecastOnly` flip: becoming real applies the amount exactly as
    * `@AfterCreate` does, going back to planned withdraws it exactly as `@BeforeDestroy`
    * does. The reverse works off `prevData` — the money sat on the pre-update account.
    */
@@ -876,16 +876,16 @@ export default class Transactions extends Model {
       prevRaw[field] = Money.fromDecimal(prevRaw[field]);
     }
 
-    const wasPlanned = Boolean(prevData.isPlanned);
-    const isPlanned = Boolean(newData.isPlanned);
+    const wasPlanned = Boolean(prevData.isForecastOnly);
+    const isForecastOnly = Boolean(newData.isForecastOnly);
 
-    if (wasPlanned !== isPlanned) {
+    if (wasPlanned !== isForecastOnly) {
       await Transactions.applyPlannedFlipBalanceChange({ newData, prevData, becameReal: wasPlanned });
       return;
     }
 
     // Editing a planned row moves nothing: the money still hasn't happened.
-    if (isPlanned) return;
+    if (isForecastOnly) return;
 
     const isAccountChanged = newData.accountId !== prevData.accountId;
 
@@ -971,7 +971,7 @@ export default class Transactions extends Model {
     // already soft-deleted had its balance taken back then. Group bookkeeping below still
     // has to run so groups keep auto-dissolving.
     if (
-      !instance.isPlanned &&
+      !instance.isForecastOnly &&
       !instance.deletedAt &&
       !(await Transactions.isBalanceOwnedByBank({
         accountId,
@@ -1774,7 +1774,7 @@ type CreateTxOptionalParams = Partial<
     | 'categorizationMeta'
     | 'payeeId'
     | 'payeeLocked'
-    | 'isPlanned'
+    | 'isForecastOnly'
     | 'excludeFromStats'
     | 'linkedAssetId'
     | 'originalAmount'
@@ -1838,7 +1838,7 @@ export interface UpdateTransactionByIdParams {
   categorizationMeta?: CategorizationMeta | null;
   payeeId?: string | null;
   payeeLocked?: boolean;
-  isPlanned?: boolean;
+  isForecastOnly?: boolean;
   excludeFromStats?: boolean;
   linkedAssetId?: string | null;
   excludeFromAssetTotals?: boolean;
@@ -1982,7 +1982,7 @@ export const deleteTransactionById = async ({
 
   if (!tx) return true;
 
-  if (!tx.isPlanned) {
+  if (!tx.isForecastOnly) {
     const account = await Accounts.findByPk(tx.accountId, { attributes: [...SEAM_ACCOUNT_ATTRIBUTES] });
     if (account) assertRowDeletableOnAccount({ account, transaction: tx });
   }

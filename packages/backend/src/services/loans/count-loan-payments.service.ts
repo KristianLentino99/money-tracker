@@ -137,7 +137,7 @@ export const countSameCurrencyLoanPaymentsByAccountIds = async ({
 
   const rows: { accountId: string; count: string }[] = await connection.sequelize.query(
     `SELECT l."accountId", COUNT(*) AS count ${sameCurrencyLoanCashLegsSql({ loanAccountIds: accountIds })}
-       AND c."isPlanned" = false AND c."deletedAt" IS NULL AND l."deletedAt" IS NULL
+       AND c."isForecastOnly" = false AND c."deletedAt" IS NULL AND l."deletedAt" IS NULL
      GROUP BY l."accountId"`,
     { type: QueryTypes.SELECT },
   );

@@ -550,6 +550,8 @@
       "investmentContribution": {
         "title": "Compras de inversión",
         "hint": "Registre uno o varios valores comprados con este gasto. Cualquier importe no utilizado permanece como efectivo de la cartera.",
+        "toggleLabel": "Registrar compras de inversión vinculadas",
+        "toggleHint": "El gasto financiará la cartera seleccionada y agrupará las compras siguientes.",
         "portfolioLabel": "Cartera",
         "portfolioPlaceholder": "Seleccione una cartera",
         "purchaseNumber": "Compra {number}",
@@ -572,7 +574,8 @@
         "changeSecurity": "Cambiar valor",
         "addPurchase": "Añadir otra compra",
         "totalLabel": "Total de las compras",
-        "residualLabel": "Cash remaining"
+        "residualLabel": "Cash remaining",
+        "validationError": "Seleccione una cartera y complete todas las compras antes de guardar."
       }
     },
     "portfolioTransfer": {

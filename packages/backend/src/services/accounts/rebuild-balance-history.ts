@@ -59,10 +59,10 @@ const sumBankRows = async ({ accountId, from, until }: { accountId: string; from
 /** Each Monobank row carries the balance after it, so the earliest one (trashed too) gives the start of its day. */
 const findMonobankSeam = async ({ accountId }: { accountId: string }): Promise<HistorySeam | null> => {
   const [row] = (await connection.sequelize.query(
-    `-- planned-ok: filters isPlanned itself, and must see trashed rows too
+    `-- planned-ok: filters isForecastOnly itself, and must see trashed rows too
      SELECT "time", "amount", "transactionType", "externalData"->>'balance' AS "balance"
        FROM "Transactions"
-      WHERE "accountId" = :accountId AND "accountType" = :monobank AND "isPlanned" = false
+      WHERE "accountId" = :accountId AND "accountType" = :monobank AND "isForecastOnly" = false
         AND "externalData"->>'balance' IS NOT NULL
       ORDER BY "time", "createdAt"
       LIMIT 1`,
@@ -215,7 +215,7 @@ export const stampBankHistorySeam = withTransaction(async ({ accountId }: { acco
       WHERE b."accountId" = :accountId AND b."date" >= :fromDay AND b."date" < :beforeDay
         AND NOT EXISTS (
           SELECT 1 FROM "Transactions" t
-           WHERE t."accountId" = b."accountId" AND t."accountType" = :monobank AND t."isPlanned" = false
+           WHERE t."accountId" = b."accountId" AND t."accountType" = :monobank AND t."isForecastOnly" = false
              AND to_char(t."time" AT TIME ZONE 'UTC', 'YYYY-MM-DD') = to_char(b."date", 'YYYY-MM-DD'))`,
     { replacements: { accountId, fromDay: earlier.startsOn, beforeDay: currentDay, monobank: ACCOUNT_TYPES.monobank } },
   );

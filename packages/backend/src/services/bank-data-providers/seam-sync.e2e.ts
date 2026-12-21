@@ -665,7 +665,9 @@ describe('Manual rows on an account created from the bank without a seam', () =>
       payload: { accountId: accountId as RecordId, amount: 30, time: noonDaysAgo({ daysAgo: 1 }).toISOString() },
       raw: true,
     });
-    expect((await helpers.updateTransaction({ id: planned.id, payload: { isPlanned: false } })).statusCode).toBe(200);
+    expect((await helpers.updateTransaction({ id: planned.id, payload: { isForecastOnly: false } })).statusCode).toBe(
+      200,
+    );
     expect(await snapshot()).toEqual(bankOwned);
     expect((await helpers.deleteTransaction({ id: planned.id })).statusCode).toBe(200);
     expect(await snapshot()).toEqual(bankOwned);

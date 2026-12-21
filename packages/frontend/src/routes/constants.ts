@@ -83,6 +83,7 @@ export const ROUTES_NAMES = Object.freeze({
   settingsSecurityDanger: `${ROUTER_LAYOUTS.dashboard}.settings.security.danger`,
   settingsAdmin: `${ROUTER_LAYOUTS.dashboard}.settings.admin`,
   settingsSharing: `${ROUTER_LAYOUTS.dashboard}.settings.sharing`,
+  more: `${ROUTER_LAYOUTS.dashboard}.more`,
   settingsPlanBilling: `${ROUTER_LAYOUTS.dashboard}.settings.plan-billing`,
   importCsv: `${ROUTER_LAYOUTS.dashboard}.import-csv`,
   importStatement: `${ROUTER_LAYOUTS.dashboard}.import-statement`,

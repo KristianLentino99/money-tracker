@@ -108,7 +108,7 @@ export const restoreTrashed = withTransaction(
     for (const leg of legs) {
       const twinGone = isTwinGone({ leg });
 
-      if (!leg.isPlanned && isLoanLeg({ leg })) {
+      if (!leg.isForecastOnly && isLoanLeg({ leg })) {
         await assertLoanPaymentAllowed({
           ownerUserId: accountById.get(leg.accountId)!.userId,
           loanAccountId: leg.accountId,
@@ -134,7 +134,7 @@ export const restoreTrashed = withTransaction(
         hooks: false,
       });
 
-      if (leg.isPlanned) continue;
+      if (leg.isForecastOnly) continue;
       const restored = await findOneTransaction({ ...ANY_ROW, where: { id: leg.id } });
       await Transactions.applyRestoredBalance(restored!);
     }

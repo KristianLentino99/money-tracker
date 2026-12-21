@@ -28,7 +28,7 @@ const makeLoanLegPlanned = async ({ transferId }: { transferId: string }) => {
   const { files } = helpers.parseBackupArchive({ buffer: exported.body });
   const transactions = JSON.parse(files.get('data/transactions.json')!.toString('utf8')) as Row[];
   for (const row of transactions) {
-    if (row.transferId === transferId) row.isPlanned = true;
+    if (row.transferId === transferId) row.isForecastOnly = true;
   }
   files.set('data/transactions.json', Buffer.from(JSON.stringify(transactions)));
 

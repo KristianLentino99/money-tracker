@@ -1,9 +1,14 @@
 import { api } from '@/api/_api';
-import type { LoanApiResponse, LoanBalanceHistoryPoint, LoanPaymentSplitApi } from '@bt/shared/types';
+import type {
+  LoanApiResponse,
+  LoanBalanceHistoryPoint,
+  LoanInstallmentApiResponse,
+  LoanPaymentSplitApi,
+} from '@bt/shared/types';
 import { LOAN_TYPE } from '@bt/shared/types';
 
 // The loan wire shape lives in @bt/shared/types, shared with the backend serializer so the two can't drift.
-export type { LoanApiResponse as LoanApi };
+export type { LoanApiResponse as LoanApi, LoanInstallmentApiResponse };
 
 export const getLoans = async (): Promise<LoanApiResponse[]> => {
   return api.get('/loans');

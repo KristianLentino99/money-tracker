@@ -81,7 +81,7 @@ export const isBeforeSeam = ({ account, time }: { account: SeamAccount; time: Da
 
 export type RowRuleRow = {
   accountType: ACCOUNT_TYPES;
-  isPlanned?: boolean | null;
+  isForecastOnly?: boolean | null;
   time: Date | string;
   externalData?: { balanceAdjustment?: boolean } | null;
 };
@@ -91,7 +91,7 @@ export type RowRuleRow = {
  * account a balance adjustment counts as the bank's unless it is dated before the seam.
  */
 export const isUserRow = ({ account, transaction }: { account: SeamAccount; transaction: RowRuleRow }): boolean => {
-  if (transaction.isPlanned) return true;
+  if (transaction.isForecastOnly) return true;
   if (transaction.accountType !== ACCOUNT_TYPES.system) return false;
   return (
     account.type === ACCOUNT_TYPES.system ||

@@ -7,7 +7,6 @@ import { applyRuntimePwaBranding } from '@/common/utils/pwa-branding';
 import { getDateFnsLocale } from '@/composable/use-date-locale';
 import { i18n, initializeLocale, loadChunks } from '@/i18n';
 import { initPostHog, trackPageviews } from '@/lib/posthog';
-import { initializePwa } from '@/lib/pwa';
 import { queryClient } from '@/lib/query-client';
 import { stashResetPasswordToken } from '@/lib/reset-password-token';
 import { initSentry } from '@/lib/sentry';
@@ -52,13 +51,12 @@ initI18n()
   .catch((err) => {
     console.warn('i18n initialization failed, using defaults:', err);
   })
-  .finally(async () => {
+  .finally(() => {
     const app = createApp(App);
     const head = createHead();
 
     // Initialize Sentry before mounting (must be early to catch errors)
     initSentry({ app, router });
-    await initializePwa();
 
     initPostHog();
     trackPageviews({ router });

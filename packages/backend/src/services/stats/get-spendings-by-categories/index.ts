@@ -124,7 +124,7 @@ const loadCategoryAllocationsByType = async <T extends TRANSACTION_TYPES>({
       to: params.to,
       timezone: params.timezone ?? 'UTC',
       decimals,
-      coveringPlannedIds: transactions.filter((tx) => tx.isPlanned).map((tx) => tx.id),
+      coveringPlannedIds: transactions.filter((tx) => tx.isForecastOnly).map((tx) => tx.id),
       transactionTypes,
       filters: { ...filters, categoryIds: expandedCategoryIds },
     });

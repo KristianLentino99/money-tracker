@@ -467,7 +467,7 @@ describe('investment tool authorization', () => {
     jest.mocked(isBaseCurrencyChangeLocked).mockResolvedValue(true);
     await expect(
       call({ tool: 'create_portfolio', args: { name: 'Pension', portfolioType: PORTFOLIO_TYPE.retirement } }),
-    ).rejects.toThrow(/baseCurrencyChangeInProgress/);
+    ).rejects.toThrow(/Base currency change is in progress/);
     expect(createPortfolio).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,5 @@
+import { roundHalfToEven } from '@/common/utils/loan-payoff-schedule';
 import { addMonths, differenceInCalendarMonths } from 'date-fns';
-
-import { roundHalfToEven } from './payoff-schedule';
 
 const MONTHS_PER_YEAR = 12;
 

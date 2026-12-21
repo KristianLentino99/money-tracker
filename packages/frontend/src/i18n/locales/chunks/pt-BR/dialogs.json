@@ -571,8 +571,11 @@
         "settlementCurrencyLabel": "Cash currency",
         "settlementFeesLabel": "Cash fees",
         "title": "Investment purchases",
+        "toggleHint": "The expense will fund the selected portfolio and group the purchases below.",
+        "toggleLabel": "Record linked investment purchases",
         "totalLabel": "Purchases total",
-        "useSettlement": "Different cash currency"
+        "useSettlement": "Different cash currency",
+        "validationError": "Choose a portfolio and complete every purchase before saving."
       }
     },
     "portfolioTransfer": {

@@ -91,13 +91,21 @@ export const revertPeriod = withTransaction(
     // row, the period just stops pointing at it.
     if (period.transactionId != null && period.transactionAutoCreated) {
       const tx = await Transactions.findByPk(period.transactionId, {
-        attributes: ['accountId', 'accountType', 'isPlanned', 'time', 'externalData', 'deletedAt', 'deletionReason'],
+        attributes: [
+          'accountId',
+          'accountType',
+          'isForecastOnly',
+          'time',
+          'externalData',
+          'deletedAt',
+          'deletionReason',
+        ],
         paranoid: false,
       });
       const isTrashed = tx?.deletionReason === TRANSACTION_DELETION_REASON.trash;
       // A bank row on a bank-linked account stays and the period only stops pointing at it.
       const account =
-        tx && !tx.deletedAt && !tx.isPlanned
+        tx && !tx.deletedAt && !tx.isForecastOnly
           ? await Accounts.findByPk(tx.accountId, { attributes: [...SEAM_ACCOUNT_ATTRIBUTES] })
           : null;
       const isDeletableLive = !!tx && !tx.deletedAt && (!account || isUserRowOnAccount({ account, transaction: tx }));

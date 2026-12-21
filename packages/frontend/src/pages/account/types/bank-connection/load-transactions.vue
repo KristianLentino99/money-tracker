@@ -82,7 +82,7 @@ const handlePeriodUpdate = (period: Period) => {
 // Starts at the oldest transaction already loaded and goes back; the backend stops once history ends.
 const { mutate: loadAllAvailable, isPending: isLookingUpOldest } = useMutation({
   mutationFn: () =>
-    loadTransactions({ accountIds: [props.account.id], order: SORT_DIRECTIONS.asc, limit: 1, isPlanned: false }),
+    loadTransactions({ accountIds: [props.account.id], order: SORT_DIRECTIONS.asc, limit: 1, isForecastOnly: false }),
   onSuccess: ([oldest]) => {
     const from = new Date(MONOBANK_HISTORY_START);
     pendingLoad.value = {

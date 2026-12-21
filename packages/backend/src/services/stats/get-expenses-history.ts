@@ -15,7 +15,7 @@ type GetExpensesHistoryResponseSchema = Pick<
   | 'categoryId'
   | 'refundLinked'
   | 'transactionType'
-  | 'isPlanned'
+  | 'isForecastOnly'
 >;
 
 interface GetExpensesHistoryParams extends StatsScopeFilters {
@@ -67,7 +67,7 @@ export const getExpensesHistory = async ({
     'categoryId',
     'refundLinked',
     'transactionType',
-    'isPlanned',
+    'isForecastOnly',
   ];
 
   const typeCondition =

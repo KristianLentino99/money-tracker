@@ -3,6 +3,7 @@ import {
   type LoanDetailsApiResponse,
   type LoanEvent,
   type LoanEventApi,
+  type LoanInstallmentApiResponse,
   type LoanPaymentsSummary,
   type LoanProjection,
 } from '@bt/shared/types';
@@ -90,6 +91,7 @@ export function serializeLoan({
   sameCurrencyPaymentsCount,
   defaultCategoryPaymentsCount,
   paymentsSummary,
+  loanInstallments = [],
 }: {
   loanDetails: LoanDetails;
   projection: LoanProjection;
@@ -98,6 +100,7 @@ export function serializeLoan({
   sameCurrencyPaymentsCount: number;
   defaultCategoryPaymentsCount: number;
   paymentsSummary: LoanPaymentsSummary;
+  loanInstallments?: LoanInstallmentApiResponse[];
 }): LoanApiResponse {
   const account = loanDetails.account;
   if (!account) {
@@ -112,6 +115,7 @@ export function serializeLoan({
     sameCurrencyPaymentsCount,
     defaultCategoryPaymentsCount,
     paymentsSummary,
+    loanInstallments,
   };
 }
 
@@ -124,6 +128,7 @@ export function serializeLoans(
     sameCurrencyPaymentsCount: number;
     defaultCategoryPaymentsCount: number;
     paymentsSummary: LoanPaymentsSummary;
+    loanInstallments?: LoanInstallmentApiResponse[];
   }[],
 ): LoanApiResponse[] {
   return loans.map(serializeLoan);

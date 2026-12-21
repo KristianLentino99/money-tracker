@@ -1,7 +1,7 @@
 import { ACCOUNT_TYPES, type AccountModel, type TransactionModel } from '@bt/shared/types';
 
 type BankRow = Pick<TransactionModel, 'accountType'> &
-  Partial<Pick<TransactionModel, 'isPlanned' | 'isLockedBalanceAdjustment'>>;
+  Partial<Pick<TransactionModel, 'isForecastOnly' | 'isLockedBalanceAdjustment'>>;
 type BankRowAccount = Pick<AccountModel, 'type'>;
 type BankRowPermissions = { canEditLockedFields: boolean; canDelete: boolean };
 
@@ -29,7 +29,7 @@ export const getBankRowPermissions = ({
   account: BankRowAccount | undefined;
 }): BankRowPermissions => {
   if (transaction.isLockedBalanceAdjustment) return LOCKED;
-  if (transaction.isPlanned || transaction.accountType === ACCOUNT_TYPES.system) return OPEN;
+  if (transaction.isForecastOnly || transaction.accountType === ACCOUNT_TYPES.system) return OPEN;
   return isOnBankAccount({ transaction, account }) ? LOCKED : OPEN;
 };
 

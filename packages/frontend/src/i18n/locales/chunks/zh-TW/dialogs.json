@@ -550,6 +550,8 @@
       "investmentContribution": {
         "title": "投資買入",
         "hint": "記錄使用這筆支出購買的一項或多項證券。未使用的金額會保留為投資組合現金。",
+        "toggleLabel": "記錄關聯的投資買入",
+        "toggleHint": "這筆支出會注入所選的投資組合，並將下方的買入記錄歸為一組。",
         "portfolioLabel": "投資組合",
         "portfolioPlaceholder": "選擇投資組合",
         "purchaseNumber": "買入 {number}",
@@ -572,7 +574,8 @@
         "changeSecurity": "更換證券",
         "addPurchase": "新增另一筆買入",
         "totalLabel": "買入合計",
-        "residualLabel": "Cash remaining"
+        "residualLabel": "Cash remaining",
+        "validationError": "儲存前請選擇投資組合並完成每一筆買入。"
       }
     },
     "portfolioTransfer": {

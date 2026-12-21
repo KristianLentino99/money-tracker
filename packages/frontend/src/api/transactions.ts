@@ -58,7 +58,7 @@ const formatTransactionPayload = <T extends CreateTransactionBody | UpdateTransa
   return params as T;
 };
 
-// The client drops falsy query values, which would swallow e.g. `isPlanned: false`.
+// The client drops falsy query values, which would swallow e.g. `isForecastOnly: false`.
 // Stringifying keeps the "exclude" intent on the wire.
 const keepFalse = ({ value }: { value: boolean | undefined }) => (value === undefined ? undefined : String(value));
 
@@ -77,6 +77,8 @@ export const loadTransactions = async ({
   accountIds?: string[];
   categoryIds?: string[];
   excludedCategoryIds?: string[];
+  /** Only transactions with no main category and no categorized splits. */
+  uncategorizedOnly?: boolean;
   tagIds?: string[];
   excludedTagIds?: string[];
   payeeIds?: string[];
@@ -124,13 +126,13 @@ export const loadTransactions = async ({
   /** Adds `refundedAmount` (same-currency refunds) to each row and its splits. */
   includeRefundedAmount?: boolean;
   /** true = only planned rows, false = exclude them, absent = both. */
-  isPlanned?: boolean;
+  isForecastOnly?: boolean;
   /** true = only rows with attachments, false = only rows without, absent = both. */
   hasAttachment?: boolean;
 }): Promise<GetTransactionsResponse> => {
   return api.get('/transactions', {
     ...params,
-    isPlanned: keepFalse({ value: params.isPlanned }),
+    isForecastOnly: keepFalse({ value: params.isForecastOnly }),
     hasAttachment: keepFalse({ value: params.hasAttachment }),
     from: from ? new Date(from).toISOString() : undefined,
     to: to ? new Date(to).toISOString() : undefined,
@@ -147,7 +149,7 @@ export const loadTransactionsSummary = async (
 ): Promise<TransactionsSummaryResponse> => {
   return api.get('/transactions/summary', {
     ...params,
-    isPlanned: keepFalse({ value: params.isPlanned }),
+    isForecastOnly: keepFalse({ value: params.isForecastOnly }),
     hasAttachment: keepFalse({ value: params.hasAttachment }),
   });
 };
@@ -172,7 +174,9 @@ export const loadTransactionsByIds = async ({ ids }: { ids: string[] }): Promise
   return api.get('/transactions/by-ids', { ids: ids.join(',') });
 };
 
-export const createTransaction = async (params: CreateTransactionBody) => {
+export const createTransaction = async (
+  params: CreateTransactionBody,
+): Promise<[TransactionModel, TransactionModel?]> => {
   const formattedParams = formatTransactionPayload({
     transferNature: TRANSACTION_TRANSFER_NATURE.not_transfer,
     note: '',

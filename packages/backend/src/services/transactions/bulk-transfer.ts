@@ -89,7 +89,7 @@ export const findConvertibleTransactions = async ({ userId, transactionIds, tran
   const convertible = transactions.filter(
     (tx) =>
       tx.transferNature === TRANSACTION_TRANSFER_NATURE.not_transfer &&
-      !tx.isPlanned &&
+      !tx.isForecastOnly &&
       ownedAccountIds.has(tx.accountId) &&
       !blockedIds.has(tx.id) &&
       // The other side of a transfer must carry a positive amount.

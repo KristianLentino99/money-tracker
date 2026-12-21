@@ -61,7 +61,7 @@ const bulkDeleteImpl = async ({
       'accountId',
       'accountType',
       'transferId',
-      'isPlanned',
+      'isForecastOnly',
       'time',
       'externalData',
       'paymentParentId',
@@ -73,7 +73,7 @@ const bulkDeleteImpl = async ({
     accountId: string;
     accountType: ACCOUNT_TYPES;
     transferId: string | null;
-    isPlanned: boolean;
+    isForecastOnly: boolean;
     time: Date;
     externalData: Transactions.default['externalData'];
     paymentParentId: string | null;

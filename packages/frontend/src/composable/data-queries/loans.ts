@@ -105,6 +105,13 @@ export const useLoanPaymentSplits = ({ loanId }: { loanId: MaybeRef<string> }) =
     staleTime: 1000 * 60 * 5,
     enabled: computed(() => Boolean(unref(loanId))),
   });
+export const useInvalidateLoanQueries = () => {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: VUE_QUERY_CACHE_KEYS.loansList });
+    queryClient.invalidateQueries({ queryKey: VUE_QUERY_CACHE_KEYS.loanDetail });
+  };
+};
 
 export const useLoanById = ({ id }: { id: MaybeRef<string> }) => {
   const queryClient = useQueryClient();

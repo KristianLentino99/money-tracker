@@ -41,14 +41,9 @@
           :icon="UploadIcon"
         />
         <MobileNavCard
-          :to="{ name: ROUTES_NAMES.settingsSharedWithMe }"
-          :title="$t('settings.navigation.sharedWithMe')"
+          :to="{ name: ROUTES_NAMES.settingsSharing }"
+          :title="$t('settings.navigation.sharing')"
           :icon="UsersIcon"
-        />
-        <MobileNavCard
-          :to="{ name: ROUTES_NAMES.settingsHousehold }"
-          :title="$t('settings.navigation.household')"
-          :icon="HomeIcon"
         />
         <MobileNavCard
           v-if="isAdmin"
@@ -72,7 +67,6 @@ import {
   CalendarClockIcon,
   ChartColumnIcon,
   GroupIcon,
-  HomeIcon,
   SettingsIcon,
   ShieldIcon,
   UploadIcon,

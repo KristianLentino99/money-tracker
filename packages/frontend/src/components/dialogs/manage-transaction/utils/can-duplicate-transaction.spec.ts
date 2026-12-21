@@ -79,7 +79,9 @@ describe('canDuplicateTransaction', () => {
     });
 
     it('allows a planned copy on a bank-connected account plans can target', () => {
-      expect(canDuplicateTransaction(nonTransferParams({ form: { account: connected, isPlanned: true } }))).toBe(true);
+      expect(canDuplicateTransaction(nonTransferParams({ form: { account: connected, isForecastOnly: true } }))).toBe(
+        true,
+      );
     });
 
     it('rejects a bank-connected account the form does not offer', () => {

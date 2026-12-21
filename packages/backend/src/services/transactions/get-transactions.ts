@@ -26,7 +26,7 @@ const DEFAULT_PAGE_SIZE = 20;
 
 /** This service owns the policy axes: it resolves the caller's visible rows itself
  * (`access: 'pre-scoped'`), speaks the HTTP pagination vocabulary (`from`/`limit`), and
- * translates the endpoint's `isPlanned` / `excludeBalanceAdjustments` query params. */
+ * translates the endpoint's `isForecastOnly` / `excludeBalanceAdjustments` query params. */
 type GetTransactionsParams = Omit<
   FindWithFiltersParams,
   'access' | 'planned' | 'completeness' | 'balanceAdjustments' | 'fullShape'
@@ -35,7 +35,7 @@ type GetTransactionsParams = Omit<
   from?: number;
   limit?: number;
   /** Absent = real rows + the caller's own plans; `true` = only the caller's plans; `false` = real rows only. */
-  isPlanned?: boolean;
+  isForecastOnly?: boolean;
   excludeBalanceAdjustments?: boolean;
   includeRefundedAmount?: boolean;
 };
@@ -81,7 +81,7 @@ export const getTransactions = async (params: GetTransactionsParams) => {
     excludedCategoryIds,
     from,
     limit,
-    isPlanned,
+    isForecastOnly,
     excludeBalanceAdjustments,
     includeRefundedAmount,
     isRaw = false,
@@ -143,15 +143,15 @@ export const getTransactions = async (params: GetTransactionsParams) => {
     });
   }
 
-  // `isPlanned: true` means "only the plans I authored": creator scope is what reproduces
+  // `isForecastOnly: true` means "only the plans I authored": creator scope is what reproduces
   // that, on top of the account/tracker ids resolved above.
   const rows = await Transactions.findWithFilters({
     ...rest,
     excludedCategoryIds: expandedExcludedCategoryIds,
     accountIds: scopedAccountIds,
     trackerIds: scopedTrackerIds,
-    planned: isPlanned === undefined ? { visibleTo: userId } : isPlanned ? 'only' : 'exclude',
-    access: isPlanned === true ? { creator: userId } : 'pre-scoped',
+    planned: isForecastOnly === undefined ? { visibleTo: userId } : isForecastOnly ? 'only' : 'exclude',
+    access: isForecastOnly === true ? { creator: userId } : 'pre-scoped',
     // A non-finite limit is the callers' "fetch everything" sentinel and must not
     // reach Sequelize as a literal page limit.
     completeness: Number.isFinite(limit ?? DEFAULT_PAGE_SIZE)

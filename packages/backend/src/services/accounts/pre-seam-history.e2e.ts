@@ -1563,7 +1563,7 @@ describe('Manual rows dated from the seam on', () => {
 });
 
 const isStillPlanned = async ({ accountId, id }: { accountId: string; id: string }) =>
-  (await helpers.getTransactions({ accountIds: [accountId], raw: true })).find((tx) => tx.id === id)!.isPlanned;
+  (await helpers.getTransactions({ accountIds: [accountId], raw: true })).find((tx) => tx.id === id)!.isForecastOnly;
 
 describe('Planned rows entering the ledger of a seam account', () => {
   const setupPlanThenLink = async ({ time }: { time: Date }) => {
@@ -1584,7 +1584,7 @@ describe('Planned rows entering the ledger of a seam account', () => {
         const { accountId, plan } = await setupPlanThenLink({ time: addHours(TODAY, 1) });
         const before = await snapshot({ accountId });
 
-        const response = await helpers.updateTransaction({ id: plan.id, payload: { isPlanned: false } });
+        const response = await helpers.updateTransaction({ id: plan.id, payload: { isForecastOnly: false } });
         expect(response.statusCode).toBe(200);
 
         expect(await isStillPlanned({ accountId, id: plan.id })).toBe(false);
@@ -1601,7 +1601,7 @@ describe('Planned rows entering the ledger of a seam account', () => {
         const { accountId, plan } = await setupPlanThenLink({ time: dayAgo({ days: 3 }) });
         const before = await snapshot({ accountId });
 
-        const response = await helpers.updateTransaction({ id: plan.id, payload: { isPlanned: false } });
+        const response = await helpers.updateTransaction({ id: plan.id, payload: { isForecastOnly: false } });
         expect(response.statusCode).toBe(200);
 
         expect(await isStillPlanned({ accountId, id: plan.id })).toBe(false);

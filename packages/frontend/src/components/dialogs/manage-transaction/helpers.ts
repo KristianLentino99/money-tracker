@@ -90,12 +90,20 @@ export const isTxEditableAsManual = ({
 }: {
   transaction: TransactionModel | undefined | null;
   isRecordBankLocked: boolean;
-}): boolean => !isRecordBankLocked || !!transaction?.isPlanned;
+}): boolean => !isRecordBankLocked || !!transaction?.isForecastOnly;
 
 // Transfers can't be planned, so a flag left over from a type switch must never reach
 // the payload.
 export const resolveFormIsPlanned = ({ form }: { form: UI_FORM_STRUCT }): boolean =>
-  form.type !== FORM_TYPES.transfer && !!form.isPlanned;
+  form.type !== FORM_TYPES.transfer && !!form.isForecastOnly;
+
+export const resolveInitialTransactionAccount = ({
+  currentAccount,
+  defaultAccount,
+}: {
+  currentAccount?: AccountModel | null;
+  defaultAccount?: AccountModel | null;
+}): AccountModel | null => currentAccount ?? defaultAccount ?? null;
 
 type OriginalCurrencyPairResolution =
   | { state: 'untouched' }
@@ -140,7 +148,7 @@ export const canDeleteTransaction = ({
 }): boolean => {
   if (!transaction || !canMutate || isPaymentTransaction({ transaction })) return false;
   // A planned row is never a transfer leg, so the backend deletes it whatever account it sits on.
-  if (transaction.isPlanned) return true;
+  if (transaction.isForecastOnly) return true;
   return [transaction, oppositeTransaction].every((leg) => {
     if (!leg) return true;
     const account = accounts[leg.accountId];
@@ -284,10 +292,11 @@ export const prepopulateForm = (params: {
       // Extract tag IDs from transaction tags if present
       tagIds: transaction.tags?.map((tag) => tag.id as string) ?? [],
       payeeId: transaction.payeeId ?? null,
+      recurringPaymentId: null,
       // Existing tx has a categoryId already, so treat the picker as user-touched
       // to prevent later Payee selections from silently overwriting it.
       categoryUserTouched: transaction.categoryId !== null && transaction.categoryId !== undefined,
-      isPlanned: Boolean(transaction.isPlanned),
+      isForecastOnly: Boolean(transaction.isForecastOnly),
       excludeFromStats: Boolean(transaction.excludeFromStats),
       linkedAssetId: transaction.linkedAssetId ?? null,
       originalAmount: transaction.originalAmount ?? null,

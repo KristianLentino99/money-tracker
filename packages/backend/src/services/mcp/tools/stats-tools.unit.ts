@@ -652,7 +652,6 @@ describe('existing stats tools through the report functions', () => {
 
     expect(expenses).toHaveBeenCalledWith({
       userId: 42,
-      excludePlanned: true,
       from: '2026-01-01',
       to: '2026-01-31',
       excludedCategoryIds: [ID_1],
@@ -697,7 +696,6 @@ describe('existing stats tools through the report functions', () => {
 
     expect(spendings).toHaveBeenCalledWith({
       userId: 42,
-      excludePlanned: true,
       from: '2026-01-01',
       to: '2026-01-31',
       transactionType: TRANSACTION_TYPES.expense,

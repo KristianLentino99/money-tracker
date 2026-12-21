@@ -550,6 +550,8 @@
       "investmentContribution": {
         "title": "Pembelian investasi",
         "hint": "Catat satu atau beberapa sekuritas yang dibeli dengan pengeluaran ini. Jumlah yang tidak terpakai akan tetap menjadi kas portofolio.",
+        "toggleLabel": "Catat pembelian investasi tertaut",
+        "toggleHint": "Pengeluaran ini akan mendanai portofolio yang dipilih dan mengelompokkan pembelian di bawah.",
         "portfolioLabel": "Portofolio",
         "portfolioPlaceholder": "Pilih portofolio",
         "purchaseNumber": "Pembelian {number}",
@@ -572,7 +574,8 @@
         "changeSecurity": "Ubah sekuritas",
         "addPurchase": "Tambah pembelian lain",
         "totalLabel": "Total pembelian",
-        "residualLabel": "Cash remaining"
+        "residualLabel": "Cash remaining",
+        "validationError": "Pilih portofolio dan lengkapi setiap pembelian sebelum menyimpan."
       }
     },
     "portfolioTransfer": {

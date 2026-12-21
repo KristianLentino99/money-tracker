@@ -90,13 +90,13 @@ type CreateTxResult = [baseTx: Transactions.default, oppositeTx?: Transactions.d
 const resolveAccountTypeForManualWrite = async ({
   accountId,
   accountOwnerUserId,
-  isPlanned,
+  isForecastOnly,
 }: {
   accountId: string;
   accountOwnerUserId: number;
-  isPlanned: boolean;
+  isForecastOnly: boolean;
 }): Promise<ACCOUNT_TYPES> => {
-  if (!isPlanned) return ACCOUNT_TYPES.system;
+  if (!isForecastOnly) return ACCOUNT_TYPES.system;
 
   const account = await findOrThrowNotFound({
     query: Accounts.getAccountById({ id: accountId, userId: accountOwnerUserId }),
@@ -450,7 +450,7 @@ export const createTransaction = withTransaction(
     ...payload
   }: CreateTransactionParams): Promise<CreateTxResult> => {
     if (applyAutomations) payload.externalData = { ...payload.externalData, applyAutomations: true };
-    if (importSource && !payload.isPlanned) {
+    if (importSource && !payload.isForecastOnly) {
       payload.externalData = {
         ...payload.externalData,
         importDetails: dailyImportDetails({ userId, source: importSource }),
@@ -515,7 +515,7 @@ export const createTransaction = withTransaction(
         transferNature,
       });
 
-      if (payload.isPlanned) {
+      if (payload.isForecastOnly) {
         await assertPlannedCreateAllowed({
           callerUserId: userId,
           accountId,
@@ -534,7 +534,7 @@ export const createTransaction = withTransaction(
         (await resolveAccountTypeForManualWrite({
           accountId,
           accountOwnerUserId,
-          isPlanned: Boolean(payload.isPlanned),
+          isForecastOnly: Boolean(payload.isForecastOnly),
         }));
 
       if (payload.categoryId !== undefined && payload.categoryId !== null) {
@@ -587,13 +587,13 @@ export const createTransaction = withTransaction(
       payload.cashbackAmount = roundedAmounts.cashbackAmount;
       payload.originalAmount = roundedAmounts.originalAmount;
 
-      if (payload.isPlanned && !amount.isPositive()) {
+      if (payload.isForecastOnly && !amount.isPositive()) {
         throw new ValidationError({
           message: t({ key: 'transactions.amountBelowSmallestUnit', variables: { code: generalTxCurrency.code } }),
         });
       }
 
-      if (transferNature === TRANSACTION_TRANSFER_NATURE.not_transfer && !payload.isPlanned) {
+      if (transferNature === TRANSACTION_TRANSFER_NATURE.not_transfer && !payload.isForecastOnly) {
         const matchParams = {
           accountId,
           amount,
@@ -830,7 +830,7 @@ export const createTransaction = withTransaction(
         categoryIdIsExplicit && payload.categoryId !== undefined && payload.categoryId !== null;
 
       // User automations — after subscription matching (whose category wins) and before
-      // payee categorization (which refuses to override `user_rule`). `isPlanned` is
+      // payee categorization (which refuses to override `user_rule`). `isForecastOnly` is
       // load-bearing: `resolveAccountTypeForManualWrite` reports the provider type for a
       // manually created planned row on a connected account, which would read as eligible.
       if (
@@ -839,7 +839,7 @@ export const createTransaction = withTransaction(
           accountType,
           externalData: payload.externalData,
           transferNature,
-          isPlanned: Boolean(payload.isPlanned),
+          isForecastOnly: Boolean(payload.isForecastOnly),
         })
       ) {
         try {

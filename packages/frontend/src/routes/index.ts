@@ -1,5 +1,6 @@
 import { config } from '@/common/config';
 import { i18nChunkGuard } from '@/i18n/route-guard';
+import type { I18nChunkName } from '@/i18n/types';
 import { RESET_PASSWORD_PATH } from '@/lib/reset-password-token';
 import type { RouteRecordRaw } from 'vue-router';
 import { createRouter, createWebHistory } from 'vue-router';
@@ -90,7 +91,10 @@ const routes: RouteRecordRaw[] = [
         path: '/loans/:id',
         name: ROUTES_NAMES.loanDetail,
         component: () => import('@/pages/loans/detail.vue'),
-        meta: { navSection: 'accounts', i18nChunks: ['pages/loans', 'pages/transactions', 'pages/account'] },
+        meta: {
+          navSection: 'accounts',
+          i18nChunks: ['pages/loans', 'pages/planned', 'pages/transactions'] as I18nChunkName[],
+        },
       },
       {
         path: '/investments',
@@ -336,6 +340,23 @@ const routes: RouteRecordRaw[] = [
         name: ROUTES_NAMES.automationDetails,
         component: () => import('@/pages/automations/editor.vue'),
         meta: { navSection: 'transactions', i18nChunks: ['pages/automations'] },
+      },
+      {
+        path: '/more',
+        name: ROUTES_NAMES.more,
+        component: () => import('@/pages/mobile/more-hub.vue'),
+        meta: {
+          i18nChunks: [
+            'layout',
+            'pages/analytics',
+            'pages/automations',
+            'pages/optimizations',
+            'pages/planned',
+            'pages/shared-with-me',
+            'pages/transactions',
+            'settings/index',
+          ] as I18nChunkName[],
+        },
       },
       {
         path: '/settings',

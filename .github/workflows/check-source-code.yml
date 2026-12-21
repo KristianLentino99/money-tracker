@@ -53,9 +53,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # `build` runs vue-tsc, vite build, and assert-pwa-build.mjs, so the
-        # matrix covers the frontend typecheck and production/PWA contract
-        # without introducing a duplicate standalone typecheck job.
+        # `build` runs vue-tsc and vite build, so the matrix covers the
+        # frontend typecheck and production build without introducing a
+        # duplicate standalone typecheck job.
         task: [lint, 'test:unit', build, knip]
     steps:
       - name: Skip – no frontend changes

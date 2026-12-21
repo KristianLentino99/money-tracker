@@ -254,7 +254,7 @@ describe('Balance history of an account created by a bank connection', () => {
           },
           raw: true,
         });
-        expect(plan).toMatchObject({ isPlanned: true, accountType: ACCOUNT_TYPES.monobank });
+        expect(plan).toMatchObject({ isForecastOnly: true, accountType: ACCOUNT_TYPES.monobank });
         expect(await chartFor({ accountId, days })).toEqual([0, 0, 1030, 1000, 900, 700, 700]);
 
         const older = helpers.monobank.buildTransaction({

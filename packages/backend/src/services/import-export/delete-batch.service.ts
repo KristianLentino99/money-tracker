@@ -103,7 +103,7 @@ export const findExternalTransferTwins = async ({ legs, trashed }: { legs: Batch
       transferId: { [Op.in]: [...new Set(linkedLegs.map((row) => row.transferId!))] },
       ...(trashed ? trashedWhere : {}),
     },
-    attributes: ['id', 'transferId', 'accountId', 'accountType', 'isPlanned', 'time', 'externalData'],
+    attributes: ['id', 'transferId', 'accountId', 'accountType', 'isForecastOnly', 'time', 'externalData'],
     raw: true,
   })) as unknown as TwinRow[];
 
@@ -423,7 +423,7 @@ const isMergedIntoBankRow = async ({ row }: { row: { id: string; transferId: str
     balanceAdjustments: 'include',
     completeness: 'all',
     where: row.transferId ? { [Op.or]: [{ id: row.id }, { transferId: row.transferId }] } : { id: row.id },
-    attributes: ['id', 'accountId', 'accountType', 'isPlanned', 'time', 'externalData'],
+    attributes: ['id', 'accountId', 'accountType', 'isForecastOnly', 'time', 'externalData'],
     raw: true,
   })) as unknown as (RowRuleRow & { accountId: string })[];
   if (current.length === 0) return false;

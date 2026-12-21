@@ -67,7 +67,7 @@ describe('getBankRowPermissions', () => {
   });
 
   it('opens a planned row on a bank account, also one typed by the provider and when the account is unknown', () => {
-    const transaction = { ...bankRow({ time: AT_SEAM }), isPlanned: true };
+    const transaction = { ...bankRow({ time: AT_SEAM }), isForecastOnly: true };
     expect(getBankRowPermissions({ transaction, account: noSeamAccount })).toEqual(OPEN);
     expect(getBankRowPermissions({ transaction, account: undefined })).toEqual(OPEN);
   });

@@ -14,7 +14,7 @@ export const confirmPlannedTransactionTool = defineTool({
   toolset: 'subscriptions',
   access: 'write',
   description:
-    'Confirm a planned (upcoming) transaction once the money has moved: it becomes a real transaction and counts toward the account balance; on a bank-connected account it becomes a hand-entered transaction and the bank keeps the balance. A plan still dated in the future is moved to now unless time is given. Confirming settles the linked recurring payment period, if any. Find plans with search_transactions (isPlanned true) or get_planned_summary.',
+    'Confirm a planned (upcoming) transaction once the money has moved: it becomes a real transaction and counts toward the account balance; on a bank-connected account it becomes a hand-entered transaction and the bank keeps the balance. A plan still dated in the future is moved to now unless time is given. Confirming settles the linked recurring payment period, if any. Find plans with search_transactions (isForecastOnly true) or get_planned_summary.',
   input: {
     transactionId: recordId().describe('ID of the planned transaction to confirm'),
     time: transactionTimeSchema()
@@ -26,7 +26,7 @@ export const confirmPlannedTransactionTool = defineTool({
   run: async ({ userId, args }) => {
     const fetched = await getTransactionById({ id: args.transactionId, userId });
     if (!fetched) throw new NotFoundError({ message: t({ key: 'transactions.transactionIdNotExist' }) });
-    if (!fetched.tx.isPlanned) {
+    if (!fetched.tx.isForecastOnly) {
       throw new ValidationError({ message: 'This is not a planned transaction, so there is nothing to confirm' });
     }
 
@@ -35,12 +35,12 @@ export const confirmPlannedTransactionTool = defineTool({
     const now = new Date();
     const time = args.time ? new Date(args.time) : fetched.tx.time > now ? now : undefined;
 
-    // The same update `PUT /transactions/:id` runs for `{ isPlanned: false }`, so the
+    // The same update `PUT /transactions/:id` runs for `{ isForecastOnly: false }`, so the
     // subscription-period settlement applies here too.
     const result = await updateTransaction({
       id: args.transactionId,
       userId,
-      isPlanned: false,
+      isForecastOnly: false,
       ...(time && { time }),
     });
 

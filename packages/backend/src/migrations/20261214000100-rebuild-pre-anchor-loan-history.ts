@@ -49,7 +49,7 @@ module.exports = {
               AND "userId" = :userId
               AND "transactionType" = 'income'
               AND "transferNature" = 'transfer_to_loan'
-              AND "isPlanned" = false
+              AND "isForecastOnly" = false
               AND "deletedAt" IS NULL
               AND DATE("time") < :anchorDate`,
           {

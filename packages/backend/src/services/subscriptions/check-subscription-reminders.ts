@@ -184,7 +184,7 @@ async function sendRemindBeforeNotifications({ now }: { now: Date }): Promise<nu
         required: false,
       },
       { model: Categories, attributes: ['name'] },
-      { model: Accounts, attributes: ['name'] },
+      { model: Accounts, as: 'account', attributes: ['name'] },
     ],
   });
 

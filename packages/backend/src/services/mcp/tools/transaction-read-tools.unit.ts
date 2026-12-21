@@ -107,7 +107,7 @@ const makeTx = (patch: Record<string, unknown> = {}) => ({
   transferNature: TRANSACTION_TRANSFER_NATURE.not_transfer,
   accountId: ACCOUNT_ID,
   categoryId: null,
-  isPlanned: false,
+  isForecastOnly: false,
   payeeId: null,
   ...patch,
 });
@@ -135,20 +135,20 @@ describe('search_transactions', () => {
   const tool = captureTools({ register: searchTransactionsTool })[0]!;
   const schema = tool.config.inputSchema!;
 
-  it('accepts the isPlanned and payeeIds filters and rejects a payee id that is not an id', () => {
-    expect(schema.safeParse({ isPlanned: true, payeeIds: [PAYEE_ID] }).success).toBe(true);
+  it('accepts the isForecastOnly and payeeIds filters and rejects a payee id that is not an id', () => {
+    expect(schema.safeParse({ isForecastOnly: true, payeeIds: [PAYEE_ID] }).success).toBe(true);
     expect(schema.safeParse({ payeeIds: ['starbucks'] }).success).toBe(false);
   });
 
-  it('passes isPlanned and payeeIds to the transactions query', async () => {
+  it('passes isForecastOnly and payeeIds to the transactions query', async () => {
     searchService.mockResolvedValue([] as never);
 
-    await call({ tool, args: { isPlanned: true, payeeIds: [PAYEE_ID], endDate: '2027-01-01T00:00:00.000Z' } });
+    await call({ tool, args: { isForecastOnly: true, payeeIds: [PAYEE_ID], endDate: '2027-01-01T00:00:00.000Z' } });
 
     expect(searchService).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 42,
-        isPlanned: true,
+        isForecastOnly: true,
         payeeIds: [PAYEE_ID],
         endDate: '2027-01-01T00:00:00.000Z',
       }),
@@ -183,13 +183,13 @@ describe('search_transactions', () => {
     expect(schema.safeParse({ amountCurrency: 'usd' }).success).toBe(false);
   });
 
-  it('leaves isPlanned and payeeIds out of the query when they are not given', async () => {
+  it('leaves isForecastOnly and payeeIds out of the query when they are not given', async () => {
     searchService.mockResolvedValue([] as never);
 
     await call({ tool, args: {} });
 
     const filters = searchService.mock.calls[0]![0];
-    expect(filters.isPlanned).toBeUndefined();
+    expect(filters.isForecastOnly).toBeUndefined();
     expect(filters.payeeIds).toBeUndefined();
   });
 
@@ -213,13 +213,13 @@ describe('search_transactions', () => {
     expect(data.transactions[0]!.payeeId).toBe(PAYEE_ID);
   });
 
-  it('describes the payee, the payeeIds filter, isPlanned and the endDate that hides future plans', () => {
+  it('describes the payee, the payeeIds filter, isForecastOnly and the endDate that hides future plans', () => {
     const description = tool.config.description!;
 
     expect(description).toMatch(/payee/i);
     const field = (name: string) => (tool.config.inputSchema!.shape[name] as z.ZodType).description;
     expect(field('payeeIds')).toMatch(/get_payees/);
-    expect(field('isPlanned')).toMatch(/endDate/);
+    expect(field('isForecastOnly')).toMatch(/endDate/);
     expect(field('endDate')).toMatch(/future|planned/i);
   });
 });
@@ -368,7 +368,7 @@ describe('get_transactions_summary', () => {
         to: '2026-10-31T23:59:59.000Z',
         accountIds: [ACCOUNT_ID],
         payeeIds: [PAYEE_ID],
-        isPlanned: true,
+        isForecastOnly: true,
         amountGte: 5,
         noteSearch: 'coffee, tea',
       },
@@ -382,7 +382,7 @@ describe('get_transactions_summary', () => {
       endDate: '2026-10-31T23:59:59.000Z',
       accountIds: [ACCOUNT_ID],
       payeeIds: [PAYEE_ID],
-      isPlanned: true,
+      isForecastOnly: true,
       noteSearch: ['coffee', 'tea'],
     });
     expect(filters.amountGte!.toNumber()).toBe(5);
@@ -409,7 +409,7 @@ describe('get_transactions_summary', () => {
   it('accepts the shape it declares', () => {
     expect(
       schema.safeParse({
-        isPlanned: false,
+        isForecastOnly: false,
         tagIds: ['blank'],
         excludedCategoryIds: [ID_1],
         transferNatures: [TRANSACTION_TRANSFER_NATURE.common_transfer],
@@ -452,11 +452,11 @@ describe('confirm_planned_transaction', () => {
   const tool = captureTools({ register: confirmPlannedTransactionTool })[0]!;
   const schema = tool.config.inputSchema!;
 
-  const planned = ({ time }: { time: Date }) => ({ tx: { id: ID_1, isPlanned: true, time }, access: {} }) as never;
+  const planned = ({ time }: { time: Date }) => ({ tx: { id: ID_1, isForecastOnly: true, time }, access: {} }) as never;
   const HOUR = 60 * 60 * 1000;
 
   beforeEach(() => {
-    updateService.mockResolvedValue([makeTx({ isPlanned: false, payeeId: PAYEE_ID })] as never);
+    updateService.mockResolvedValue([makeTx({ isForecastOnly: false, payeeId: PAYEE_ID })] as never);
     payeeNames.mockResolvedValue(new Map([[PAYEE_ID, 'Starbucks']]));
   });
 
@@ -466,7 +466,7 @@ describe('confirm_planned_transaction', () => {
     await call({ tool, args: { transactionId: ID_1 }, extra: WRITE });
 
     expect(updateService).toHaveBeenCalledTimes(1);
-    expect(updateService).toHaveBeenCalledWith({ id: ID_1, userId: 42, isPlanned: false });
+    expect(updateService).toHaveBeenCalledWith({ id: ID_1, userId: 42, isForecastOnly: false });
   });
 
   it('moves a plan that is still in the future to now, as the web app does', async () => {
@@ -476,7 +476,7 @@ describe('confirm_planned_transaction', () => {
     await call({ tool, args: { transactionId: ID_1 }, extra: WRITE });
 
     const payload = updateService.mock.calls[0]![0];
-    expect(payload).toMatchObject({ id: ID_1, userId: 42, isPlanned: false });
+    expect(payload).toMatchObject({ id: ID_1, userId: 42, isForecastOnly: false });
     expect(payload.time!.getTime()).toBeGreaterThanOrEqual(before);
     expect(payload.time!.getTime()).toBeLessThanOrEqual(Date.now());
   });
@@ -489,7 +489,7 @@ describe('confirm_planned_transaction', () => {
     expect(updateService).toHaveBeenCalledWith({
       id: ID_1,
       userId: 42,
-      isPlanned: false,
+      isForecastOnly: false,
       time: new Date('2026-10-02T08:30:00.000Z'),
     });
   });
@@ -499,7 +499,7 @@ describe('confirm_planned_transaction', () => {
 
     const data = (await call({ tool, args: { transactionId: ID_1 }, extra: WRITE })) as Record<string, unknown>[];
 
-    expect(data[0]).toMatchObject({ id: ID_1, isPlanned: false, payee: { id: PAYEE_ID, name: 'Starbucks' } });
+    expect(data[0]).toMatchObject({ id: ID_1, isForecastOnly: false, payee: { id: PAYEE_ID, name: 'Starbucks' } });
   });
 
   it('passes a refusal of the service through with its message', async () => {
@@ -510,7 +510,7 @@ describe('confirm_planned_transaction', () => {
   });
 
   it('refuses a transaction that is not planned, and one that does not exist', async () => {
-    byId.mockResolvedValueOnce({ tx: { id: ID_1, isPlanned: false, time: new Date() }, access: {} } as never);
+    byId.mockResolvedValueOnce({ tx: { id: ID_1, isForecastOnly: false, time: new Date() }, access: {} } as never);
     await expect(call({ tool, args: { transactionId: ID_1 }, extra: WRITE })).rejects.toThrow(
       /not a planned transaction/,
     );
@@ -570,7 +570,7 @@ describe('bulk_delete_transactions', () => {
     await call({
       tool,
       args: {
-        filters: { from: '2026-10-01T00:00:00.000Z', accountIds: [ACCOUNT_ID], isPlanned: true, amountGte: 5 },
+        filters: { from: '2026-10-01T00:00:00.000Z', accountIds: [ACCOUNT_ID], isForecastOnly: true, amountGte: 5 },
         excludedIds: [ID_2],
       },
       extra: DELETE,
@@ -579,7 +579,7 @@ describe('bulk_delete_transactions', () => {
     const target = resolveTargets.mock.calls[0]![0];
     expect(target.transactionIds).toBeUndefined();
     expect(target.selection).toMatchObject({
-      filters: { startDate: '2026-10-01T00:00:00.000Z', accountIds: [ACCOUNT_ID], isPlanned: true },
+      filters: { startDate: '2026-10-01T00:00:00.000Z', accountIds: [ACCOUNT_ID], isForecastOnly: true },
       excludedIds: [ID_2],
     });
     expect(target.selection!.filters.amountGte!.toNumber()).toBe(5);

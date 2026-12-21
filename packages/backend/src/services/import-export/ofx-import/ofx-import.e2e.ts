@@ -672,8 +672,8 @@ describe('OFX import into an account with a bank seam', () => {
         const confirmed = (await helpers.getTransactions({ accountIds: [seamAccount.id], raw: true })).find(
           (tx) => tx.id === futurePlan.id,
         )!;
-        expect({ isPlanned: confirmed.isPlanned, accountType: confirmed.accountType }).toEqual({
-          isPlanned: false,
+        expect({ isForecastOnly: confirmed.isForecastOnly, accountType: confirmed.accountType }).toEqual({
+          isForecastOnly: false,
           accountType: ACCOUNT_TYPES.system,
         });
         expect(await helpers.snapshotSeamAccount({ accountId: seamAccount.id })).toEqual(afterPreSeamRow);

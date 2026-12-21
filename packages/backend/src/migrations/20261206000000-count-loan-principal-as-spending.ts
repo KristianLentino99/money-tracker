@@ -3,7 +3,7 @@ import { DataTypes, QueryInterface } from 'sequelize';
 import { dropRealTransactionsViewSql } from './utils/real-transactions-view';
 
 // Rebuilt after a column change: Postgres freezes a view's column list at creation.
-const createRealTransactionsViewSql = `CREATE OR REPLACE VIEW real_transactions AS SELECT * FROM "Transactions" WHERE "isPlanned" = false AND "deletedAt" IS NULL;`;
+const createRealTransactionsViewSql = `CREATE OR REPLACE VIEW real_transactions AS SELECT * FROM "Transactions" WHERE "isForecastOnly" = false AND "deletedAt" IS NULL;`;
 
 module.exports = {
   up: async (queryInterface: QueryInterface): Promise<void> => {

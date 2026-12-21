@@ -198,7 +198,16 @@ export const getCashFlow = async ({
             ...buildStatsScopeWhere({ accountId, accountIds, payeeIds, excludedPayeeIds, tagIds, excludedTagIds }),
           ],
         },
-        attributes: ['id', 'time', 'amount', 'refAmount', 'transactionType', 'categoryId', 'refundLinked', 'isPlanned'],
+        attributes: [
+          'id',
+          'time',
+          'amount',
+          'refAmount',
+          'transactionType',
+          'categoryId',
+          'refundLinked',
+          'isForecastOnly',
+        ],
       });
 
       // Each leg carries its transaction's type, so one call covers both directions.
@@ -216,7 +225,7 @@ export const getCashFlow = async ({
         refundPairs: resolvedRefundPairs,
         legFilters: resolvedLegFilters,
         allocations: resolvedAllocations,
-        plannedIds: transactions.filter((tx) => tx.isPlanned).map((tx) => tx.id),
+        plannedIds: transactions.filter((tx) => tx.isForecastOnly).map((tx) => tx.id),
       };
     },
   )();

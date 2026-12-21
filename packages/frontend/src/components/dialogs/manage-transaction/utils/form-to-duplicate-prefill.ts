@@ -41,7 +41,7 @@ export const formToDuplicatePrefill = ({ form, now }: { form: UI_FORM_STRUCT; no
     linkedAssetId: form.linkedAssetId ?? null,
     originalAmount: form.originalAmount ?? null,
     originalCurrency: form.originalCurrency ?? null,
-    isPlanned: Boolean(form.isPlanned),
+    isForecastOnly: Boolean(form.isForecastOnly),
     splits: form.splits?.map(({ category, amount, note, tagIds }) => ({ category, amount, note, tagIds })),
     paymentLegs: duplicatePaymentLegs({ legs: form.paymentLegs }),
   };

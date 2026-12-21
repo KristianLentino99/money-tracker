@@ -33,7 +33,7 @@ describe('MCP transaction mutation lock', () => {
     },
     { name: 'update_transaction', args: { id: ID } },
   ])('rejects $name before touching the ledger during currency recalculation', async ({ name, args }) => {
-    await expect(handlerOf({ name })(args, WRITE)).rejects.toThrow(/baseCurrencyChangeInProgress/);
+    await expect(handlerOf({ name })(args, WRITE)).rejects.toThrow(/Base currency change is in progress/);
 
     expect(createTransaction).not.toHaveBeenCalled();
     expect(updateTransaction).not.toHaveBeenCalled();

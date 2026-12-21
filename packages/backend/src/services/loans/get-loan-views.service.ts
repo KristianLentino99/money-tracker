@@ -1,4 +1,4 @@
-import type { LoanApiResponse, LoanPaymentsSummary } from '@bt/shared/types';
+import type { LoanApiResponse, LoanInstallmentApiResponse, LoanPaymentsSummary } from '@bt/shared/types';
 import { getCurrencyDecimals } from '@common/lib/currency-precision';
 import { moneyToApiDecimal } from '@common/types/money';
 import type LoanDetails from '@models/loan-details.model';
@@ -9,6 +9,7 @@ import {
   getLoanPaymentTotalsByAccountIds,
 } from '@services/loans/count-loan-payments.service';
 import { getLoanById } from '@services/loans/get-loan-by-id.service';
+import { getLoanInstallments } from '@services/loans/get-loan-installments.service';
 import { getLoans } from '@services/loans/get-loans.service';
 import { projectLoan } from '@services/loans/project-loan';
 
@@ -41,10 +42,12 @@ export const toLoanView = async ({
   userId,
   loanDetails,
   isNew = false,
+  loanInstallments,
 }: {
   userId: number;
   loanDetails: LoanDetails;
   isNew?: boolean;
+  loanInstallments?: LoanInstallmentApiResponse[];
 }): Promise<LoanApiResponse> => {
   const { accountId } = loanDetails;
   const [projection, totals, sameCurrencyCounts] = await Promise.all([
@@ -62,10 +65,11 @@ export const toLoanView = async ({
     sameCurrencyPaymentsCount: sameCurrencyCounts?.get(accountId) ?? 0,
     defaultCategoryPaymentsCount: loanTotals?.defaultCategoryCount ?? 0,
     paymentsSummary: await toPaymentsSummary({ loanDetails, totals: loanTotals }),
+    loanInstallments,
   });
 };
 
-/** One loan of the user, or a not-found error. */
+/** One loan of the user with its linked subscription installments, or a not-found error. */
 export const getLoanView = async ({
   userId,
   accountId,
@@ -74,7 +78,8 @@ export const getLoanView = async ({
   accountId: string;
 }): Promise<LoanApiResponse> => {
   const loanDetails = await getLoanById({ userId, accountId });
-  return toLoanView({ userId, loanDetails });
+  const loanInstallments = await getLoanInstallments({ userId, accountId });
+  return toLoanView({ userId, loanDetails, loanInstallments });
 };
 
 /** Every loan of the user, newest first; the payments are counted and summed in one query. */
@@ -88,6 +93,12 @@ export const getLoanViews = async ({ userId }: { userId: number }): Promise<Loan
     countSameCurrencyLoanPaymentsByAccountIds({ accountIds }),
   ]);
 
+  const installmentsByLoan = new Map<string, LoanInstallmentApiResponse[]>(
+    await Promise.all(
+      accountIds.map(async (accountId) => [accountId, await getLoanInstallments({ userId, accountId })] as const),
+    ),
+  );
+
   const decorated = await Promise.all(
     loanRecords.map(async (loanDetails) => {
       const totals = paymentTotals.get(loanDetails.accountId);
@@ -99,6 +110,7 @@ export const getLoanViews = async ({ userId }: { userId: number }): Promise<Loan
         sameCurrencyPaymentsCount: sameCurrencyCounts.get(loanDetails.accountId) ?? 0,
         defaultCategoryPaymentsCount: totals?.defaultCategoryCount ?? 0,
         paymentsSummary: await toPaymentsSummary({ loanDetails, totals }),
+        loanInstallments: installmentsByLoan.get(loanDetails.accountId) ?? [],
       };
     }),
   );

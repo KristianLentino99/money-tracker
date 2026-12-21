@@ -449,7 +449,7 @@ describe('Merging a bank row into the row the user typed', () => {
       expect(byId(outside!).originalId).toBeNull();
       expect(byId(income!).originalId).toBeNull();
       expect(byOriginalId('bank_60')).toHaveLength(1);
-      expect(byId(plan!.id)).toMatchObject({ originalId: 'bank_99', isPlanned: false, manualMatch: null });
+      expect(byId(plan!.id)).toMatchObject({ originalId: 'bank_99', isForecastOnly: false, manualMatch: null });
       expect(byId(planRival!).originalId).toBeNull();
       // A file-imported row is a candidate; a household member's row never is.
       expect([byId(fileImported!).originalId, byId(memberRow.id).originalId]).toEqual(['bank_44', null]);

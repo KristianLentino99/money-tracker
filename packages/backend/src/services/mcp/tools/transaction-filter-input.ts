@@ -74,7 +74,7 @@ export const transactionFilterInput = {
     .describe(
       'Free text matched against note, payee name and tag names; a number also matches the exact amount, original or base currency. Every word must match',
     ),
-  isPlanned: z
+  isForecastOnly: z
     .boolean()
     .optional()
     .describe('true: only your planned transactions; false: leave plans out. Omit for real rows plus your plans'),
@@ -167,9 +167,9 @@ export function hasNarrowingFilter({ filters }: { filters: ReturnType<typeof par
   ].some((value) => value !== undefined && value !== null);
 
   // A flag counts only when switched on. `false` on an exclude flag changes nothing, and `false` on
-  // isPlanned or hasAttachment still keeps nearly every row, so it is no basis for a delete either.
+  // isForecastOnly or hasAttachment still keeps nearly every row, so it is no basis for a delete either.
   const hasFlag = [
-    filters.isPlanned,
+    filters.isForecastOnly,
     filters.hasAttachment,
     filters.excludeRefundTxs,
     filters.excludeRefundedTxs,

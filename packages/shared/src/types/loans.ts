@@ -1,5 +1,6 @@
 import type { AccountApiResponse } from './accounts';
 import type { RecordId } from './record-id';
+import type { SUBSCRIPTION_FREQUENCIES } from './subscriptions';
 
 /**
  * Loan sub-type on `LoanDetails.loanType` — UI grouping/badges only, no impact
@@ -213,6 +214,7 @@ export type LoanApiResponse = AccountApiResponse & {
   defaultCategoryPaymentsCount: number;
   /** Over the payments `paymentsCount` counts; other charges are `totalPaid - principalPaid - interestPaid - unsplitPaid`. */
   paymentsSummary: LoanPaymentsSummary;
+  loanInstallments: LoanInstallmentApiResponse[];
 };
 
 /** One point in a loan's outstanding-balance series, in the loan's native currency. */
@@ -224,6 +226,21 @@ export interface LoanBalanceHistoryPoint {
    * negative while debt is outstanding, 0 once settled (never positive).
    */
   amount: number;
+}
+
+/** Installment schedules owned by a loan and applied only to future periods. */
+export interface LoanInstallmentApiResponse {
+  id: RecordId;
+  name: string;
+  expectedAmount: number | null;
+  expectedCurrencyCode: string | null;
+  frequency: SUBSCRIPTION_FREQUENCIES;
+  startDate: string;
+  dueDate: string | null;
+  maxOccurrences: number | null;
+  paidPeriodsCount: number;
+  isActive: boolean;
+  completedAt: string | null;
 }
 
 /**

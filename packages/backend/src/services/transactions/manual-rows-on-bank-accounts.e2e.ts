@@ -519,12 +519,12 @@ describe('Manual rows on bank accounts', () => {
           },
           raw: true,
         });
-        expect(plan).toMatchObject({ isPlanned: true, accountType: ACCOUNT_TYPES.monobank });
+        expect(plan).toMatchObject({ isForecastOnly: true, accountType: ACCOUNT_TYPES.monobank });
 
-        const confirmed = await helpers.updateTransaction({ id: plan!.id, payload: { isPlanned: false } });
+        const confirmed = await helpers.updateTransaction({ id: plan!.id, payload: { isForecastOnly: false } });
         expect(confirmed.statusCode).toBe(200);
         expect(await helpers.getTransactionById({ id: plan!.id, raw: true })).toMatchObject({
-          isPlanned: false,
+          isForecastOnly: false,
           accountType: ACCOUNT_TYPES.system,
         });
         expect(await currentBalanceOf({ accountId })).toBe(900);
@@ -543,7 +543,7 @@ describe('Manual rows on bank accounts', () => {
         );
         expect(rows.find((tx) => tx.id === plan!.id)).toMatchObject({
           accountType: ACCOUNT_TYPES.system,
-          isPlanned: false,
+          isForecastOnly: false,
         });
         expect(await currentBalanceOf({ accountId })).toBe(780);
 
@@ -571,7 +571,7 @@ describe('Manual rows on bank accounts', () => {
 
         const manualRow = await createRow({ accountId: linked.id, amount: 30, time: SEAM_DAY_ROW_TIME });
         await expectStatus({
-          request: helpers.updateTransaction({ id: manualRow.id, payload: { isPlanned: true } }),
+          request: helpers.updateTransaction({ id: manualRow.id, payload: { isForecastOnly: true } }),
           status: ERROR_CODES.ValidationError,
         });
 

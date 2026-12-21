@@ -27,7 +27,7 @@ const buildTx = (overrides: Partial<TransactionModel> = {}) =>
   ({
     transferNature: TRANSACTION_TRANSFER_NATURE.not_transfer,
     transactionType: TRANSACTION_TYPES.expense,
-    isPlanned: false,
+    isForecastOnly: false,
     splits: undefined,
     ...overrides,
   }) as TransactionModel;
@@ -64,7 +64,7 @@ describe('getInlineCellMode', () => {
   it.each<[string, Parameters<typeof modesFor>[0], string]>([
     ['manual row', { tx: buildTx(), account: manual }, 'e e e e e e e'],
     ['bank-connected row', { tx: buildTx(), account: bank }, 'b b e e b e e'],
-    ['planned row on a bank account', { tx: buildTx({ isPlanned: true }), account: bank }, 'e e e e e e e'],
+    ['planned row on a bank account', { tx: buildTx({ isForecastOnly: true }), account: bank }, 'e e e e e e e'],
     ['manual row before the bank seam', { tx: buildTx(preSeam), account: seamBank }, 'e e e e e e e'],
     ['manual row at the bank seam', { tx: buildTx(atSeam), account: seamBank }, 'e e e e e e e'],
     [

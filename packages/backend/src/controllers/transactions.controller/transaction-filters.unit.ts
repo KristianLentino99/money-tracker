@@ -33,14 +33,14 @@ describe('toServiceFilters', () => {
       from: '2026-01-01T00:00:00.000Z',
       to: '2026-02-01T00:00:00.000Z',
       accountIds: ['account-1'],
-      isPlanned: true,
+      isForecastOnly: true,
     });
 
     expect(filters).toMatchObject({
       startDate: '2026-01-01T00:00:00.000Z',
       endDate: '2026-02-01T00:00:00.000Z',
       accountIds: ['account-1'],
-      isPlanned: true,
+      isForecastOnly: true,
     });
     expect(filters).not.toHaveProperty('from');
     expect(filters).not.toHaveProperty('to');

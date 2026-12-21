@@ -17,6 +17,7 @@ import ResponsiveAlertDialog from '@/components/common/responsive-alert-dialog.v
 import CategorySelectField from '@/components/fields/category-select-field.vue';
 import FieldLabel from '@/components/fields/components/field-label.vue';
 import PayeeSelectField from '@/components/fields/payee-select-field.vue';
+import RecurringPaymentSelectField from '@/components/fields/recurring-payment-select-field.vue';
 import DateField from '@/components/fields/date-field.vue';
 import InputField from '@/components/fields/input-field.vue';
 import AccountSelectField from '@/components/fields/account-select-field.vue';
@@ -96,6 +97,7 @@ import LoanPaymentField from './components/loan-payment/loan-payment-field.vue';
 import MarkAsRefundField from './components/mark-as-refund/mark-as-refund-field.vue';
 import AmountWithCurrencyField from './components/amount-with-currency-field.vue';
 import LabelPill from './components/label-pill.vue';
+import InvestmentContributionFields from './components/investment-contribution-fields.vue';
 import LocationPickerDialog from './components/location-picker-dialog.vue';
 import PaymentLegsField from './components/payment-legs-field.vue';
 import SplitDialog from './components/split-dialog.vue';
@@ -117,6 +119,7 @@ import {
   getRefundInfo,
   useDeleteTransaction,
   useSubmitTransaction,
+  isInvestmentContributionFormValid,
   useTransferFormLogic,
   useUnlinkTransactions,
 } from './composables';
@@ -138,6 +141,7 @@ import { useUserSettings } from '@/composable/data-queries/user-settings';
 import {
   canDeleteTransaction,
   getLoanPaymentLegs,
+  getTxTypeFromFormType,
   getUnlistedCategoryIds,
   realignLoanPayment,
   getFormLoanPayment,
@@ -145,11 +149,13 @@ import {
   isPaymentTransaction,
   isTxEditableAsManual,
   prepopulateForm,
+  resolveInitialTransactionAccount,
 } from './helpers';
 import {
   FORM_TYPES,
   type FormLoanPayment,
   type FormPaymentLeg,
+  type InvestmentContributionForm,
   type TransactionPrefill,
   UI_FORM_STRUCT,
 } from './types';
@@ -233,6 +239,12 @@ const {
   plannedTargetableAccountsActiveFirst,
 } = storeToRefs(useAccountsStore());
 
+const currentAccountFromRoute = computed(() => {
+  if (route.name !== ROUTES_NAMES.account) return null;
+  const accountId = route.params.id;
+  return typeof accountId === 'string' ? (accountsRecord.value[accountId] ?? null) : null;
+});
+
 // Vehicle balance-adjustments are reused `transfer_out_wallet` rows on a
 // vehicle-category account. Editing them in this generic dialog would let the
 // user desync amount/date from Vehicle.valueAnchor (which the override service
@@ -277,12 +289,14 @@ const form = ref<UI_FORM_STRUCT>({
   refundsTx: undefined,
   tagIds: [],
   payeeId: null,
+  recurringPaymentId: null,
   categoryUserTouched: false,
-  isPlanned: false,
+  isForecastOnly: false,
   excludeFromStats: false,
   linkedAssetId: null,
   originalAmount: null,
   originalCurrency: null,
+  investmentContribution: null,
 });
 
 watch(
@@ -402,6 +416,7 @@ const setPaymentLegs = (legs: FormPaymentLeg[]) => {
   form.value.paymentLegs = legs.length ? legs : undefined;
 };
 const toggleMultiAccount = () => {
+  if (form.value.investmentContribution) return;
   showLegErrors.value = false;
   if (isMultiAccount.value) {
     // A locked main's amount is never sent, so a merged total would show but not save.
@@ -587,6 +602,23 @@ const isFormFieldsDisabled = computed(() => isLoading.value || !isInitialRefunds
 
 const currentTxType = computed(() => form.value.type);
 const isTransferTx = computed(() => currentTxType.value === FORM_TYPES.transfer);
+const isInvestmentContributionVisible = computed(
+  () =>
+    !isTransferTx.value &&
+    currentTxType.value === FORM_TYPES.expense &&
+    !form.value.isForecastOnly &&
+    !isMultiAccount.value &&
+    !isSavedMultiAccount.value &&
+    !transaction.value?.paymentParentId,
+);
+const recurringPaymentTransactionType = computed(() =>
+  isTransferTx.value ? undefined : getTxTypeFromFormType(currentTxType.value),
+);
+
+watch(currentTxType, (type) => {
+  form.value.recurringPaymentId = null;
+  if (type !== FORM_TYPES.expense) form.value.investmentContribution = null;
+});
 
 const { data: userSettings } = useUserSettings();
 // A shared account lists its owner's categories, which the caller's own settings don't describe.
@@ -649,7 +681,7 @@ const isEditableAsManual = computed(() =>
 const isSavedPlanTogglable = computed(
   () =>
     !isFormCreation.value &&
-    Boolean(transaction.value?.isPlanned) &&
+    Boolean(transaction.value?.isForecastOnly) &&
     !isAccountSharedWithCaller.value &&
     !isLoanSet.value,
 );
@@ -668,11 +700,11 @@ const isPlannedToggleVisible = computed(() => {
 });
 
 const isPlannedBadgeVisible = computed(
-  () => !isFormCreation.value && Boolean(form.value.isPlanned) && !isSavedPlanTogglable.value,
+  () => !isFormCreation.value && Boolean(form.value.isForecastOnly) && !isSavedPlanTogglable.value,
 );
 
 const hintBankAccounts = computed(() =>
-  isFormCreation.value && !form.value.isPlanned
+  isFormCreation.value && !form.value.isForecastOnly
     ? [form.value.account, isTransferTx.value ? form.value.toAccount : undefined].filter(
         (account): account is AccountModel => !!account && isBankAccount({ account }),
       )
@@ -696,7 +728,7 @@ const isToAccountBankHint = computed(
 const manualMatchLeg = computed(() => [transaction.value, oppositeTransaction.value].find((tx) => tx?.manualMatch));
 
 const nonTransferSourceAccounts = computed(() =>
-  form.value.isPlanned ? plannedTargetableAccountsActiveFirst.value : txTargetableSourceAccountsActiveFirst.value,
+  form.value.isForecastOnly ? plannedTargetableAccountsActiveFirst.value : txTargetableSourceAccountsActiveFirst.value,
 );
 
 // In edit mode the toggle means "the money actually moved", which deserves its own wording.
@@ -708,8 +740,8 @@ watch(isPlannedToggleVisible, (isVisible) => {
   // Edit mode: visibility only shifts while shared-account access resolves; the saved
   // flag must survive that, so only creation-mode account switches reset it.
   if (!isFormCreation.value) return;
-  if (isVisible || !form.value.isPlanned) return;
-  form.value.isPlanned = false;
+  if (isVisible || !form.value.isForecastOnly) return;
+  form.value.isForecastOnly = false;
   addInfoNotification(t('dialogs.manageTransaction.form.plannedUnavailableNotification'));
 });
 
@@ -721,9 +753,12 @@ const wasPlannedUnchecked = ref(false);
 // Turning the mode off (or losing it to a type switch) strands a future date it had unlocked.
 // Clear it so the user re-picks deliberately instead of submitting a date the backend rejects.
 watch(
-  () => form.value.isPlanned,
-  (isPlanned, wasPlanned) => {
-    if (isPlanned) return;
+  () => form.value.isForecastOnly,
+  (isForecastOnly, wasPlanned) => {
+    if (isForecastOnly) {
+      form.value.investmentContribution = null;
+      return;
+    }
     if (wasPlanned) wasPlannedUnchecked.value = true;
 
     if (form.value.time && form.value.time.getTime() > Date.now()) {
@@ -733,8 +768,41 @@ watch(
 );
 
 const isPastDateRequired = computed(
-  () => wasPlannedUnchecked.value && isDateUserTouched.value && !form.value.isPlanned,
+  () => wasPlannedUnchecked.value && isDateUserTouched.value && !form.value.isForecastOnly,
 );
+
+const createInvestmentContributionForm = (): InvestmentContributionForm => ({
+  portfolio: null,
+  purchases: [
+    {
+      searchResult: null,
+      quantity: '',
+      price: '',
+      fees: '0',
+      date: new Date(form.value.time),
+      settlementCurrency: null,
+      settlementAmount: '',
+      settlementFees: '0',
+    },
+  ],
+});
+
+const investmentContributionForm = computed<InvestmentContributionForm>({
+  get: () => form.value.investmentContribution ?? createInvestmentContributionForm(),
+  set: (value) => {
+    form.value.investmentContribution = value;
+  },
+});
+
+const setInvestmentContributionEnabled = (enabled: boolean) => {
+  if (!enabled) {
+    form.value.investmentContribution = null;
+    return;
+  }
+  if (!isInvestmentContributionVisible.value) return;
+  if (!form.value.categoryUserTouched) form.value.category = null;
+  form.value.investmentContribution ??= createInvestmentContributionForm();
+};
 
 const isCurrenciesDifferent = computed(() => {
   if (!form.value.account || !form.value.toAccount) return false;
@@ -1180,7 +1248,8 @@ const applySuggestedOriginalAmount = () => {
 
 // The field echoes every programmatic write back as an update, so an unchanged
 // value must not count as user input.
-const onDateUpdate = (value: Date) => {
+const onDateUpdate = (value: Date | null) => {
+  if (!value) return;
   if (value.getTime() === form.value.time?.getTime()) return;
   form.value.time = value;
   isDateUserTouched.value = true;
@@ -1200,6 +1269,13 @@ const submit = ({ keepOpen = false }: { keepOpen?: boolean } = {}) => {
   touchField('form.externalReference');
 
   if (!isFormValid('form')) return;
+  if (
+    form.value.investmentContribution &&
+    !isInvestmentContributionFormValid({ form: form.value, transaction: transaction.value })
+  ) {
+    addErrorNotification(t('dialogs.manageTransaction.investmentContribution.validationError'));
+    return;
+  }
   if (
     form.value.paymentLegs?.some(
       (leg) =>
@@ -1247,7 +1323,8 @@ const isMultiAccountPillDisabled = computed(
   () =>
     isFormFieldsDisabled.value ||
     (!isMultiAccount.value &&
-      (Boolean(form.value.isPlanned) ||
+      (Boolean(form.value.isForecastOnly) ||
+        Boolean(form.value.investmentContribution) ||
         hasSplits.value ||
         isRefundLinked.value ||
         isAccountSharedWithCaller.value ||
@@ -1304,7 +1381,7 @@ const isRefundAvailable = computed(
     !isTransferTx.value &&
     !isAccountSharedWithCaller.value &&
     !isMultiAccount.value &&
-    !form.value.isPlanned &&
+    !form.value.isForecastOnly &&
     !isLoanSet.value,
 );
 // Only the owner of both the transaction's account and the asset can link them.
@@ -1331,7 +1408,7 @@ const isRefundLinked = computed(() => !!(form.value.refundsTx?.length || form.va
 const isLoanPaymentAvailable = computed(
   () =>
     currentTxType.value === FORM_TYPES.expense &&
-    !form.value.isPlanned &&
+    !form.value.isForecastOnly &&
     !isAccountSharedWithCaller.value &&
     !isMultiAccount.value &&
     !hasSplits.value &&
@@ -1459,7 +1536,10 @@ const prepopulateIfReady = () => {
       route.name === ROUTES_NAMES.account
         ? resolvePreselectableAccount({ accounts, defaultAccountId: String(route.params.id), fallbackToFirst: false })
         : null;
-    form.value.account = pageAccount ?? resolveDefaultAccount({ accounts, useLastUsed: true });
+    form.value.account = resolveInitialTransactionAccount({
+      currentAccount: pageAccount,
+      defaultAccount: resolveDefaultAccount({ accounts, useLastUsed: true }),
+    });
     Object.assign(form.value, initialPrefill);
     form.value.paymentType =
       initialPrefill?.paymentType ??
@@ -1639,7 +1719,7 @@ onUnmounted(() => {
           :error-message="timeErrorMessage"
           :hide-input-time="isMobileView"
           :calendar-options="{
-            maxDate: form.isPlanned ? undefined : new Date(),
+            maxDate: form.isForecastOnly ? undefined : new Date(),
           }"
           @update:model-value="onDateUpdate"
         >
@@ -1654,7 +1734,7 @@ onUnmounted(() => {
           </template>
         </date-field>
 
-        <PlannedUnlockHint v-if="isFormCreation && form.isPlanned">
+        <PlannedUnlockHint v-if="isFormCreation && form.isForecastOnly">
           {{ $t('dialogs.manageTransaction.form.plannedDatesUnlockedHint') }}
         </PlannedUnlockHint>
       </form-row>
@@ -1968,7 +2048,7 @@ onUnmounted(() => {
         currentTxType === FORM_TYPES.income && 'bg-app-income-color',
         currentTxType === FORM_TYPES.expense && 'bg-app-expense-color',
         currentTxType === FORM_TYPES.transfer && 'bg-app-transfer-color',
-        form.isPlanned &&
+        form.isForecastOnly &&
           'bg-[repeating-linear-gradient(115deg,transparent_0_7px,var(--planned-stripe)_7px_14px)] bg-size-[14px_14px]',
       ]"
     />
@@ -2013,7 +2093,7 @@ onUnmounted(() => {
             :transaction="transaction"
             :account="transaction ? accountsRecord[transaction.accountId] : undefined"
             :disabled="isFormFieldsDisabled"
-            :is-transfer-disabled="Boolean(form.isPlanned) || isMultiAccount"
+            :is-transfer-disabled="Boolean(form.isForecastOnly) || isMultiAccount"
             :is-type-locked="isSavedMultiAccount || hasLinkedPaymentLegs || isLoanSet || isLoanRemoved"
             class="mb-6"
             @change-tx-type="selectTransactionType"
@@ -2123,11 +2203,11 @@ onUnmounted(() => {
               <template v-if="isPlannedToggleVisible || isPlannedBadgeVisible" #account-field-right>
                 <PlannedToggle
                   variant="addon"
-                  :model-value="Boolean(form.isPlanned)"
+                  :model-value="Boolean(form.isForecastOnly)"
                   :readonly="isPlannedBadgeVisible"
                   :disabled="isFormFieldsDisabled"
                   :tooltip-override="isPlannedBadgeVisible ? undefined : plannedTooltipOverride"
-                  @update:model-value="(value) => (form.isPlanned = value)"
+                  @update:model-value="(value) => (form.isForecastOnly = value)"
                 />
               </template>
 
@@ -2135,11 +2215,11 @@ onUnmounted(() => {
                    slot, so the toggle stays in its label row. -->
               <template v-if="isPlannedToggleVisible || isPlannedBadgeVisible" #account-label-right>
                 <PlannedToggle
-                  :model-value="Boolean(form.isPlanned)"
+                  :model-value="Boolean(form.isForecastOnly)"
                   :readonly="isPlannedBadgeVisible"
                   :disabled="isFormFieldsDisabled"
                   :tooltip-override="isPlannedBadgeVisible ? undefined : plannedTooltipOverride"
-                  @update:model-value="(value) => (form.isPlanned = value)"
+                  @update:model-value="(value) => (form.isForecastOnly = value)"
                 />
               </template>
 
@@ -2307,6 +2387,33 @@ onUnmounted(() => {
                   </span>
                 </Button>
               </form-row>
+
+              <FormRow v-if="isInvestmentContributionVisible">
+                <label class="border-border bg-muted/20 flex cursor-pointer items-start gap-3 rounded-lg border p-3">
+                  <Checkbox
+                    :model-value="Boolean(form.investmentContribution)"
+                    :disabled="isFormFieldsDisabled"
+                    @update:model-value="(checked) => setInvestmentContributionEnabled(Boolean(checked))"
+                  />
+                  <span class="grid gap-0.5">
+                    <span class="text-sm font-medium">
+                      {{ $t('dialogs.manageTransaction.investmentContribution.toggleLabel') }}
+                    </span>
+                    <span class="text-muted-foreground text-xs">
+                      {{ $t('dialogs.manageTransaction.investmentContribution.toggleHint') }}
+                    </span>
+                  </span>
+                </label>
+              </FormRow>
+
+              <InvestmentContributionFields
+                v-if="isInvestmentContributionVisible && form.investmentContribution"
+                v-model="investmentContributionForm"
+                :disabled="isFormFieldsDisabled"
+                :currency-code="currencyCode"
+                :transfer-amount="form.amount"
+                :portfolios="portfolios ?? []"
+              />
 
               <!-- Split Dialog -->
               <SplitDialog

@@ -363,12 +363,12 @@ describe('prepareTxCreationParams', () => {
         splits: [{ category: createMockCategory(), amount: 30 }],
         linkedAssetId: 'asset-1' as RecordId,
         refundsTx: [{ transaction: createMockTransaction({ transactionType: TRANSACTION_TYPES.income }) }],
-        isPlanned: true,
+        isForecastOnly: true,
         originalAmount: 1500,
         originalCurrency: SYSTEM_CURRENCIES.find((item) => item.code === 'JPY')!,
       });
 
-      for (const key of ['splits', 'linkedAssetId', 'refundsTargets', 'isPlanned', 'originalAmount']) {
+      for (const key of ['splits', 'linkedAssetId', 'refundsTargets', 'isForecastOnly', 'originalAmount']) {
         expect(result).not.toHaveProperty(key);
       }
     });

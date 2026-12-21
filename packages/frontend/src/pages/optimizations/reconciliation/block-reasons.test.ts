@@ -19,7 +19,7 @@ const buildTx = (overrides: Partial<TransactionModel> = {}): TransactionModel =>
     id: 'tx' as RecordId,
     accountId: ACCOUNT_A,
     accountType: ACCOUNT_TYPES.enableBanking,
-    isPlanned: false,
+    isForecastOnly: false,
     transferId: null,
     transferNature: TRANSACTION_TRANSFER_NATURE.not_transfer,
     refundLinked: false,
@@ -60,7 +60,7 @@ describe('getReconciliationBlockReasons', () => {
     const transactions = [
       buildTx({ accountId: 'system' as RecordId }),
       buildTx({ accountType: ACCOUNT_TYPES.system, isLockedBalanceAdjustment: true }),
-      buildTx({ isPlanned: true }),
+      buildTx({ isForecastOnly: true }),
       buildTx({ transferId: 'link' as RecordId }),
       buildTx({ transferNature: TRANSACTION_TRANSFER_NATURE.common_transfer }),
       buildTx({ refundLinked: true, accountId: ACCOUNT_B }),

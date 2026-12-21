@@ -133,6 +133,8 @@
                 </TabsContent>
               </Tabs>
             </section>
+
+            <LoanInstallmentsCard :loan="loan" :can-manage="canManageInstallments" />
           </div>
 
           <div v-if="hasRail" ref="railRef" class="sticky flex flex-col gap-4 self-start" :style="{ top: railTop }">
@@ -175,6 +177,7 @@ import LoanHistory from './components/detail/history/loan-history.vue';
 import LoanActivity from './components/detail/loan-activity.vue';
 import LoanOverviewCard from './components/detail/loan-overview-card.vue';
 import LoanTermsSection from './components/detail/loan-terms-section.vue';
+import LoanInstallmentsCard from './components/loan-installments-card.vue';
 import NextPaymentSection from './components/detail/next-payment-section.vue';
 import PayoffSection from './components/detail/payoff-section.vue';
 import SecuredBySection from './components/detail/secured-by-section.vue';
@@ -200,6 +203,7 @@ const loan = computed(() => loanQuery.data.value ?? null);
 
 const isPaidOff = computed(() => loan.value?.projection.isPaidOff ?? false);
 const isArchived = computed(() => loan.value?.status === ACCOUNT_STATUSES.archived);
+const canManageInstallments = computed(() => Boolean(loan.value && !isPaidOff.value && !isArchived.value));
 
 const subtitle = computed(() => {
   if (!loan.value) return '';

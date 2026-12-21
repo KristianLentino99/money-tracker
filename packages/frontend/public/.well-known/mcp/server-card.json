@@ -359,7 +359,7 @@
     {
       "name": "search_transactions",
       "toolset": "core",
-      "description": "Search regular ledger transactions across all accessible accounts, including individual multi-account payment legs."
+      "description": "Search and filter transactions."
     },
     {
       "name": "split_transaction",

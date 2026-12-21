@@ -39,7 +39,7 @@ export const getReconciliationBlockReasons = ({
     reasons.push('notBankConnected');
   }
   if (transactions.some((tx) => tx.isLockedBalanceAdjustment)) reasons.push('balanceAdjustment');
-  if (transactions.some((tx) => tx.isPlanned)) reasons.push('planned');
+  if (transactions.some((tx) => tx.isForecastOnly)) reasons.push('planned');
   if (transactions.some((tx) => isLinkedTransfer({ tx }))) reasons.push('linkedTransfer');
   if (transactions.some((tx) => tx.refundLinked)) reasons.push('refundLinked');
 

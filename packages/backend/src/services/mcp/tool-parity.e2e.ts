@@ -179,7 +179,7 @@ describe('MCP HTTP feature parity', () => {
     const subscription = mcp.parseMcpToolData<{ id: string }>({
       response: await mcp.callMcpSessionTool({
         session,
-        name: 'create_subscription',
+        name: 'create_recurring_payment',
         args: {
           name: 'MCP installment',
           type: 'installment',
@@ -204,7 +204,7 @@ describe('MCP HTTP feature parity', () => {
     const periods = mcp.parseMcpToolData<{ periods: Array<{ id: string; status: string }> }>({
       response: await mcp.callMcpSessionTool({
         session,
-        name: 'get_subscription_periods',
+        name: 'get_recurring_payment_periods',
         args: { subscriptionId: subscription.id },
       }),
     });
@@ -213,7 +213,7 @@ describe('MCP HTTP feature parity', () => {
     mcp.parseMcpToolData({
       response: await mcp.callMcpSessionTool({
         session,
-        name: 'pay_subscription_period',
+        name: 'pay_recurring_payment_period',
         args: {
           subscriptionId: subscription.id,
           periodId: period!.id,
@@ -304,8 +304,8 @@ describe('MCP HTTP feature parity', () => {
         'get_loans',
         'create_loan',
         'link_loan_payments',
-        'get_subscription_periods',
-        'pay_subscription_period',
+        'get_recurring_payment_periods',
+        'pay_recurring_payment_period',
         'link_installment_to_loan',
         'get_vehicles',
         'create_vehicle_maintenance_visit',

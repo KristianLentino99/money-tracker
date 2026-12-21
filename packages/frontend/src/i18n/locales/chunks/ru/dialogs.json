@@ -550,6 +550,8 @@
       "investmentContribution": {
         "title": "Investment purchases",
         "hint": "Record one or more securities bought with this expense. Any unused amount stays as portfolio cash.",
+        "toggleLabel": "Record linked investment purchases",
+        "toggleHint": "The expense will fund the selected portfolio and group the purchases below.",
         "portfolioLabel": "Portfolio",
         "portfolioPlaceholder": "Select a portfolio",
         "purchaseNumber": "Purchase {number}",
@@ -572,7 +574,8 @@
         "changeSecurity": "Change security",
         "addPurchase": "Add another purchase",
         "totalLabel": "Purchases total",
-        "residualLabel": "Cash remaining"
+        "residualLabel": "Cash remaining",
+        "validationError": "Choose a portfolio and complete every purchase before saving."
       }
     },
     "portfolioTransfer": {

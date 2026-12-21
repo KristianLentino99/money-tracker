@@ -45,7 +45,7 @@ describe('isUserRow', () => {
       for (const time of [BEFORE_SEAM, SEAM_START]) {
         expect(isUserRow({ account, transaction: manualRow({ time }) })).toBe(true);
       }
-      expect(isUserRow({ account, transaction: { ...bankRow, isPlanned: true } })).toBe(true);
+      expect(isUserRow({ account, transaction: { ...bankRow, isForecastOnly: true } })).toBe(true);
       expect(isUserRow({ account, transaction: bankRow })).toBe(false);
     }
   });
@@ -68,7 +68,7 @@ describe('assertRowDeletableOnAccount', () => {
       }
     }
     expect(() =>
-      assertRowDeletableOnAccount({ account: SEAM_ACCOUNT, transaction: { ...bankRow, isPlanned: true } }),
+      assertRowDeletableOnAccount({ account: SEAM_ACCOUNT, transaction: { ...bankRow, isForecastOnly: true } }),
     ).not.toThrow();
   });
 

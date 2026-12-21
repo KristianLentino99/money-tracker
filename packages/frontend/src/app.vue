@@ -6,7 +6,6 @@
     <restore-in-progress-overlay />
     <import-batch-delete-overlay />
     <notification-toaster />
-    <update-available-banner />
   </main>
 </template>
 
@@ -15,7 +14,6 @@ import { applyColorTheme } from '@/common/utils/color-theme';
 import BaseCurrencyChangeOverlay from '@/components/common/base-currency-change-overlay.vue';
 import ImportBatchDeleteOverlay from '@/components/common/import-batch-delete-overlay.vue';
 import RestoreInProgressOverlay from '@/components/common/restore-in-progress-overlay.vue';
-import UpdateAvailableBanner from '@/components/common/update-available-banner.vue';
 import { useNotificationCenter } from '@/components/notification-center';
 import NotificationToaster from '@/components/notification-center/notification-toaster.vue';
 import { useExchangeRates } from '@/composable/data-queries/currencies';

@@ -127,7 +127,7 @@ export async function getRefundRecommendations({
       transactionType: searchTransactionType,
       excludeTransfer: true,
       // Planned rows can't be refund-linked, so they are not valid candidates either.
-      isPlanned: false,
+      isForecastOnly: false,
       includeRefundedAmount,
       startDate: from.toISOString(),
       endDate: to.toISOString(),

@@ -550,6 +550,8 @@
       "investmentContribution": {
         "title": "Інвестиційні покупки",
         "hint": "Запишіть один або кілька цінних паперів, придбаних за цю витрату. Невикористана сума залишиться грошовими коштами портфеля.",
+        "toggleLabel": "Записати пов’язані інвестиційні покупки",
+        "toggleHint": "Витрата поповнить вибраний портфель і об’єднає наведені нижче покупки.",
         "portfolioLabel": "Портфель",
         "portfolioPlaceholder": "Виберіть портфель",
         "purchaseNumber": "Покупка {number}",
@@ -572,7 +574,8 @@
         "changeSecurity": "Змінити цінний папір",
         "addPurchase": "Додати ще одну покупку",
         "totalLabel": "Загальна сума покупок",
-        "residualLabel": "Cash remaining"
+        "residualLabel": "Cash remaining",
+        "validationError": "Виберіть портфель і заповніть кожну покупку перед збереженням."
       }
     },
     "portfolioTransfer": {
