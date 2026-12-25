@@ -102,7 +102,12 @@
     "attachInvoice": "Adjuntar factura",
     "attachInvoiceHint": "Encontramos la transacción a la que pertenece",
     "feedback": "Enviar comentarios",
-    "support": "Apoyar"
+    "support": "Apoyar",
+    "holidayMode": {
+      "toggle": "Holiday mode",
+      "playMusic": "Play music",
+      "pauseMusic": "Pause music"
+    }
   },
   "themeSelector": {
     "light": "Claro",

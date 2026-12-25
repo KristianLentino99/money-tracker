@@ -11,7 +11,7 @@ import { isValuation } from '@/common/utils/valuation-dates';
 import { roundCoordinate } from '@/common/utils/coordinates';
 import { buildMapUrl } from '@/common/utils/map-url';
 import { isMacPlatform } from '@/common/utils/platform';
-import { findFirstFormattedCategory, findFormattedCategoryById } from '@/stores/categories/helpers';
+import { findFirstFormattedCategory, getArchivedCategoryIds, getInitialCategory } from '@/stores/categories/helpers';
 import { captureException } from '@/lib/sentry';
 import ResponsiveAlertDialog from '@/components/common/responsive-alert-dialog.vue';
 import CategorySelectField from '@/components/fields/category-select-field.vue';
@@ -142,6 +142,7 @@ import {
   canDeleteTransaction,
   getLoanPaymentLegs,
   getTxTypeFromFormType,
+  getPayeeCategory,
   getUnlistedCategoryIds,
   realignLoanPayment,
   getFormLoanPayment,
@@ -276,7 +277,7 @@ const form = ref<UI_FORM_STRUCT>({
   toPortfolio: null,
   portfolioCashAlreadyReflected: false,
   targetAmount: null,
-  category: formattedCategories.value[0] ?? null,
+  category: getInitialCategory({ categories: formattedCategories.value }),
   time: new Date(),
   paymentType: defaultPaymentType.value,
   note: undefined,
@@ -357,9 +358,11 @@ const handlePayeeSelected = ({
   }
 
   if (form.value.categoryUserTouched) return;
-  const targetId = defaultCategoryId ?? topCategoryId;
-  if (!targetId) return;
-  const match = findFormattedCategoryById(effectiveFormattedCategories.value, targetId);
+  const match = getPayeeCategory({
+    categories: effectiveFormattedCategories.value,
+    defaultCategoryId,
+    topCategoryId,
+  });
   if (!match) return;
   form.value.category = match;
   applyCategoryTags({ category: match });
@@ -1586,7 +1589,7 @@ watch([effectiveFormattedCategories, isCategoriesReady], ([categories, isReady])
     if (form.value.categoryUserTouched) return;
     // An applied template that resolved no category must stay empty, not fall back to the first.
     if (templating.applied.value) return;
-    form.value.category = categories[0] ?? null;
+    form.value.category = getInitialCategory({ categories });
     applyCategoryTags({ category: form.value.category });
     return;
   }
@@ -1642,9 +1645,11 @@ watch(
     if (!isFormCreation.value || form.value.categoryUserTouched || templating.applied.value) return;
     const selected = form.value.category;
     if (!unlistedIds || !selected || !unlistedIds.has(selected.id)) return;
+    const archivedIds = getArchivedCategoryIds({ categories: formattedCategories.value });
     form.value.category =
-      flattenCategories({ categories: formattedCategories.value }).find((category) => !unlistedIds.has(category.id)) ??
-      null;
+      flattenCategories({ categories: formattedCategories.value }).find(
+        (category) => !unlistedIds.has(category.id) && !archivedIds.has(category.id),
+      ) ?? null;
     applyCategoryTags({ category: form.value.category });
   },
   { immediate: true },

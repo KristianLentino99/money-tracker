@@ -102,7 +102,12 @@
     "attachInvoice": "Attach invoice",
     "attachInvoiceHint": "We find the transaction it belongs to",
     "feedback": "Kirim masukan",
-    "support": "Dukungan"
+    "support": "Dukungan",
+    "holidayMode": {
+      "toggle": "Holiday mode",
+      "playMusic": "Play music",
+      "pauseMusic": "Pause music"
+    }
   },
   "themeSelector": {
     "light": "Terang",

@@ -32,6 +32,8 @@ const schema = z.object({
         /** Only transactions with no main category and no categorized splits. */
         uncategorizedOnly: booleanQuery().optional(),
         includeRefundedAmount: booleanQuery().optional(),
+        includeTransferTarget: booleanQuery().optional(),
+        statsOnly: booleanQuery().optional(),
         ...transactionFilterFields,
       })
       .refine(isAmountRangeOrdered, amountRangeIssue)

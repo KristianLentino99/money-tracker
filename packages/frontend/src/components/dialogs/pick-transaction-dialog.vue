@@ -21,12 +21,14 @@ const props = withDefaults(
     transactionType?: TRANSACTION_TYPES;
     /** When true, hide forecast-only rows that cannot settle a real payment. */
     excludePlanned?: boolean;
+    description?: string;
     /** IDs to hide from the list (e.g. already-selected txs in a multi-pick flow). */
     excludeIds?: TransactionModel['id'][];
   }>(),
   {
     transactionType: undefined,
     excludePlanned: false,
+    description: undefined,
     excludeIds: () => [],
   },
 );
@@ -115,6 +117,7 @@ const isMobileView = computed(() => contentWrapperWidth.value <= CUSTOM_BREAKPOI
     <template #title>
       <span>{{ t('dialogs.pickTransaction.title') }}</span>
     </template>
+    <template v-if="description" #description>{{ description }}</template>
 
     <div
       ref="contentWrapperRef"
